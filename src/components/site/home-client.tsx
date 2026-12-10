@@ -247,7 +247,7 @@ export function HomeClient({
             initial={false}
             animate={intro ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
             transition={{ duration: 0.6, delay: 0.94 }}
-            className="flex w-full flex-col items-center gap-3 sm:flex-row sm:justify-center"
+            className="hero-ctas-phone flex w-full flex-col items-center gap-3 sm:flex-row sm:justify-center"
           >
             <MagneticLink href="/register?role=WORKER" variant="gold" pulse className="w-full sm:w-auto">
               {t("hero.ctaWork")} <ArrowRight />
@@ -370,7 +370,7 @@ export function HomeClient({
       <section className="relative px-4 py-24 sm:px-6">
         <div className="mx-auto max-w-7xl">
           <SectionHeading eyebrow={t("categories.eyebrow")} title={t("categories.title")} subtitle={t("categories.subtitle")} />
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+          <div className="snap-row sm:grid sm:grid-cols-3 lg:grid-cols-5 sm:gap-3 -mx-4 px-4 sm:mx-0 sm:px-0">
             {CATEGORIES.map((c, i) => {
               const Icon = CAT_ICONS[c.icon] ?? Wrench;
               return (
@@ -380,7 +380,7 @@ export function HomeClient({
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, margin: "-40px" }}
                   transition={{ duration: 0.4, delay: (i % 5) * 0.05 }}
-                  className="group relative overflow-hidden rounded-2xl border border-line bg-surface/70 p-4 transition-all duration-300 hover:-translate-y-1 hover:border-gold/50 hover:shadow-[0_14px_40px_-18px_rgba(232,163,23,0.35)]"
+                  className="pressable group relative w-[46vw] max-w-[190px] shrink-0 overflow-hidden rounded-2xl border border-line bg-surface/70 p-4 transition-all duration-300 hover:-translate-y-1 hover:border-gold/50 hover:shadow-[0_14px_40px_-18px_rgba(232,163,23,0.35)] sm:w-auto sm:max-w-none"
                 >
                   <div className="pointer-events-none absolute inset-0 -z-0 bg-[radial-gradient(80%_60%_at_50%_0%,var(--gold-soft),transparent)] opacity-0 transition-opacity group-hover:opacity-100" aria-hidden="true" />
                   <Icon className="size-6 text-gold" strokeWidth={1.7} aria-hidden="true" />

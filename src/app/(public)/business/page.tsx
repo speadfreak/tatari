@@ -6,6 +6,7 @@ import { getDictionary } from "@/lib/i18n/dict-server";
 import { Button, Card, SectionHeading } from "@/components/ui/primitives";
 import { LeadForm } from "@/components/site/lead-form";
 import { HonestNote } from "@/components/site/shared";
+import { StickyCTA } from "@/components/phone/sticky-cta";
 import { flags } from "@/lib/flags";
 
 export const metadata: Metadata = {
@@ -82,6 +83,7 @@ export default async function BusinessPage() {
           </HonestNote>
         )}
       </section>
+      <StickyCTA actions={[{ label: p.postCta, href: '/app/business/post', primary: true }, { label: p.teamCta, href: '/contact' }]} />
     </div>
   );
 }

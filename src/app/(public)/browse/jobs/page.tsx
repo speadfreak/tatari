@@ -7,6 +7,7 @@ import { getDictionary } from "@/lib/i18n/dict-server";
 import { Badge, Button, EmptyState } from "@/components/ui/primitives";
 import { FilterBar } from "@/components/site/filter-bar";
 import { SampleBadge, MatchDisclaimer } from "@/components/site/shared";
+import { ShareButton } from "@/components/phone/share-button";
 import { formatMoney } from "@/lib/utils";
 import type { Prisma } from "@prisma/client";
 
@@ -102,7 +103,10 @@ export default async function BrowseJobsPage({
                 <li key={j.id} className="lattice-corner flex flex-col rounded-2xl border border-line bg-surface/70 p-5 transition-colors hover:border-gold/40">
                   <div className="flex items-start justify-between gap-2">
                     <h2 className="font-semibold leading-snug">{j.title}</h2>
-                    {j.isSample && <SampleBadge />}
+                    <div className="flex shrink-0 items-center gap-1.5">
+                      {j.isSample && <SampleBadge />}
+                      <ShareButton title={`${j.title} — Tatari ታታሪ`} text={j.description.slice(0, 80)} />
+                    </div>
                   </div>
                   <p className="mt-1 text-xs text-muted">
                     {j.org?.name ?? j.postedBy.name} • {j.category.nameEn}

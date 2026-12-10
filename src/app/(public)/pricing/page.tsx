@@ -6,6 +6,7 @@ import { getFees } from "@/lib/fees";
 import { Card, SectionHeading, Badge } from "@/components/ui/primitives";
 import { FeeCalculator } from "@/components/site/fee-calculator";
 import { HonestNote } from "@/components/site/shared";
+import { StickyCTA } from "@/components/phone/sticky-cta";
 
 export const metadata: Metadata = {
   title: "Pricing & transparency — every fee, in plain language",
@@ -83,6 +84,7 @@ export default async function PricingPage() {
           <p className="text-sm leading-relaxed text-muted">{p.comingSoonNote}</p>
         </div>
       </section>
+      <StickyCTA actions={[{ label: d.common.register, href: '/register?role=WORKER', primary: true }, { label: d.nav.contact, href: '/contact' }]} />
     </div>
   );
 }

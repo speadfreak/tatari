@@ -17,6 +17,13 @@ export function AiChatWidget() {
   const [busy, setBusy] = React.useState(false);
   const [msgs, setMsgs] = React.useState<Msg[]>([]);
 
+  /* The phone bottom-nav "Chat" tab opens the assistant via this event. */
+  React.useEffect(() => {
+    const openChat = () => setOpen(true);
+    window.addEventListener("tatari:chat-open", openChat);
+    return () => window.removeEventListener("tatari:chat-open", openChat);
+  }, []);
+
   if (!flags.aiChat) return null;
 
   async function send(text: string) {

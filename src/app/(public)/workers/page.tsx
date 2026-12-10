@@ -6,6 +6,7 @@ import { getDictionary } from "@/lib/i18n/dict-server";
 import { Button, Card, SectionHeading } from "@/components/ui/primitives";
 import { TatariBadge } from "@/components/site/tatari-badge";
 import { HonestNote } from "@/components/site/shared";
+import { StickyCTA } from "@/components/phone/sticky-cta";
 
 export const metadata: Metadata = {
   title: "For Workers — find fair work near you",
@@ -97,6 +98,7 @@ export default async function WorkersPage() {
           <Link href="/register?role=WORKER"><Button size="lg">{p.registerCta} <ArrowRight /></Button></Link>
         </div>
       </section>
+      <StickyCTA actions={[{ label: p.registerCta, href: '/register?role=WORKER', primary: true }, { label: d.nav.browse, href: '/browse/jobs' }]} />
     </div>
   );
 }
