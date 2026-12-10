@@ -2,7 +2,9 @@ import { ImageResponse } from "next/og";
 
 /**
  * Dynamic Open Graph image (1200×630) — generated from code, no binary asset
- * in the repo. Loads Noto Sans Ethiopic (TTF) at runtime so ታታሪ renders.
+ * in the repo. Renders the "Rising Beam" brand mark (pure div geometry,
+ * identical to src/components/brand/logo.tsx Concept 1) and the bilingual
+ * tagline. Loads Noto Sans Ethiopic (TTF) at runtime so ታታሪ renders.
  */
 export const runtime = "nodejs";
 export const alt = "Tatari (ታታሪ) — Your skill is your strength.";
@@ -14,6 +16,22 @@ const GREEN = "#1E9E5A";
 const RED = "#D64A2F";
 const INK = "#F4F1EA";
 const MUTED = "#A9B0AB";
+
+/* Rising Beam mark built from divs (satori has no arbitrary SVG):
+   sun half-disc + two beam segments + stem + tibeb ticks. */
+function Mark({ scale = 1 }: { scale?: number }) {
+  const u = (n: number) => `${n * scale}px`;
+  return (
+    <div style={{ width: u(64), height: u(64), position: "relative", display: "flex" }}>
+      <div style={{ position: "absolute", left: u(24), top: u(14), width: u(16), height: u(8), background: GOLD, borderTopLeftRadius: u(8), borderTopRightRadius: u(8) }} />
+      <div style={{ position: "absolute", left: u(7), top: u(22), width: u(20), height: u(9), background: INK, borderRadius: u(2.5) }} />
+      <div style={{ position: "absolute", left: u(37), top: u(22), width: u(20), height: u(9), background: INK, borderRadius: u(2.5) }} />
+      <div style={{ position: "absolute", left: u(28), top: u(22), width: u(8), height: u(28), background: INK, borderRadius: u(2.5) }} />
+      <div style={{ position: "absolute", left: u(7), top: u(32.5), width: u(3.5), height: u(3.5), background: GREEN, borderRadius: 1 }} />
+      <div style={{ position: "absolute", left: u(53.5), top: u(32.5), width: u(3.5), height: u(3.5), background: RED, borderRadius: 1 }} />
+    </div>
+  );
+}
 
 export default async function OgImage() {
   const fontData = await fetch(
@@ -36,28 +54,16 @@ export default async function OgImage() {
           fontFamily: "sans-serif",
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", gap: 24 }}>
-          <div
-            style={{
-              width: 96,
-              height: 96,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              border: `4px solid ${GOLD}`,
-              transform: "rotate(45deg)",
-              borderRadius: 8,
-              marginRight: 20,
-            }}
-          >
-            <div style={{ width: 52, height: 52, border: `3px solid ${GREEN}`, borderRadius: 4 }} />
+        <div style={{ display: "flex", alignItems: "center", gap: 28 }}>
+          <div style={{ transform: "scale(1.4)", display: "flex", marginRight: 26 }}>
+            <Mark scale={1.4} />
           </div>
           <div style={{ display: "flex", flexDirection: "column" }}>
-            <div style={{ fontSize: 84, fontWeight: 700, letterSpacing: 6 }}>TATARI</div>
-            <div style={{ fontSize: 52, color: GOLD, fontFamily: "Ethiopic" }}>ታታሪ</div>
+            <div style={{ fontSize: 84, fontWeight: 700, letterSpacing: 10 }}>TATARI</div>
+            <div style={{ fontSize: 52, color: GOLD, fontFamily: "Ethiopic", marginTop: 6 }}>ታታሪ</div>
           </div>
         </div>
-        <div style={{ marginTop: 48, display: "flex", flexDirection: "column", gap: 12 }}>
+        <div style={{ marginTop: 52, display: "flex", flexDirection: "column", gap: 12 }}>
           <div style={{ fontSize: 44, fontWeight: 600, color: INK }}>Your skill is your strength.</div>
           <div style={{ fontSize: 36, color: GOLD, fontFamily: "Ethiopic" }}>ችሎታዎ ጥንካሬዎ ነው።</div>
         </div>

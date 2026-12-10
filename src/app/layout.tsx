@@ -43,10 +43,19 @@ export const metadata: Metadata = {
     description: "Transform skills into opportunities. Connect people. Build economic value.",
   },
   icons: {
-    icon: [{ url: "/icon.svg", type: "image/svg+xml" }],
+    icon: [
+      { url: "/favicon.ico", sizes: "48x48", type: "image/x-icon" },
+      { url: "/icon.svg", type: "image/svg+xml" },
+    ],
+    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
+    other: [{ rel: "mask-icon", url: "/safari-pinned-tab.svg", color: "#E8A317" }],
   },
   manifest: "/manifest.webmanifest",
   robots: { index: true, follow: true },
+  other: {
+    "msapplication-TileColor": "#0B0D0C",
+    "msapplication-TileImage": "/icons/mstile-144.png",
+  },
 };
 
 export const viewport: Viewport = {
@@ -88,6 +97,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       suppressHydrationWarning
     >
       <body className="grain min-h-dvh bg-bg text-ink">
+        {/* iOS PWA splash screens (media-keyed by device size) */}
+        <link rel="apple-touch-startup-image" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3)" href="/splash/iphone-1290x2796.png" />
+        <link rel="apple-touch-startup-image" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3)" href="/splash/iphone-1170x2532.png" />
+        <link rel="apple-touch-startup-image" media="(device-width: 820px) and (device-height: 1180px)" href="/splash/ipad-2048x2732.png" />
         <Providers locale={locale} theme={theme}>
           <SmoothScroll />
           {children}

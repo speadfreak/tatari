@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- TATARI Concept 1 — "Rising Beam" -->
+  <!-- A bold T: the crossbar is a steel construction beam, split by a sun
+       rising from the junction. Stepped tibeb ticks under the beam ends.
+       Grid: 64 units, 4-unit modules, 2.5 corner radii, no hairlines. -->
+  <g>
+    <!-- sunrise half-disc (behind the beam) -->
+    <path d="M24 22a8 8 0 0 1 16 0Z" fill="#E8A317"/>
+    <!-- beam segments — the horizon -->
+    <rect x="7" y="22" width="20" height="9" rx="2.5" fill="#F4F1EA"/>
+    <rect x="37" y="22" width="20" height="9" rx="2.5" fill="#F4F1EA"/>
+    <!-- stem — the built column -->
+    <rect x="28" y="22" width="8" height="28" rx="2.5" fill="#F4F1EA"/>
+    <!-- tibeb weave ticks (accent) -->
+    <rect x="7" y="32.5" width="3.5" height="3.5" rx="1" fill="#1E9E5A"/>
+    <rect x="53.5" y="32.5" width="3.5" height="3.5" rx="1" fill="#D64A2F"/>
+  </g>
+</svg>

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- TATARI Concept 3 — "Diamond Gate" -->
+  <!-- A Lalibela-lattice diamond gate; inside, clean negative space forms
+       a worker rising with arms lifted against the sunrise. -->
+  <g stroke-linejoin="round">
+    <!-- rising sun disc behind the figure -->
+    <circle cx="32" cy="31" r="10" fill="#E8A317"/>
+    <!-- worker: head, raised arms, body -->
+    <circle cx="32" cy="25" r="4.2" fill="#F4F1EA"/>
+    <line x1="26.5" y1="33.5" x2="20" y2="28" stroke="#F4F1EA" stroke-width="4.2" stroke-linecap="round"/>
+    <line x1="37.5" y1="33.5" x2="44" y2="28" stroke="#F4F1EA" stroke-width="4.2" stroke-linecap="round"/>
+    <rect x="26.5" y="33" width="11" height="12" rx="3" fill="#F4F1EA"/>
+    <!-- outer gate diamond (Lalibela lattice) -->
+    <path d="M32 4 60 32 32 60 4 32Z" fill="none" stroke="#F4F1EA" stroke-width="4.5"/>
+    <!-- tibeb weave ticks at the gate's inner corners (accents) -->
+    <rect x="12.5" y="26" width="3" height="3" rx="0.8" fill="#1E9E5A" transform="rotate(45 14 27.5)"/>
+    <rect x="48.5" y="26" width="3" height="3" rx="0.8" fill="#D64A2F" transform="rotate(45 50 27.5)"/>
+  </g>
+</svg>
