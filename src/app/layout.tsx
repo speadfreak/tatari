@@ -6,6 +6,7 @@ import { SmoothScroll } from "@/components/site/smooth-scroll";
 import { BackToTop } from "@/components/site/back-to-top";
 import { AiChatWidget } from "@/components/site/ai-chat-widget";
 import { CookieBanner } from "@/components/site/cookie-banner";
+import { AdminGate } from "@/components/site/admin-gate";
 import { dialogKeyframes } from "@/components/ui/dialog";
 import { getLocale } from "@/lib/i18n/server";
 import { flags } from "@/lib/flags";
@@ -110,6 +111,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <link rel="apple-touch-startup-image" media="(device-width: 820px) and (device-height: 1180px)" href="/splash/ipad-2048x2732.png" />
         <Providers locale={locale} theme={theme}>
           <SmoothScroll />
+          <AdminGate />
           {children}
           <BackToTop />
           <AiChatWidget />
