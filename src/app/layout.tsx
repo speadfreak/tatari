@@ -55,22 +55,28 @@ export const metadata: Metadata = {
   other: {
     "msapplication-TileColor": "#0B0D0C",
     "msapplication-TileImage": "/icons/mstile-144.png",
+    /* The site is natively bilingual (EN/አማርኛ) — browser machine
+       translation mistranslates brand names and Ethiopic text, so it is
+       disabled site-wide. Our own language switcher is the only path. */
+    google: "notranslate",
   },
 };
 
 export const viewport: Viewport = {
   themeColor: [
     { media: "(prefers-color-scheme: dark)", color: "#0B0D0C" },
-    { media: "(prefers-color-scheme: light)", color: "#FAF7F0" },
+    { media: "(prefers-color-scheme: light)", color: "#F7F3EA" },
   ],
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
+  interactiveWidget: "resizes-content",
 };
 
-async function getTheme(): Promise<"dark" | "light"> {
+async function getTheme(): Promise<"dark" | "black" | "light"> {
   const jar = await cookies();
-  return jar.get("tatari_theme")?.value === "light" ? "light" : "dark";
+  const t = jar.get("tatari_theme")?.value;
+  return t === "light" ? "light" : t === "black" ? "black" : "dark";
 }
 
 const orgJsonLd = {
@@ -92,8 +98,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html
       lang={locale}
-      className={theme === "light" ? "light" : "dark"}
-      style={{ colorScheme: theme }}
+      className={theme === "light" ? "light" : theme === "black" ? "dark black" : "dark"}
+      style={{ colorScheme: theme === "black" ? "dark" : theme }}
+      translate="no"
       suppressHydrationWarning
     >
       <body className="grain min-h-dvh bg-bg text-ink">

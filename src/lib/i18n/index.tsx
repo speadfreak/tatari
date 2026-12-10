@@ -9,7 +9,7 @@ import {
   type ReactNode,
 } from "react";
 import { en } from "./en";
-import { am } from "./am";
+import { amFull as am } from "./am-full";
 import { LOCALE_COOKIE } from "./cookie";
 
 export type Locale = "en" | "am";

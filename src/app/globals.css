@@ -11,7 +11,9 @@
   --bg: #0b0d0c;
   --surface: #141816;
   --surface-2: #1c211e;
+  --surface-3: #242a26;
   --ink: #f4f1ea;
+  --ink-strong: #ffffff;
   --muted: #a9b0ab;
   --line: rgba(244, 241, 234, 0.09);
   --gold: #e8a317;
@@ -23,33 +25,53 @@
   --red-soft: rgba(214, 74, 47, 0.14);
   --glass: rgba(13, 16, 14, 0.72);
   --shadow: 0 20px 50px -20px rgba(0, 0, 0, 0.65);
+  --shadow-sm: 0 2px 12px -6px rgba(0, 0, 0, 0.55);
   --noise-opacity: 0.05;
 }
 
+/* ============================================================
+   LIGHT THEME — "warm paper & gold"
+   A premium editorial system: layered sun-washed gradients,
+   warm glass, elevated paper cards, tuned AA contrast.
+   ============================================================ */
+
 .light {
-  --bg: #faf7f0;
-  --surface: #ffffff;
-  --surface-2: #f3efe6;
-  --ink: #171b18;
-  --muted: #5c665f;
-  --line: rgba(23, 27, 24, 0.1);
+  --bg: #f7f3ea;
+  --surface: #fffdf8;
+  --surface-2: #f1ebdf;
+  --surface-3: #e8e0cf;
+  --ink: #1b201b;
+  --ink-strong: #0e120e;
+  --muted: #5d675e;
+  --line: rgba(27, 32, 27, 0.12);
   --gold: #b9830f;
   --gold-deep: #8f6708;
-  --gold-soft: rgba(185, 131, 15, 0.12);
+  --gold-soft: rgba(185, 131, 15, 0.15);
   --green: #157a44;
-  --green-soft: rgba(21, 122, 68, 0.12);
+  --green-soft: rgba(21, 122, 68, 0.13);
   --red: #b83a22;
-  --red-soft: rgba(184, 58, 34, 0.1);
-  --glass: rgba(250, 247, 240, 0.8);
-  --shadow: 0 20px 45px -24px rgba(30, 25, 15, 0.28);
-  --noise-opacity: 0.03;
+  --red-soft: rgba(184, 58, 34, 0.11);
+  --glass: rgba(253, 250, 243, 0.82);
+  --shadow: 0 24px 48px -24px rgba(64, 48, 12, 0.28);
+  --shadow-sm: 0 2px 10px -4px rgba(64, 48, 12, 0.16);
+  --noise-opacity: 0.032;
+}
+
+/* OLED true-black (battery saver) — pure #000 base */
+.black {
+  --bg: #000000;
+  --surface: #0d0f0e;
+  --surface-2: #151917;
+  --surface-3: #1e2421;
 }
 
 @theme inline {
   --color-bg: var(--bg);
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
   --color-ink: var(--ink);
+  --color-ink-strong: var(--ink-strong);
   --color-muted: var(--muted);
   --color-line: var(--line);
   --color-gold: var(--gold);
@@ -397,4 +419,368 @@ html.preloader-lock body {
 /* ---------- Category marquee ---------- */
 .marquee-track:hover .marquee-inner {
   animation-play-state: paused;
+}
+
+/* ============================================================
+   LIGHT THEME SIGNATURE SURFACES — "warm paper & gold"
+   ============================================================ */
+
+.light body {
+  background:
+    radial-gradient(1100px 560px at 88% -8%, rgba(232, 163, 23, 0.13), transparent 62%),
+    radial-gradient(900px 520px at -12% 26%, rgba(30, 158, 90, 0.07), transparent 56%),
+    radial-gradient(1100px 700px at 50% 118%, rgba(214, 74, 47, 0.06), transparent 62%),
+    linear-gradient(180deg, #f9f5ec 0%, #f4efe3 52%, #efe8d8 100%);
+}
+
+/* warm glass — frosted paper with a hairline highlight */
+.light .glass {
+  background:
+    linear-gradient(180deg, rgba(255, 253, 247, 0.9), rgba(251, 247, 239, 0.82));
+  backdrop-filter: blur(16px) saturate(1.15);
+  -webkit-backdrop-filter: blur(16px) saturate(1.15);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), var(--shadow-sm);
+}
+
+/* elevated paper cards: subtle top highlight + warm shadow */
+.light .card-elevate {
+  background: var(--surface);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 1px 2px rgba(64, 48, 12, 0.06),
+    0 10px 28px -18px rgba(64, 48, 12, 0.22);
+}
+.light .card-elevate:hover {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 2px 4px rgba(64, 48, 12, 0.07),
+    0 18px 38px -18px rgba(64, 48, 12, 0.28);
+}
+
+/* forged-metal badge, warm variant */
+.light .badge-metal {
+  background:
+    radial-gradient(120% 90% at 50% 0%, rgba(185, 131, 15, 0.22), transparent 55%),
+    linear-gradient(160deg, #fffdf8, #f0e7d2);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    inset 0 -2px 6px rgba(143, 103, 8, 0.12),
+    0 8px 24px -12px rgba(143, 103, 8, 0.35);
+}
+
+.light .lattice-corner::before {
+  opacity: 0.12;
+  filter: saturate(0.8) brightness(0.55);
+}
+
+.light .tibeb { opacity: 0.5; }
+.light .tibeb-thin { opacity: 0.42; }
+
+.light ::selection {
+  background: var(--gold);
+  color: #fffdf8;
+}
+
+.light ::-webkit-scrollbar-track { background: #efe8d8; }
+.light ::-webkit-scrollbar-thumb { background: #ddd2b8; }
+.light ::-webkit-scrollbar-thumb:hover { background: var(--gold-deep); }
+
+/* god rays & shimmer need more strength to survive paper */
+.light .god-rays { opacity: 0.75; }
+
+/* text over the cinematic hero stays legible on paper via the scene's
+   internal vignette — add a stronger scrim in light mode */
+.light .hero-scrim {
+  background: radial-gradient(130% 130% at 50% 36%, transparent 46%, rgba(0, 0, 0, 0.6) 100%);
+}
+
+/* ============================================================
+   ETHIOPIC TYPOGRAPHY GUARDS — no clipped ascenders, no bad wraps
+   (browser auto-translate is disabled site-wide via <meta>; our own
+   bilingual switcher is the only translation path)
+   ============================================================ */
+
+[lang="am"] {
+  overflow-wrap: break-word;
+  word-break: keep-all;
+}
+
+html[lang="am"] h1,
+html[lang="am"] h2,
+html[lang="am"] h3,
+html[lang="am"] h4 {
+  line-height: 1.42;
+}
+
+.font-display:where([lang="am"]),
+.font-display:where([lang="am"] *) {
+  line-height: 1.35;
+}
+
+/* never let machine translation mangle brand or Ethiopic text */
+.notranslate,
+[translate="no"] {
+  -webkit-user-select: text;
+}
+
+/* ============================================================
+   BRAND — calm hover animation for the logo in the navbar
+   ============================================================ */
+
+.logo-sun {
+  transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+a:hover > .tatari-logo .logo-sun,
+a:hover .tatari-logo .logo-sun {
+  transform: translateY(-1.5px);
+}
+
+/* ============================================================
+   PHONE MODE — app-like foundations (Part C)
+   ============================================================ */
+
+/* native-feel: kill tap flash, allow momentum, respect notches */
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+body {
+  overscroll-behavior-y: none;
+}
+.safe-b { padding-bottom: env(safe-area-inset-bottom, 0px); }
+
+/* every tappable thing answers instantly (<100ms) */
+.pressable {
+  transition: transform 0.14s ease, opacity 0.14s ease;
+  touch-action: manipulation;
+  user-select: none;
+}
+.pressable:active {
+  transform: scale(0.965);
+  opacity: 0.92;
+}
+
+/* min touch target helper */
+.tap-44 { min-height: 44px; min-width: 44px; }
+
+/* swipeable snap rows for phone carousels */
+.snap-row {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 16px;
+  padding-inline: 16px;
+  padding-block: 4px;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.snap-row::-webkit-scrollbar { display: none; }
+.snap-row > * {
+  scroll-snap-align: start;
+  flex: 0 0 auto;
+}
+
+/* ---------- glass bottom navigation ---------- */
+
+.bottom-nav {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 45;
+  padding-inline: 10px;
+  padding-bottom: max(env(safe-area-inset-bottom, 0px), 8px);
+  pointer-events: none;
+}
+.bottom-nav-inner {
+  pointer-events: auto;
+  display: flex;
+  align-items: stretch;
+  justify-content: space-around;
+  border-radius: 22px;
+  border: 1px solid var(--line);
+  background: var(--glass);
+  backdrop-filter: blur(18px) saturate(1.3);
+  -webkit-backdrop-filter: blur(18px) saturate(1.3);
+  box-shadow: var(--shadow);
+  max-width: 520px;
+  margin-inline: auto;
+}
+.bottom-nav.hide { transform: translateY(130%); }
+.bottom-nav {
+  transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ---------- cinematic full-screen menu overlay ---------- */
+
+.menu-fog {
+  position: absolute;
+  inset: -20%;
+  pointer-events: none;
+  background:
+    radial-gradient(42% 34% at 22% 30%, rgba(232, 163, 23, 0.13), transparent 70%),
+    radial-gradient(48% 40% at 78% 62%, rgba(232, 163, 23, 0.09), transparent 72%),
+    radial-gradient(55% 45% at 50% 105%, rgba(30, 158, 90, 0.06), transparent 75%);
+  filter: blur(30px);
+  animation: menu-fog-drift 14s ease-in-out infinite alternate;
+  will-change: transform;
+}
+@keyframes menu-fog-drift {
+  0% { transform: translate3d(-4%, -2%, 0) scale(1); }
+  100% { transform: translate3d(4%, 3%, 0) scale(1.08); }
+}
+
+/* ---------- bottom sheet ---------- */
+
+.sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: rgba(5, 6, 5, 0.55);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+.light .sheet-backdrop {
+  background: rgba(58, 48, 22, 0.28);
+}
+.sheet-panel {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 51;
+  border-radius: 22px 22px 0 0;
+  border: 1px solid var(--line);
+  border-bottom: 0;
+  background: var(--surface);
+  box-shadow: 0 -18px 50px -18px rgba(0, 0, 0, 0.5);
+  max-height: 86dvh;
+  padding-bottom: max(env(safe-area-inset-bottom, 0px), 12px);
+}
+.sheet-handle {
+  width: 44px;
+  height: 5px;
+  border-radius: 99px;
+  background: var(--line);
+  margin: 10px auto 6px;
+  touch-action: none;
+}
+
+/* ---------- sticky CTA bar (thumb zone) ---------- */
+
+.sticky-cta {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 44;
+  padding: 10px 14px max(env(safe-area-inset-bottom, 0px), 10px);
+  background: linear-gradient(to top, var(--bg) 62%, transparent);
+  pointer-events: none;
+}
+.sticky-cta > * { pointer-events: auto; }
+
+/* one-handed mode: push primary actions into the lower thumb arc */
+html.one-hand .sticky-cta {
+  padding-bottom: max(env(safe-area-inset-bottom, 0px), 26px);
+}
+html.one-hand .bottom-nav-inner {
+  margin-bottom: 6px;
+}
+
+/* ---------- network status chip ---------- */
+
+.net-chip {
+  position: fixed;
+  top: max(env(safe-area-inset-top, 0px), 10px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 60;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 99px;
+  border: 1px solid var(--line);
+  background: var(--glass);
+  backdrop-filter: blur(12px);
+  padding: 5px 12px;
+  font-size: 11px;
+  transition: opacity 0.3s, transform 0.3s;
+}
+
+/* ---------- admin tables → card lists on phones ---------- */
+
+.table-cards { width: 100%; border-collapse: collapse; }
+@media (max-width: 640px) {
+  .table-cards thead { display: none; }
+  .table-cards tbody { display: flex; flex-direction: column; gap: 10px; }
+  .table-cards tr {
+    display: flex;
+    flex-wrap: wrap;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--surface);
+    padding: 12px;
+    row-gap: 4px;
+  }
+  .table-cards td {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    border: 0 !important;
+    padding: 3px 0 !important;
+  }
+  .table-cards td::before {
+    content: attr(data-label);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .table-cards td:empty { display: none; }
+}
+
+/* horizontal scroll wrapper fallback for dense tables */
+.table-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* ---------- Lite mode: kill heavy effects, keep the brand ---------- */
+
+html.lite .grain::after { display: none; }
+html.lite .god-rays { animation: none; opacity: 0.4; }
+html.lite .skyline-drift,
+html.lite .crane-arm,
+html.lite .worker-idle,
+html.lite .site-light,
+html.lite .site-light-glow,
+html.lite .ring-spin,
+html.lite .sun-idle { animation: none; }
+html.lite .menu-fog { animation: none; }
+html.lite .shimmer-bar { display: none; }
+html.lite img { image-rendering: auto; }
+
+/* ---------- page transition ---------- */
+
+.page-enter {
+  animation: page-enter 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes page-enter {
+  from { opacity: 0; transform: translate3d(0, 10px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+/* ---------- phone hero: stacked thumb-zone CTAs ---------- */
+@media (max-width: 768px) {
+  .hero-ctas-phone {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
+  }
+  .hero-ctas-phone > * {
+    width: 100%;
+    min-height: 52px;
+  }
 }

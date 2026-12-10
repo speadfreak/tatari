@@ -4,7 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion, useMotionValueEvent, useScroll } from "framer-motion";
-import { Menu, Moon, Sun, UserRound } from "lucide-react";
+import { Menu, Moon, MoonStar, Sun, UserRound } from "lucide-react";
 import { useT, useLocale } from "@/lib/i18n";
 import { useTheme } from "@/components/site/providers";
 import { Logo } from "@/components/site/logo";
@@ -19,7 +19,7 @@ export type NavUser = { name: string; role: Role } | null;
 export function Navbar({ user }: { user: NavUser }) {
   const t = useT();
   const { locale, setLocale } = useLocale();
-  const { theme, setTheme } = useTheme();
+  const { theme, setTheme, cycleTheme } = useTheme();
   const [scrolled, setScrolled] = React.useState(false);
   const [open, setOpen] = React.useState(false);
   const pathname = usePathname();
@@ -97,13 +97,14 @@ export function Navbar({ user }: { user: NavUser }) {
               </button>
             </div>
 
-            {/* Theme toggle */}
+            {/* Theme toggle — dark → black (OLED) → light */}
             <button
-              onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+              onClick={cycleTheme}
               aria-label={t("common.theme")}
-              className="grid size-9 place-items-center rounded-full border border-line text-muted transition-colors hover:border-gold hover:text-gold"
+              title={t("common.theme")}
+              className="pressable grid size-9 place-items-center rounded-full border border-line text-muted transition-colors hover:border-gold hover:text-gold"
             >
-              {theme === "dark" ? <Sun className="size-4" /> : <Moon className="size-4" />}
+              {theme === "dark" ? <MoonStar className="size-4" /> : theme === "black" ? <Sun className="size-4" /> : <Moon className="size-4" />}
             </button>
 
             {user ? (
@@ -123,11 +124,7 @@ export function Navbar({ user }: { user: NavUser }) {
             </Link>
 
             {/* Mobile menu */}
-            <button
-              onClick={() => setOpen(true)}
-              aria-label="Menu"
-              className="grid size-9 place-items-center rounded-full border border-line text-ink lg:hidden"
-            >
+            <button onClick={() => setOpen(true)} aria-label="Menu" className="pressable grid size-9 place-items-center rounded-full border border-line text-ink lg:hidden">
               <Menu className="size-4" />
             </button>
           </div>
@@ -159,8 +156,8 @@ export function Navbar({ user }: { user: NavUser }) {
             <div className="mt-2 flex items-center gap-2">
               <button onClick={() => setLocale("en")} className={cn("rounded-full border px-3 py-1.5 text-xs", locale === "en" ? "border-gold text-gold" : "border-line text-muted")}>EN</button>
               <button onClick={() => setLocale("am")} className={cn("rounded-full border px-3 py-1.5 font-ethiopic text-xs", locale === "am" ? "border-gold text-gold" : "border-line text-muted")}>አማ</button>
-              <button onClick={() => setTheme(theme === "dark" ? "light" : "dark")} className="ms-auto rounded-full border border-line px-3 py-1.5 text-xs text-muted">
-                {theme === "dark" ? "☀ Light" : "☾ Dark"}
+              <button onClick={cycleTheme} className="ms-auto rounded-full border border-line px-3 py-1.5 text-xs text-muted">
+                {theme === "dark" ? "☀ Light" : theme === "black" ? "◐ Smoky" : "☾ Dark"}
               </button>
             </div>
           </nav>

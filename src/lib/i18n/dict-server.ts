@@ -1,5 +1,5 @@
 import { en, type Dict } from "./en";
-import { am } from "./am";
+import { amFull as am } from "./am-full";
 import type { Locale } from "./index";
 
 type Nested = Record<string, unknown>;

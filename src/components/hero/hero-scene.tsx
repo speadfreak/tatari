@@ -343,8 +343,14 @@ export function HeroMediaLayer({
           onError={onFail}
         />
       )}
-      {/* readability + brand cohesion over media */}
-      <div className="absolute inset-0 bg-[linear-gradient(to_top,#0B0D0Cf2_4%,transparent_58%)]" />
+      {/* readability + brand cohesion over media (theme-aware fade) */}
+      <div
+        className="absolute inset-0"
+        style={{
+          background:
+            "linear-gradient(to top, color-mix(in srgb, var(--bg) 95%, transparent) 4%, transparent 58%)",
+        }}
+      />
       {/* honest attribution */}
       <p className="absolute bottom-3 right-4 z-10 text-[10px] text-ink/50">
         {media.credit} · {media.license}
