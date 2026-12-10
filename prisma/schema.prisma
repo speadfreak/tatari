@@ -1,0 +1,593 @@
+// ============================================================
+// TATARI (ታታሪ) — Domain model
+// Prisma + PostgreSQL. See docs/DATABASE_SCHEMA.md for the
+// full entity map, relationships and index strategy.
+// ============================================================
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ---------- Enums ----------
+
+enum Role {
+  SUPER_ADMIN
+  ADMIN
+  MODERATOR
+  VERIFIER
+  SUPPORT
+  FINANCE
+  CONTENT_EDITOR
+  SEO_MANAGER
+  AGENT
+  WORKER
+  EMPLOYER_OWNER
+  CUSTOMER
+}
+
+enum JobType {
+  PERMANENT
+  TEMPORARY
+  DAILY
+  CONTRACT
+  SEASONAL
+  PART_TIME
+  PROJECT
+}
+
+enum JobStatus {
+  DRAFT
+  PUBLISHED
+  PAUSED
+  CLOSED
+  FLAGGED
+}
+
+enum ApplicationStatus {
+  APPLIED
+  SHORTLISTED
+  INTERVIEWING
+  SKILLS_TESTED
+  OFFERED
+  HIRED
+  REJECTED
+  WITHDRAWN
+}
+
+enum RequestStatus {
+  REQUESTED
+  QUOTED
+  ACCEPTED
+  IN_PROGRESS
+  COMPLETED
+  DISPUTED
+  CANCELLED
+}
+
+enum QuotationStatus {
+  SENT
+  ACCEPTED
+  REJECTED
+  WITHDRAWN
+}
+
+enum VerificationType {
+  IDENTITY
+  SKILL
+  EMPLOYER
+  AGENT
+}
+
+enum VerificationStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum LeadType {
+  CONTACT
+  PARTNER
+  DEMO
+  SUPPORT
+  REPORT
+}
+
+enum ReportStatus {
+  OPEN
+  REVIEWED
+  RESOLVED
+  DISMISSED
+}
+
+// ---------- Identity & access ----------
+
+model User {
+  id                String    @id @default(cuid())
+  username          String?   @unique
+  email             String?   @unique
+  phone             String?   @unique
+  passwordHash      String?
+  name              String
+  role              Role      @default(WORKER)
+  verificationLevel Int       @default(0) // 0..4 Tatari verification ladder
+  language          String    @default("en")
+  isActive          Boolean   @default(true)
+  isSample          Boolean   @default(false)
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  sessions              Session[]
+  workerProfile         WorkerProfile?
+  customerProfile       CustomerProfile?
+  ownedOrgs             EmployerOrganization[] @relation("OwnedOrgs")
+  orgMemberships        OrganizationMember[]
+  jobs                  Job[]                  @relation("JobPoster")
+  applications          Application[]
+  quotations            Quotation[]
+  reviewsGiven          Review[]               @relation("ReviewAuthor")
+  reviewsReceived       Review[]               @relation("ReviewTarget")
+  verificationRequests  VerificationRequest[]  @relation("VReqUser")
+  verificationsReviewed VerificationRequest[]  @relation("VReqReviewer")
+  notifications         Notification[]
+  messages              Message[]
+  serviceRequests       ServiceRequest[]
+  leads                 LeadInquiry[]
+  auditLogs             AuditLog[]
+  skillsChecks          SkillsCheck[]          @relation("SCWorker")
+  skillsChecksGiven     SkillsCheck[]          @relation("SCVerifier")
+
+  @@index([role])
+  @@index([isActive])
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  tokenHash String   @unique
+  userId    String
+  expiresAt DateTime
+  userAgent String?
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+// ---------- Profiles ----------
+
+model WorkerProfile {
+  id                 String   @id @default(cuid())
+  userId             String   @unique
+  headline           String?
+  bio                String?
+  city               String   @default("Addis Ababa")
+  subCity            String?
+  woreda             String?
+  radiusKm           Int      @default(10)
+  experienceYears    Int      @default(0)
+  expectedDailyPay   Float?
+  availability       String?  // e.g. WEEKDAYS | WEEKENDS | FULL_TIME | PART_TIME
+  portfolio          String?  // JSON array of {title, note}
+  workPassportPublic Boolean  @default(false)
+  passportSlug       String?  @unique
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  skills       WorkerSkill[]
+}
+
+model EmployerOrganization {
+  id             String   @id @default(cuid())
+  name           String
+  ownerId        String
+  categoryId     String?
+  about          String?
+  city           String   @default("Addis Ababa")
+  subCity        String?
+  orgSize        String?
+  verified       Boolean  @default(false)
+  isSample       Boolean  @default(false)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  owner     User                 @relation("OwnedOrgs", fields: [ownerId], references: [id])
+  category  Category?            @relation(fields: [categoryId], references: [id])
+  members   OrganizationMember[]
+  jobs      Job[]
+}
+
+model OrganizationMember {
+  id      String @id @default(cuid())
+  orgId   String
+  userId  String
+  subRole String @default("VIEWER") // OWNER | RECRUITER | VIEWER
+
+  org  EmployerOrganization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  user User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([orgId, userId])
+}
+
+model CustomerProfile {
+  id      String   @id @default(cuid())
+  userId  String   @unique
+  city    String   @default("Addis Ababa")
+  subCity String?
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// ---------- Taxonomy (real seed data only) ----------
+
+model Category {
+  id            String   @id @default(cuid())
+  slug          String   @unique
+  nameEn        String
+  nameAm        String
+  icon          String   @default("Wrench")
+  order         Int      @default(0)
+  active        Boolean  @default(true)
+  createdAt     DateTime @default(now())
+
+  subcategories    Subcategory[]
+  jobs             Job[]
+  serviceRequests  ServiceRequest[]
+  organizations    EmployerOrganization[]
+}
+
+model Subcategory {
+  id         String  @id @default(cuid())
+  categoryId String
+  slug       String
+  nameEn     String
+  nameAm     String
+
+  category Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@unique([categoryId, slug])
+}
+
+model Skill {
+  id      String @id @default(cuid())
+  nameEn  String
+  nameAm  String
+  slug    String @unique
+
+  workers WorkerSkill[]
+}
+
+model WorkerSkill {
+  id       String @id @default(cuid())
+  workerId String
+  skillId  String
+  level    Int    @default(1) // 1..5 self-assessed experience level
+
+  worker WorkerProfile @relation(fields: [workerId], references: [id], onDelete: Cascade)
+  skill  Skill         @relation(fields: [skillId], references: [id], onDelete: Cascade)
+
+  @@unique([workerId, skillId])
+}
+
+// ---------- Employment marketplace ----------
+
+model Job {
+  id            String   @id @default(cuid())
+  postedById    String
+  orgId         String?
+  title         String
+  description   String
+  categoryId    String
+  subcategoryId String?
+  jobType       JobType  @default(DAILY)
+  payMin        Float?
+  payMax        Float?
+  payPeriod     String?  // HOUR | DAY | WEEK | MONTH | CONTRACT
+  workersNeeded Int      @default(1)
+  city          String   @default("Addis Ababa")
+  subCity       String?
+  locationNote  String?
+  startDate     DateTime?
+  durationDays  Int?
+  requirements  String?
+  safetyNotes   String?
+  status        JobStatus @default(PUBLISHED)
+  isDailyBoard  Boolean  @default(false)
+  isSample      Boolean  @default(false)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  postedBy     User                 @relation("JobPoster", fields: [postedById], references: [id])
+  org          EmployerOrganization? @relation(fields: [orgId], references: [id])
+  category     Category             @relation(fields: [categoryId], references: [id])
+  applications Application[]
+  threads      Thread[]
+
+  @@index([status, createdAt])
+  @@index([categoryId])
+  @@index([city, subCity])
+  @@index([isDailyBoard])
+}
+
+model Application {
+  id           String            @id @default(cuid())
+  jobId        String
+  workerId     String
+  message      String?
+  status       ApplicationStatus @default(APPLIED)
+  matchScore   Float?
+  matchReasons String?           // JSON array of human-readable reasons
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+
+  job    Job  @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  worker User @relation(fields: [workerId], references: [id], onDelete: Cascade)
+
+  @@unique([jobId, workerId])
+  @@index([workerId, status])
+}
+
+// ---------- Service marketplace ----------
+
+model ServiceRequest {
+  id                  String        @id @default(cuid())
+  customerId          String
+  categoryId          String
+  subcategoryId       String?
+  title               String
+  description         String
+  city                String        @default("Addis Ababa")
+  subCity             String?
+  status              RequestStatus @default(REQUESTED)
+  scheduledFor        DateTime?
+  acceptedQuotationId String?
+  isSample            Boolean       @default(false)
+  createdAt           DateTime      @default(now())
+  updatedAt           DateTime      @updatedAt
+
+  customer    User        @relation(fields: [customerId], references: [id])
+  category    Category    @relation(fields: [categoryId], references: [id])
+  quotations  Quotation[]
+  booking     Booking?
+}
+
+model Quotation {
+  id        String          @id @default(cuid())
+  requestId String
+  workerId  String
+  price     Float
+  message   String?
+  status    QuotationStatus @default(SENT)
+  createdAt DateTime        @default(now())
+
+  request ServiceRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  worker  User           @relation(fields: [workerId], references: [id])
+  booking Booking?
+
+  @@unique([requestId, workerId])
+}
+
+model Booking {
+  id                String        @id @default(cuid())
+  requestId         String        @unique
+  workerId          String
+  quotationId       String?       @unique
+  status            RequestStatus @default(ACCEPTED)
+  scheduledFor      DateTime?
+  workerConfirmed   Boolean       @default(false)
+  customerConfirmed Boolean       @default(false)
+  completedAt       DateTime?
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+
+  request   ServiceRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  quotation Quotation?     @relation(fields: [quotationId], references: [id])
+}
+
+// ---------- Trust layer ----------
+
+model Review {
+  id        String   @id @default(cuid())
+  authorId  String
+  targetId  String
+  rating    Int
+  comment   String?
+  response  String?
+  bookingId String?
+  flagged   Boolean  @default(false)
+  isSample  Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  author User @relation("ReviewAuthor", fields: [authorId], references: [id])
+  target User @relation("ReviewTarget", fields: [targetId], references: [id])
+
+  @@index([targetId])
+  @@index([authorId])
+}
+
+model VerificationRequest {
+  id          String            @id @default(cuid())
+  userId      String
+  type        VerificationType
+  status      VerificationStatus @default(PENDING)
+  documentRef String?
+  notes       String?
+  reviewerId  String?
+  reviewedAt  DateTime?
+  createdAt   DateTime          @default(now())
+
+  user     User  @relation("VReqUser", fields: [userId], references: [id], onDelete: Cascade)
+  reviewer User? @relation("VReqReviewer", fields: [reviewerId], references: [id])
+
+  @@index([status, createdAt])
+}
+
+model SkillsCheck {
+  id          String   @id @default(cuid())
+  workerId    String
+  method      String   // TRIAL | QUIZ | REVIEW
+  result      String   // PASS | FAIL | PENDING
+  score       Float?
+  trade       String?
+  notes       String?
+  checkedById String?
+  createdAt   DateTime @default(now())
+
+  worker    User  @relation("SCWorker", fields: [workerId], references: [id], onDelete: Cascade)
+  checkedBy User? @relation("SCVerifier", fields: [checkedById], references: [id])
+
+  @@index([workerId])
+}
+
+model Report {
+  id         String       @id @default(cuid())
+  reporterId String?
+  targetType String       // JOB | USER | MESSAGE | REVIEW
+  targetId   String
+  reason     String
+  details    String?
+  status     ReportStatus @default(OPEN)
+  createdAt  DateTime     @default(now())
+}
+
+// ---------- Communication ----------
+
+model Notification {
+  id        String    @id @default(cuid())
+  userId    String
+  title     String
+  body      String
+  type      String    @default("SYSTEM")
+  link      String?
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, readAt])
+}
+
+model Thread {
+  id        String   @id @default(cuid())
+  key       String   @unique
+  subject   String?
+  jobId     String?
+  createdAt DateTime @default(now())
+
+  job      Job?            @relation(fields: [jobId], references: [id])
+  messages Message[]
+}
+
+model Message {
+  id        String    @id @default(cuid())
+  threadId  String
+  senderId  String
+  body      String
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  thread Thread @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  sender User   @relation(fields: [senderId], references: [id])
+
+  @@index([threadId, createdAt])
+}
+
+// ---------- Leads & content ----------
+
+model LeadInquiry {
+  id           String   @id @default(cuid())
+  type         LeadType
+  name         String
+  email        String
+  phone        String?
+  organization String?
+  message      String
+  status       String   @default("NEW")
+  isSample     Boolean  @default(false)
+  createdAt    DateTime @default(now())
+
+  user User? @relation(fields: [userId], references: [id])
+  userId String?
+
+  @@index([type, status])
+}
+
+model HelpArticle {
+  id        String   @id @default(cuid())
+  slug      String   @unique
+  titleEn   String
+  titleAm   String?
+  bodyEn    String
+  bodyAm    String?
+  category  String   @default("GENERAL")
+  published Boolean  @default(true)
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Faq {
+  id         String   @id @default(cuid())
+  questionEn String
+  questionAm String
+  answerEn   String
+  answerAm   String
+  order      Int      @default(0)
+  published  Boolean  @default(true)
+}
+
+model Story {
+  id               String    @id @default(cuid())
+  slug             String    @unique
+  titleEn          String
+  titleAm          String?
+  excerptEn        String?
+  excerptAm        String?
+  bodyEn           String
+  bodyAm           String?
+  published        Boolean   @default(false)
+  publishedAt      DateTime?
+  consentConfirmed Boolean   @default(false) // required for any person's story
+  isSample         Boolean   @default(false)
+  createdAt        DateTime  @default(now())
+}
+
+// ---------- Operations ----------
+
+model AuditLog {
+  id       String   @id @default(cuid())
+  actorId  String?
+  action   String   // LOGIN | CREATE | UPDATE | DELETE | APPROVE | REJECT | SUSPEND | IMPLICATE | CONFIG
+  entity   String
+  entityId String?
+  before   String?  // JSON snapshot
+  after    String?  // JSON snapshot
+  ip       String?
+  createdAt DateTime @default(now())
+
+  actor User? @relation(fields: [actorId], references: [id])
+
+  @@index([entity, createdAt])
+  @@index([actorId])
+}
+
+model PlatformSetting {
+  id          String   @id @default(cuid())
+  key         String   @unique
+  value       String   // JSON-encoded
+  description String?
+  updatedById String?
+  updatedAt   DateTime @updatedAt
+}
+
+model FeatureFlag {
+  id          String  @id @default(cuid())
+  key         String  @unique
+  enabled     Boolean @default(false)
+  description String?
+}
