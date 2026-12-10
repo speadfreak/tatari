@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
-import { createHash } from "node:crypto";
 import { cookies } from "next/headers";
 import { getSessionUser } from "@/lib/auth";
 import { can, type Permission } from "@/lib/rbac";
 import { AdminShell, type AdminLink } from "@/components/admin/admin-shell";
+import { GATE_COOKIE, gateToken } from "@/lib/admin-gate";
 
 export const metadata: Metadata = {
   title: "Admin",
@@ -20,12 +20,9 @@ export const dynamic = "force-dynamic";
  */
 async function hasGate(): Promise<boolean> {
   const jar = await cookies();
-  const provided = jar.get("tatari_gate")?.value;
+  const provided = jar.get(GATE_COOKIE)?.value;
   if (!provided) return false;
-  const secret = process.env.SESSION_SECRET ?? "";
-  const hash = process.env.ADMIN_GATE_HASH ?? "";
-  const expected = createHash("sha256").update(`${hash}:${secret}`).digest("hex");
-  return provided === expected;
+  return provided === (await gateToken());
 }
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {

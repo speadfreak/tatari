@@ -11,9 +11,26 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
-export default async function LoginPage() {
+/**
+ * `next` tells login where to send the user afterwards:
+ *   ?next=dashboard → /dashboard (which re-routes by role)
+ *   ?next=app       → the user's own workspace
+ *   ?next=admin     → /admin (admins only; others land in their workspace)
+ */
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | undefined>>;
+}) {
+  const sp = await searchParams;
+  const next = typeof sp.next === "string" ? sp.next.slice(0, 120) : undefined;
+
   const user = await getSessionUser();
   if (user) {
+    if (next === "dashboard") redirect("/dashboard");
+    if (next === "admin") {
+      redirect(ADMIN_ROLES.includes(user.role) ? "/admin" : "/dashboard");
+    }
     redirect(
       ADMIN_ROLES.includes(user.role)
         ? "/admin"
@@ -26,7 +43,7 @@ export default async function LoginPage() {
   }
   return (
     <div className="grid min-h-dvh place-items-center px-4 py-24">
-      <LoginForm />
+      <LoginForm next={next} />
     </div>
   );
 }

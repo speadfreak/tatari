@@ -30,6 +30,29 @@ function dashboardFor(role: string): string {
   return "/";
 }
 
+/**
+ * Resolve where to go after login. The `next` hint is honored only when it
+ * is a known safe destination AND the role is allowed there — admins keep
+ * /admin to themselves, everyone else lands in their own workspace.
+ */
+function destinationFor(role: string, next?: string | null): string {
+  const fallback = dashboardFor(role);
+  const hint = (next ?? "").trim();
+  if (!hint) return fallback;
+  if (hint === "dashboard") return "/dashboard";
+  if (hint === "admin") {
+    return ADMIN_ROLES.includes(role as (typeof ADMIN_ROLES)[number]) ? "/admin" : fallback;
+  }
+  if (hint === "app") return fallback;
+  // Explicit paths: only same-app relative paths, never external.
+  if (hint.startsWith("/") && !hint.startsWith("//") && !hint.includes("\\")) {
+    const isAdminPath = hint === "/admin" || hint.startsWith("/admin/");
+    const isAdmin = ADMIN_ROLES.includes(role as (typeof ADMIN_ROLES)[number]);
+    if (!isAdminPath || isAdmin) return hint;
+  }
+  return fallback;
+}
+
 export async function loginAction(_prev: AuthState, formData: FormData): Promise<AuthState> {
   if (!isDbConfigured()) return { error: "DB_UNCONFIGURED" };
 
@@ -52,7 +75,7 @@ export async function loginAction(_prev: AuthState, formData: FormData): Promise
   const h = await headers();
   await createSession(user.id, h.get("user-agent") ?? undefined);
   await audit({ action: "LOGIN", entity: "User", entityId: user.id, actorId: user.id, ip });
-  redirect(dashboardFor(user.role));
+  redirect(destinationFor(user.role, typeof formData.get("next") === "string" ? (formData.get("next") as string) : null));
 }
 
 export async function registerAction(_prev: AuthState, formData: FormData): Promise<AuthState> {

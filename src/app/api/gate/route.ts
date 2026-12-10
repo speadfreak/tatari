@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
-import { createHash } from "node:crypto";
 import { cookies } from "next/headers";
 import { rateLimit, clientIp } from "@/lib/rate-limit";
 import { audit } from "@/lib/audit";
+import { GATE_COOKIE, expectedGateHash, gateToken } from "@/lib/admin-gate";
 
 /**
  * Issues the admin gate cookie after validating the secret URL fragment.
@@ -12,14 +12,7 @@ import { audit } from "@/lib/audit";
  *
  * Fails closed: wrong/missing hash → generic 404, rate-limited per IP.
  */
-const GATE_COOKIE = "tatari_gate";
 const GATE_TTL_SEC = 60 * 60 * 12; // re-enter the hash after 12h
-
-function gateToken(): string {
-  const secret = process.env.SESSION_SECRET ?? "";
-  const hash = process.env.ADMIN_GATE_HASH ?? "";
-  return createHash("sha256").update(`${hash}:${secret}`).digest("hex");
-}
 
 export async function POST(req: Request) {
   const ip = clientIp(new Headers(req.headers));
@@ -28,7 +21,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: false }, { status: 429 });
   }
 
-  const expected = (process.env.ADMIN_GATE_HASH ?? "").trim();
+  const expected = expectedGateHash();
   if (!expected) {
     // Gate not configured — never unlock.
     return NextResponse.json({ ok: false }, { status: 404 });
@@ -47,7 +40,7 @@ export async function POST(req: Request) {
   }
 
   const jar = await cookies();
-  jar.set(GATE_COOKIE, gateToken(), {
+  jar.set(GATE_COOKIE, await gateToken(), {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",

@@ -140,6 +140,10 @@ model User {
   auditLogs             AuditLog[]
   skillsChecks          SkillsCheck[]          @relation("SCWorker")
   skillsChecksGiven     SkillsCheck[]          @relation("SCVerifier")
+  contactRequestsReceived ContactRequest[] @relation("CRWorker")
+  contactRequestsSent     ContactRequest[] @relation("CRRequester")
+  contactBlocksOwned      ContactBlock[]   @relation("CBOwner")
+  contactBlocksAgainst    ContactBlock[]   @relation("CBlocked")
 
   @@index([role])
   @@index([isActive])
@@ -174,6 +178,7 @@ model WorkerProfile {
   portfolio          String?  // JSON array of {title, note}
   workPassportPublic Boolean  @default(false)
   passportSlug       String?  @unique
+  contactPolicy      String   @default("NONE") // NONE | CHAT_ONLY | CALL_REQUEST | AFTER_BOOKING — worker-controlled, default OFF
   createdAt          DateTime @default(now())
   updatedAt          DateTime @updatedAt
 
@@ -447,12 +452,47 @@ model SkillsCheck {
 model Report {
   id         String       @id @default(cuid())
   reporterId String?
-  targetType String       // JOB | USER | MESSAGE | REVIEW
+  targetType String       // JOB | USER | MESSAGE | REVIEW | CONTACT
   targetId   String
   reason     String
   details    String?
   status     ReportStatus @default(OPEN)
   createdAt  DateTime     @default(now())
+}
+
+// ---------- Contact consent (worker-controlled, default OFF) ----------
+// Raw phone numbers are never shown publicly. A contact request notifies
+// the worker, who alone decides whether to share their number. Every step
+// is audit-logged; a worker can block any requester.
+
+model ContactRequest {
+  id          String    @id @default(cuid())
+  workerId    String    // worker User.id
+  requesterId String    // signed-in requester User.id
+  kind        String    @default("CALL") // CALL | MESSAGE
+  message     String?
+  status      String    @default("PENDING") // PENDING | SHARED | DECLINED
+  createdAt   DateTime  @default(now())
+  decidedAt   DateTime?
+
+  worker    User @relation("CRWorker", fields: [workerId], references: [id], onDelete: Cascade)
+  requester User @relation("CRRequester", fields: [requesterId], references: [id], onDelete: Cascade)
+
+  @@index([workerId, status])
+  @@index([requesterId, workerId])
+}
+
+model ContactBlock {
+  id            String   @id @default(cuid())
+  ownerId       String   // worker User.id who blocked
+  blockedUserId String   // blocked User.id
+  reason        String?
+  createdAt     DateTime @default(now())
+
+  owner   User @relation("CBOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  blocked User @relation("CBlocked", fields: [blockedUserId], references: [id], onDelete: Cascade)
+
+  @@unique([ownerId, blockedUserId])
 }
 
 // ---------- Communication ----------

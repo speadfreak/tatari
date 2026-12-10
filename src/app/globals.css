@@ -65,6 +65,33 @@
   --surface-3: #1e2421;
 }
 
+/*
+ * Admin console — an always-dark "command center" theme scoped to the
+ * admin shell. Whatever theme the public site is in, the admin area keeps
+ * this look so staff never confuse it with a user dashboard.
+ */
+.admin-console {
+  --bg: #0b0d0c;
+  --surface: #141816;
+  --surface-2: #1c211e;
+  --surface-3: #242a26;
+  --ink: #f4f1ea;
+  --ink-strong: #ffffff;
+  --muted: #a9b0ab;
+  --line: rgba(244, 241, 234, 0.09);
+  --gold: #e8a317;
+  --gold-deep: #b9830f;
+  --gold-soft: rgba(232, 163, 23, 0.12);
+  --green: #1e9e5a;
+  --green-soft: rgba(30, 158, 90, 0.14);
+  --red: #d64a2f;
+  --red-soft: rgba(214, 74, 47, 0.14);
+  --glass: rgba(13, 16, 14, 0.72);
+  --shadow: 0 20px 50px -20px rgba(0, 0, 0, 0.65);
+  --shadow-sm: 0 2px 12px -6px rgba(0, 0, 0, 0.55);
+  color-scheme: dark;
+}
+
 @theme inline {
   --color-bg: var(--bg);
   --color-surface: var(--surface);

@@ -8,6 +8,7 @@ import { Badge, Button, EmptyState } from "@/components/ui/primitives";
 import { FilterBar } from "@/components/site/filter-bar";
 import { SampleBadge, MatchDisclaimer } from "@/components/site/shared";
 import { ShareButton } from "@/components/phone/share-button";
+import { FeedRefresh } from "@/components/site/refresh";
 import { formatMoney } from "@/lib/utils";
 import type { Prisma } from "@prisma/client";
 
@@ -73,9 +74,10 @@ export default async function BrowseJobsPage({
       <div className="mx-auto max-w-6xl">
         <div className="flex flex-col items-start gap-3">
           <h1 className="font-display text-4xl font-bold">{d.browse.title}</h1>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <Badge tone="gold"><Briefcase className="size-3" aria-hidden="true" /> {d.browse.tabJobs}</Badge>
             <Link href="/browse/professionals"><Badge tone="muted"><Users className="size-3" aria-hidden="true" /> {d.browse.tabPros}</Badge></Link>
+            <FeedRefresh label={d.common.refresh} />
           </div>
         </div>
 

@@ -8,6 +8,7 @@ import { Badge, Button, EmptyState } from "@/components/ui/primitives";
 import { FilterBar } from "@/components/site/filter-bar";
 import { SampleBadge } from "@/components/site/shared";
 import { TatariBadge } from "@/components/site/tatari-badge";
+import { FeedRefresh } from "@/components/site/refresh";
 import { Avatar } from "@/components/ui/primitives";
 import { formatMoney } from "@/lib/utils";
 
@@ -63,9 +64,10 @@ export default async function BrowseProsPage({
       <div className="mx-auto max-w-6xl">
         <div className="flex flex-col items-start gap-3">
           <h1 className="font-display text-4xl font-bold">{d.browse.title}</h1>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <Link href="/browse/jobs"><Badge tone="muted">{d.browse.tabJobs}</Badge></Link>
             <Badge tone="gold">{d.browse.tabPros}</Badge>
+            <FeedRefresh label={d.common.refresh} />
           </div>
         </div>
 
@@ -109,8 +111,8 @@ export default async function BrowseProsPage({
                     )}
                     {w.expectedDailyPay && <Badge tone="gold">~{formatMoney(w.expectedDailyPay)}{d.common.perDay}</Badge>}
                   </div>
-                  <Link href="/register?role=CUSTOMER" className="mt-auto inline-flex items-center gap-2 text-sm font-medium text-gold hover:underline">
-                    {d.browse.reqCta} →
+                  <Link href={`/workers/${encodeURIComponent(w.user.username ?? w.id)}`} className="mt-auto inline-flex items-center gap-2 text-sm font-medium text-gold hover:underline">
+                    {d.common.seeProfile} →
                   </Link>
                 </li>
               ))}

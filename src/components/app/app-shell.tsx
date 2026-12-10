@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { logoutAction } from "@/actions/auth";
 import { Logo } from "@/components/site/logo";
+import { RefreshButton } from "@/components/site/refresh";
 import { cn } from "@/lib/utils";
 import { useT } from "@/lib/i18n";
 import {
@@ -19,7 +20,18 @@ const ICONS: Record<string, LucideIcon> = {
 
 export type ShellLink = { href: string; label: string; icon: keyof typeof ICONS };
 
-/** Shared dashboard shell for worker / business / customer / agent apps. */
+const ROLE_LABELS: Record<string, string> = {
+  WORKER: "nav.roleWorkerShort",
+  AGENT: "nav.roleAgentShort",
+  EMPLOYER_OWNER: "nav.roleEmployerShort",
+  CUSTOMER: "nav.roleCustomerShort",
+};
+
+/**
+ * User workspace shell — warm marketplace identity ("My Tatari"), a role
+ * chip and an explicit back-to-site link. Deliberately lighter and warmer
+ * than the dark admin console so the two can never be confused.
+ */
 export function AppShell({
   links,
   user,
@@ -33,16 +45,24 @@ export function AppShell({
 }) {
   const pathname = usePathname();
   const t = useT();
+  const roleKey = ROLE_LABELS[user.role];
 
   return (
     <div className="min-h-dvh">
       <header className="glass sticky top-0 z-30 border-b border-line">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
-          <Link href="/" aria-label="Tatari home"><Logo compact /></Link>
-          <div className="flex items-center gap-3">
+          <div className="flex min-w-0 items-center gap-3">
+            <Link href="/" aria-label="Tatari home"><Logo compact /></Link>
+            <span className="hidden h-5 w-px bg-line sm:block" aria-hidden="true" />
+            <span className="hidden truncate text-sm font-semibold sm:block">{title}</span>
+          </div>
+          <div className="flex items-center gap-2 sm:gap-3">
+            <RefreshButton className="min-h-[40px] px-3" />
             <div className="hidden text-end sm:block">
               <p className="text-sm font-semibold">{user.name}</p>
-              <p className="text-[10px] uppercase tracking-wider text-muted">{user.role.replace("_", " ")}</p>
+              <p className="text-[10px] uppercase tracking-wider text-muted">
+                {roleKey ? t(roleKey) : user.role.replace("_", " ")}
+              </p>
             </div>
             <form action={logoutAction}>
               <button className="rounded-full border border-line px-4 py-2 text-xs text-muted transition-colors hover:border-gold hover:text-gold">
@@ -100,7 +120,17 @@ export function AppShell({
 
         {/* Main */}
         <main id="main" className="min-w-0 flex-1 pb-24 lg:pb-6">
-          <h1 className="mb-6 font-display text-2xl font-bold sm:text-3xl">{title}</h1>
+          <div className="mb-1 flex flex-wrap items-center gap-2">
+            <h1 className="font-display text-2xl font-bold sm:text-3xl">{title}</h1>
+            {roleKey && (
+              <span className="rounded-full border border-gold/40 bg-gold-soft px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-widest text-gold">
+                {t(roleKey)}
+              </span>
+            )}
+          </div>
+          <p className="mb-6 text-xs text-muted">
+            <Link href="/" className="hover:text-gold hover:underline">{t("nav.backToSite")}</Link>
+          </p>
           {children}
         </main>
       </div>

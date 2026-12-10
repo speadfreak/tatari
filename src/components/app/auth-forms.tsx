@@ -7,22 +7,23 @@ import { useT } from "@/lib/i18n";
 import { loginAction, registerAction, type AuthState } from "@/actions/auth";
 import { Button, Input, Label, Select } from "@/components/ui/primitives";
 import { LogoMark } from "@/components/site/logo";
-import { AlertTriangle, Loader2 } from "lucide-react";
+import { AlertTriangle, Eye, EyeOff, Loader2 } from "lucide-react";
 
 const ERROR_MESSAGES: Record<string, string> = {
-  INVALID: "Wrong credentials. Please check and try again.",
+  INVALID: "Wrong username or password. Usernames are not case-sensitive — check Caps Lock and try again.",
   TAKEN: "That username, email or phone is already registered.",
   RATE_LIMITED: "Too many attempts. Wait a few minutes and try again.",
-  DB_UNCONFIGURED: "The database is not connected yet, so sign-in is unavailable. See .env.example for setup.",
+  DB_UNCONFIGURED: "The database is not connected yet, so sign-in is unavailable. The owner needs to set DATABASE_URL in hosting, then sign-in works instantly.",
   DB_ERROR: "Something went wrong saving your account. Please try again.",
   CONSENT_REQUIRED: "Consent must be recorded to register a worker.",
   NO_TRANSACTION: "Reviews are only possible after a confirmed, completed job or booking.",
 };
 
-export function LoginForm() {
+export function LoginForm({ next }: { next?: string }) {
   const t = useT();
   const [state, action, pending] = useActionState<AuthState, FormData>(loginAction, null);
   const err = state?.error ? ERROR_MESSAGES[state.error] ?? t("common.error") : null;
+  const [showPw, setShowPw] = React.useState(false);
 
   return (
     <div className="w-full max-w-md">
@@ -32,22 +33,50 @@ export function LoginForm() {
         <p className="text-sm text-muted">{t("auth.loginSubtitle")}</p>
       </div>
       <form action={action} className="space-y-4">
+        {next ? <input type="hidden" name="next" value={next} /> : null}
         <div>
           <Label htmlFor="identifier">{t("auth.identifier")}</Label>
-          <Input id="identifier" name="identifier" required autoComplete="username" placeholder="admin" />
+          <Input
+            id="identifier"
+            name="identifier"
+            required
+            autoFocus
+            autoComplete="username"
+            autoCapitalize="none"
+            spellCheck={false}
+            placeholder="admin"
+          />
         </div>
         <div>
           <Label htmlFor="password">{t("auth.password")}</Label>
-          <Input id="password" name="password" type="password" required autoComplete="current-password" />
+          <div className="relative">
+            <Input
+              id="password"
+              name="password"
+              type={showPw ? "text" : "password"}
+              required
+              autoComplete="current-password"
+              className="pe-12"
+            />
+            <button
+              type="button"
+              onClick={() => setShowPw((v) => !v)}
+              aria-label={showPw ? "Hide password" : "Show password"}
+              aria-pressed={showPw}
+              className="absolute inset-y-0 end-2 my-auto grid size-9 place-items-center rounded-lg text-muted transition-colors hover:text-gold"
+            >
+              {showPw ? <EyeOff className="size-4" aria-hidden="true" /> : <Eye className="size-4" aria-hidden="true" />}
+            </button>
+          </div>
         </div>
         {err && (
-          <p className="flex items-center gap-2 rounded-xl border border-red/40 bg-red-soft p-3 text-xs text-red">
-            <AlertTriangle className="size-4 shrink-0" aria-hidden="true" /> {err}
+          <p className="flex items-start gap-2 rounded-xl border border-red/40 bg-red-soft p-3 text-xs text-red">
+            <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" /> {err}
           </p>
         )}
-        <Button type="submit" disabled={pending} className="w-full">
+        <Button type="submit" disabled={pending} className="w-full" size="lg">
           {pending ? <Loader2 className="animate-spin" /> : null}
-          {t("auth.loginCta")}
+          {pending ? t("common.sending") : t("auth.loginCta")}
         </Button>
       </form>
       <p className="mt-6 text-center text-sm text-muted">
