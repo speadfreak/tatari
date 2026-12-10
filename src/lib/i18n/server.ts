@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
-import { LOCALE_COOKIE, type Locale } from "./index";
+import { LOCALE_COOKIE } from "./cookie";
+import type { Locale } from "./index";
 
 /** Server-side locale resolution (cookie → default). */
 export async function getLocale(): Promise<Locale> {

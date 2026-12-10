@@ -11,12 +11,18 @@ import {
 } from "lucide-react";
 import { useT } from "@/lib/i18n";
 import { CATEGORIES } from "@/lib/taxonomy";
+import type { ExperienceConfig } from "@/lib/experience";
 import { TatariBadge, BadgeRow } from "@/components/site/tatari-badge";
 import { SampleBadge, MatchDisclaimer } from "@/components/site/shared";
 import { SectionHeading, Button, Card, Badge, EmptyState } from "@/components/ui/primitives";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent, AccordionStyles } from "@/components/ui/accordion";
 import { FAQSection } from "@/components/site/faq-section";
+import { Preloader, resolvePreloaderMode, type PreloaderMode } from "@/components/site/preloader";
+import { resolveTier, type MotionTier } from "@/components/hero/quality";
+import { HeroScene, HeroMediaLayer } from "@/components/hero/hero-scene";
+import { DaySequence } from "@/components/hero/day-sequence";
+import { SplitWords, MagneticLink, CountUp, TibebDivider } from "@/components/hero/motion-bits";
 import { formatMoney } from "@/lib/utils";
 
 export type FeaturedJob = {
@@ -34,7 +40,11 @@ const CAT_ICONS: Record<string, React.ComponentType<React.SVGProps<SVGSVGElement
   CarFront, UtensilsCrossed, MonitorSmartphone, Paintbrush, Flame, Settings, Wrench,
 };
 
-/** Fixed backdrop that follows the "sunrise-to-sunset work day" scroll metaphor. */
+/** Layout-effect-safe hook: flips intro state before first paint. */
+const useIsoLayoutEffect = typeof window !== "undefined" ? React.useLayoutEffect : React.useEffect;
+
+/** Fixed backdrop that follows the "sunrise-to-sunset work day" scroll metaphor
+    across the sections below the hero. */
 function SunriseBackdrop() {
   const { scrollYProgress } = useScroll();
   const dawn = "#0B0D0C";
@@ -75,87 +85,185 @@ function Dust() {
   );
 }
 
+/* ---------- Category marquee — all 15 real categories ---------- */
+
+function CategoryMarquee() {
+  const t = useT();
+  const renderItems = (hidden: boolean) =>
+    CATEGORIES.map((c, i) => {
+      const Icon = CAT_ICONS[c.icon] ?? Wrench;
+      return (
+        <Link
+          key={`${c.slug}-${i}`}
+          href={`/browse/jobs?category=${c.slug}`}
+          aria-hidden={hidden || undefined}
+          tabIndex={hidden ? -1 : undefined}
+          className="group flex shrink-0 items-center gap-2.5 text-sm text-muted transition-colors hover:text-gold focus-visible:text-gold"
+        >
+          <Icon className="size-5 text-gold/80 transition-transform group-hover:scale-110" strokeWidth={1.7} aria-hidden="true" />
+          <span className="whitespace-nowrap font-medium">{c.en}</span>
+          <span className="font-ethiopic whitespace-nowrap text-xs text-muted/70" lang="am">{c.am}</span>
+          <span className="ms-2 text-gold/40">•</span>
+        </Link>
+      );
+    });
+
+  return (
+    <section
+      className="marquee-track relative overflow-hidden border-y border-line bg-surface/30 py-4"
+      aria-label={t("categories.title")}
+    >
+      <div className="marquee-inner flex w-max animate-marquee items-center gap-10 motion-reduce:animate-none">
+        <div className="flex items-center gap-10">{renderItems(false)}</div>
+        <div className="flex items-center gap-10">{renderItems(true)}</div>
+      </div>
+      <div className="pointer-events-none absolute inset-y-0 left-0 w-16 bg-gradient-to-r from-bg to-transparent" aria-hidden="true" />
+      <div className="pointer-events-none absolute inset-y-0 right-0 w-16 bg-gradient-to-l from-bg to-transparent" aria-hidden="true" />
+    </section>
+  );
+}
+
+/* ============================================================ */
+
 export function HomeClient({
   dbReady,
   demoData,
   stats,
   featuredJobs,
   featuredWorkers,
+  exp,
 }: {
   dbReady: boolean;
   demoData: boolean;
   stats: Stats;
   featuredJobs: FeaturedJob[];
   featuredWorkers: FeaturedWorker[];
+  exp: ExperienceConfig;
 }) {
   const t = useT();
-  const { scrollYProgress } = useScroll();
+
+  /* Intro gate: the preloader decides before first paint whether the
+     hero entrance should wait for its exit. Default true = content is
+     visible immediately for SEO, no-JS, and repeat visits. */
+  const [intro, setIntro] = React.useState(true);
+  const [preloaderMode, setPreloaderMode] = React.useState<PreloaderMode>(null);
+  const [mediaFailed, setMediaFailed] = React.useState(false);
+  const [tier, setTier] = React.useState<MotionTier>("low");
+
+  useIsoLayoutEffect(() => {
+    const mode = resolvePreloaderMode(exp.preloader);
+    if (mode) {
+      setPreloaderMode(mode);
+      if (mode === "full") setIntro(false); // hero entrance waits for the exit
+    }
+    setTier(resolveTier(exp.motionQuality));
+  }, [exp.preloader, exp.motionQuality]);
+
+  /* When the cinematic scene is disabled, still signal hero-ready so the
+     preloader progress reflects reality. */
+  React.useEffect(() => {
+    if (!exp.cinematicHero) window.dispatchEvent(new CustomEvent("tatari:hero-ready"));
+  }, [exp.cinematicHero]);
+
+  const daySimplified = tier === "low";
 
   return (
     <div className="relative">
       <SunriseBackdrop />
       <AccordionStyles />
+      <Preloader mode={preloaderMode} onComplete={() => setIntro(true)} />
 
-      {/* ============ HERO ============ */}
-      <section className="relative flex min-h-[100svh] flex-col items-center justify-center overflow-hidden px-4 pt-24 text-center sm:px-6">
-        <Dust />
+      {/* ============ CINEMATIC HERO ============ */}
+      <section
+        className="relative flex min-h-[100svh] flex-col items-center justify-center overflow-hidden px-4 pt-24 text-center sm:px-6"
+      >
+        {exp.cinematicHero ? (
+          <HeroScene tier={tier} cursorGlow={exp.cursorGlow} />
+        ) : (
+          <Dust />
+        )}
+
+        {/* Option B upgrade slot — licensed photo/video, falls back to scene */}
+        {!exp.cinematicHero || exp.heroMode === "scene" || !exp.heroMedia || mediaFailed ? null : (
+          <HeroMediaLayer media={exp.heroMedia} mode={exp.heroMode} onFail={() => setMediaFailed(true)} />
+        )}
+
         <div className="relative z-10 flex max-w-4xl flex-col items-center gap-6">
           <motion.span
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
+            initial={false}
+            animate={intro ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
+            transition={{ duration: 0.5, delay: 0.05 }}
             className="inline-flex items-center gap-2 rounded-full border border-gold/40 bg-gold-soft px-4 py-1.5 text-xs font-semibold uppercase tracking-widest text-gold"
           >
             <Sparkles className="size-3.5" aria-hidden="true" />
             {t("hero.eyebrow")}
           </motion.span>
 
-          <motion.h1
-            initial={{ opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.65, delay: 0.08 }}
-            className="font-display text-balance text-5xl font-bold leading-[1.05] tracking-tight sm:text-7xl"
+          <h1
+            data-hero-title
+            tabIndex={-1}
+            className="font-display text-balance text-5xl font-bold leading-[1.05] tracking-tight outline-none focus-visible:outline-none sm:text-7xl"
           >
-            {t("hero.title1")}{" "}
-            <span className="bg-gradient-to-r from-gold via-gold to-gold-deep bg-clip-text text-transparent">
-              {t("hero.title2")}
-            </span>
-          </motion.h1>
+            <SplitWords text={t("hero.title1")} active={intro} className="block" stagger={0.08} />
+            <SplitWords
+              text={t("hero.title2")}
+              active={intro}
+              delay={0.24}
+              stagger={0.1}
+              shimmer
+              className="relative block"
+              wordClassName="bg-gradient-to-r from-gold via-gold to-gold-deep bg-clip-text text-transparent"
+            />
+          </h1>
+
+          <motion.div
+            initial={false}
+            animate={intro ? { opacity: 1 } : { opacity: 0 }}
+            transition={{ duration: 0.7, delay: 0.7 }}
+            className="flex flex-col items-center gap-2"
+          >
+            <p className="font-ethiopic text-xl text-gold/90" lang="am">
+              {t("hero.titleAm")}
+            </p>
+            <motion.span
+              aria-hidden="true"
+              className="h-[3px] w-44 origin-left rounded-full bg-gradient-to-r from-gold to-transparent"
+              initial={false}
+              animate={intro ? { scaleX: 1 } : { scaleX: 0 }}
+              transition={{ duration: 0.9, delay: 0.85, ease: [0.16, 1, 0.3, 1] }}
+            />
+          </motion.div>
 
           <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.18 }}
-            className="font-ethiopic text-xl text-gold/90"
-            lang="am"
-          >
-            {t("hero.titleAm")}
-          </motion.p>
-
-          <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.26 }}
+            initial={false}
+            animate={intro ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
+            transition={{ duration: 0.6, delay: 0.82 }}
             className="max-w-2xl text-pretty text-base leading-relaxed text-muted sm:text-lg"
           >
             {t("hero.subtitle")}
           </motion.p>
 
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.34 }}
+            initial={false}
+            animate={intro ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
+            transition={{ duration: 0.6, delay: 0.94 }}
             className="flex w-full flex-col items-center gap-3 sm:flex-row sm:justify-center"
           >
-            <Link href="/register?role=WORKER"><Button size="lg" className="w-full sm:w-auto">{t("hero.ctaWork")} <ArrowRight /></Button></Link>
-            <Link href="/business"><Button size="lg" variant="outline" className="w-full sm:w-auto">{t("hero.ctaHire")} <ArrowRight /></Button></Link>
-            <Link href="/services"><Button size="lg" variant="outline" className="w-full sm:w-auto">{t("hero.ctaService")} <ArrowRight /></Button></Link>
+            <MagneticLink href="/register?role=WORKER" variant="gold" pulse className="w-full sm:w-auto">
+              {t("hero.ctaWork")} <ArrowRight />
+            </MagneticLink>
+            <MagneticLink href="/business" variant="outline" className="w-full sm:w-auto">
+              {t("hero.ctaHire")} <ArrowRight />
+            </MagneticLink>
+            <MagneticLink href="/services" variant="outline" className="w-full sm:w-auto">
+              {t("hero.ctaService")} <ArrowRight />
+            </MagneticLink>
           </motion.div>
 
           <motion.p
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.5 }}
+            initial={false}
+            animate={intro ? { opacity: 1 } : { opacity: 0 }}
+            transition={{ duration: 0.6, delay: 1.08 }}
             className="flex items-center gap-2 text-xs text-muted"
           >
             <ShieldCheck className="size-3.5 text-green" aria-hidden="true" />
@@ -164,10 +272,10 @@ export function HomeClient({
         </div>
 
         <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.8 }}
-          className="absolute bottom-8 flex flex-col items-center gap-1.5 text-xs text-muted"
+          initial={false}
+          animate={intro ? { opacity: 1 } : { opacity: 0 }}
+          transition={{ delay: 1.5, duration: 0.7 }}
+          className="absolute bottom-8 z-10 flex flex-col items-center gap-1.5 text-xs text-muted"
         >
           {t("hero.scrollCue")}
           <motion.span animate={{ y: [0, 7, 0] }} transition={{ repeat: Infinity, duration: 1.6 }}>
@@ -175,6 +283,17 @@ export function HomeClient({
           </motion.span>
         </motion.div>
       </section>
+
+      {/* ============ CATEGORY MARQUEE (15 real categories) ============ */}
+      {exp.categoryMarquee && <CategoryMarquee />}
+
+      {/* ============ A DAY OF WORK IN ADDIS (pinned storytelling) ============ */}
+      {exp.daySequence && (
+        <>
+          <DaySequence simplified={daySimplified} />
+          <TibebDivider />
+        </>
+      )}
 
       {/* ============ PROBLEM STORY ============ */}
       <section className="relative px-4 py-28 sm:px-6">
@@ -189,7 +308,7 @@ export function HomeClient({
             <SectionHeading eyebrow={t("problem.eyebrow")} title={t("problem.title")} align="start" />
             <p className="text-pretty leading-relaxed text-muted">{t("problem.p1")}</p>
             <p className="text-pretty leading-relaxed text-muted">{t("problem.p2")}</p>
-            <blockquote className="rounded-2xl border-s-2 border-gold bg-surface/70 p-5 font-ethiopic text-sm leading-relaxed text-ink/90">
+            <blockquote className="font-ethiopic rounded-2xl border-s-2 border-gold bg-surface/70 p-5 text-sm leading-relaxed text-ink/90">
               {t("problem.quote")}
             </blockquote>
           </motion.div>
@@ -210,6 +329,8 @@ export function HomeClient({
           </motion.div>
         </div>
       </section>
+
+      <TibebDivider />
 
       {/* ============ HOW IT WORKS ============ */}
       <section className="relative px-4 py-24 sm:px-6">
@@ -259,7 +380,7 @@ export function HomeClient({
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, margin: "-40px" }}
                   transition={{ duration: 0.4, delay: (i % 5) * 0.05 }}
-                  className="group relative overflow-hidden rounded-2xl border border-line bg-surface/70 p-4 transition-colors hover:border-gold/50"
+                  className="group relative overflow-hidden rounded-2xl border border-line bg-surface/70 p-4 transition-all duration-300 hover:-translate-y-1 hover:border-gold/50 hover:shadow-[0_14px_40px_-18px_rgba(232,163,23,0.35)]"
                 >
                   <div className="pointer-events-none absolute inset-0 -z-0 bg-[radial-gradient(80%_60%_at_50%_0%,var(--gold-soft),transparent)] opacity-0 transition-opacity group-hover:opacity-100" aria-hidden="true" />
                   <Icon className="size-6 text-gold" strokeWidth={1.7} aria-hidden="true" />
@@ -281,6 +402,8 @@ export function HomeClient({
           </div>
         </div>
       </section>
+
+      <TibebDivider />
 
       {/* ============ BADGE LADDER ============ */}
       <section className="relative px-4 py-24 sm:px-6">
@@ -313,7 +436,7 @@ export function HomeClient({
         </div>
       </section>
 
-      {/* ============ LIVE STATS ============ */}
+      {/* ============ LIVE STATS (real database values, count-up) ============ */}
       <section className="relative px-4 py-24 sm:px-6">
         <div className="mx-auto max-w-6xl">
           <SectionHeading eyebrow={t("stats.eyebrow")} title={t("stats.title")} subtitle={t("stats.subtitle")} />
@@ -336,7 +459,7 @@ export function HomeClient({
                 viewport={{ once: true }}
                 className="lattice-corner rounded-2xl border border-line bg-surface/70 p-6 text-center"
               >
-                <p className="font-display text-4xl font-bold text-gold sm:text-5xl">{n.toLocaleString()}</p>
+                <CountUp value={n} className="font-display text-4xl font-bold text-gold sm:text-5xl" />
                 <p className="mt-1.5 text-xs text-muted sm:text-sm">{label}</p>
                 {n === 0 && <Badge tone="muted" className="mt-2">{t("stats.launching")}</Badge>}
               </motion.div>
@@ -468,6 +591,3 @@ export function HomeClient({
     </div>
   );
 }
-
-/* Re-export icons used by sub-components */
-export { GraduationCap, Phone, Star, HousePlus };

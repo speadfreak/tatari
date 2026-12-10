@@ -1,5 +1,6 @@
 import { prisma, safeDb, isDbConfigured } from "@/lib/db";
 import { flags } from "@/lib/flags";
+import { getExperienceConfig } from "@/lib/experience";
 import { HomeClient, type FeaturedJob, type FeaturedWorker } from "@/components/site/home-client";
 import type { Metadata } from "next";
 
@@ -13,6 +14,8 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
+  const exp = await getExperienceConfig();
+
   // Live stats — real numbers from the database only. Zero stays zero.
   const stats = await safeDb(async () => {
     const [workers, jobs, bookings, verified] = await Promise.all([
@@ -70,6 +73,7 @@ export default async function HomePage() {
       stats={stats ?? { workers: 0, jobs: 0, bookings: 0, verified: 0 }}
       featuredJobs={featuredJobs}
       featuredWorkers={featuredWorkers}
+      exp={exp}
     />
   );
 }

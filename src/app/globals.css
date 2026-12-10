@@ -123,6 +123,13 @@ body {
   border-radius: 4px;
 }
 
+/* The hero title only ever receives programmatic focus (focus restore
+   after the preloader) — a visible ring there reads as a visual bug. */
+[data-hero-title]:focus,
+[data-hero-title]:focus-visible {
+  outline: none;
+}
+
 ::-webkit-scrollbar {
   width: 10px;
   height: 10px;
@@ -240,4 +247,154 @@ html.lenis body {
   .grain::after {
     display: none;
   }
+}
+
+/* ============================================================
+   CINEMATIC EXPERIENCE — preloader, hero scene, storytelling
+   ============================================================ */
+
+/* ---------- Preloader ---------- */
+
+html.preloader-lock,
+html.preloader-lock body {
+  overflow: hidden !important;
+  overscroll-behavior: none;
+}
+
+/* Pure-CSS fail-safe: if JS dies mid-preloader the overlay still fades out. */
+@keyframes preloader-failsafe {
+  0%, 82% { opacity: 1; visibility: visible; }
+  100% { opacity: 0; visibility: hidden; }
+}
+.tatari-preloader {
+  animation: preloader-failsafe 4.6s linear forwards;
+}
+
+/* Reduced-motion variant: calm 400ms branded fade */
+@keyframes preloader-simple-out {
+  0%, 40% { opacity: 1; }
+  100% { opacity: 0; visibility: hidden; }
+}
+.tatari-preloader-simple {
+  animation: preloader-simple-out 0.42s ease-in forwards;
+}
+
+/* Faint tibeb weave inside the preloader curtains (4% opacity) */
+.tibeb-ghost {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23E8A317' stroke-width='1.2'%3E%3Cpath d='M0 30h120M0 60h120M0 90h120M30 0v120M60 0v120M90 0v120'/%3E%3Cpath d='M15 15l30 30M75 15l30 30M15 75l30 30M75 75l30 30'/%3E%3Ccircle cx='60' cy='30' r='6'/%3E%3Ccircle cx='30' cy='60' r='6'/%3E%3Ccircle cx='90' cy='60' r='6'/%3E%3Ccircle cx='60' cy='90' r='6'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 120px 120px;
+  opacity: 0.05;
+}
+
+/* ---------- Hero scene: sky, sun, rays ---------- */
+
+@keyframes sun-idle {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-9px); }
+}
+.sun-idle { animation: sun-idle 9s ease-in-out infinite; will-change: transform; }
+
+@keyframes god-ray-shift {
+  0%, 100% { transform: translateX(-2%) rotate(-1.5deg); opacity: 0.55; }
+  50% { transform: translateX(2%) rotate(1.5deg); opacity: 0.85; }
+}
+.god-rays {
+  background:
+    linear-gradient(115deg, transparent 42%, rgba(232, 163, 23, 0.10) 48%, transparent 52%),
+    linear-gradient(100deg, transparent 58%, rgba(232, 163, 23, 0.08) 63%, transparent 67%),
+    linear-gradient(128deg, transparent 24%, rgba(232, 163, 23, 0.07) 30%, transparent 34%);
+  mix-blend-mode: screen;
+  animation: god-ray-shift 11s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+/* ---------- Hero scene: SVG layer motion ---------- */
+
+@keyframes skyline-drift {
+  0%, 100% { transform: translateX(-1.4%); }
+  50% { transform: translateX(1.4%); }
+}
+.skyline-drift { animation: skyline-drift 46s ease-in-out infinite; will-change: transform; }
+
+@keyframes crane-swing {
+  0%, 100% { transform: rotate(-1.3deg); }
+  50% { transform: rotate(1.5deg); }
+}
+.crane-arm {
+  animation: crane-swing 7.5s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes worker-breathe {
+  0%, 100% { transform: scaleY(1) rotate(0deg); }
+  50% { transform: scaleY(1.012) rotate(0.35deg); }
+}
+.worker-idle {
+  animation: worker-breathe 4.4s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  will-change: transform;
+}
+
+.flip-x {
+  transform: scaleX(-1);
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+
+@keyframes light-pulse {
+  0%, 100% { opacity: 0.22; }
+  50% { opacity: 0.95; }
+}
+.site-light { animation: light-pulse 2.6s ease-in-out infinite; }
+.site-light-glow { animation: light-pulse 2.6s ease-in-out infinite; }
+
+@keyframes ring-spin {
+  to { transform: rotate(360deg); }
+}
+.ring-spin { animation: ring-spin 130s linear infinite; will-change: transform; }
+
+/* ---------- Headline shimmer sweep ---------- */
+
+@keyframes shimmer-move {
+  0% { transform: translateX(-140%); }
+  16%, 100% { transform: translateX(460%); } /* bar is 34% wide → fully exits the mask */
+}
+.shimmer-sweep { mix-blend-mode: screen; }
+.shimmer-bar {
+  position: absolute;
+  inset-block: -20%;
+  width: 34%;
+  left: 0;
+  background: linear-gradient(105deg, transparent 0%, rgba(255, 226, 148, 0.55) 45%, rgba(255, 240, 200, 0.85) 50%, rgba(255, 226, 148, 0.55) 55%, transparent 100%);
+  transform: translateX(-140%);
+  animation: shimmer-move 5.8s ease-in-out 2.2s infinite;
+  will-change: transform;
+}
+
+/* ---------- Magnetic CTA: ripple + primary pulse ---------- */
+
+@keyframes ripple-out {
+  from { transform: scale(0); opacity: 0.6; }
+  to { transform: scale(6); opacity: 0; }
+}
+.ripple { animation: ripple-out 0.68s ease-out forwards; will-change: transform, opacity; }
+
+@keyframes glow-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.86; }
+}
+.animate-glow-pulse { animation: glow-pulse 2.8s ease-in-out infinite; }
+
+/* ---------- Hero media (Option B) ---------- */
+
+@keyframes ken-burns {
+  from { transform: scale(1.02); }
+  to { transform: scale(1.12); }
+}
+.ken-burns { animation: ken-burns 26s ease-in-out infinite alternate; will-change: transform; }
+
+/* ---------- Category marquee ---------- */
+.marquee-track:hover .marquee-inner {
+  animation-play-state: paused;
 }

@@ -10,9 +10,10 @@ import {
 } from "react";
 import { en } from "./en";
 import { am } from "./am";
+import { LOCALE_COOKIE } from "./cookie";
 
 export type Locale = "en" | "am";
-export const LOCALE_COOKIE = "tatari_locale";
+export { LOCALE_COOKIE };
 
 const dicts: Record<Locale, unknown> = { en, am };
 

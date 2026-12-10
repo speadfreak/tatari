@@ -93,6 +93,39 @@ export const en = {
     ctaService: "I need a service",
     scrollCue: "Follow the work day",
     badgeNote: "Free forever for workers",
+    motionEnable: "Enable motion",
+  },
+  preloader: {
+    skip: "Skip intro",
+    aria: "Loading Tatari",
+  },
+  day: {
+    eyebrow: "A day of work in Addis",
+    title: "From dawn light to evening pride.",
+    subtitle:
+      "Scroll through one working day — the day Tatari is building for Ethiopia's skilled workers.",
+    beats: [
+      {
+        time: "6:00 — Dawn",
+        t: "Skilled hands, waiting",
+        d: "Masons, painters and electricians line the roadside at sunrise, tools in hand, waiting for fair work to find them.",
+      },
+      {
+        time: "8:30 — Morning",
+        t: "Matching, not luck",
+        d: "A phone buzzes: a verified job nearby matches the exact trade. No more waiting by the road — the work finds the worker.",
+      },
+      {
+        time: "13:00 — Midday",
+        t: "Verified work in progress",
+        d: "On site, the gold badge says exactly what was checked — identity, trade, skill. Trust before the first brick is laid.",
+      },
+      {
+        time: "18:30 — Evening",
+        t: "Work completed, recorded",
+        d: "The job is done and confirmed by both sides. Payment is recorded, a review is written, and tomorrow is already closer.",
+      },
+    ],
   },
   problem: {
     eyebrow: "The problem we saw",

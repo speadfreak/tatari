@@ -1,0 +1,356 @@
+"use client";
+
+import * as React from "react";
+import {
+  motion,
+  useMotionValue,
+  useScroll,
+  useSpring,
+  useTransform,
+  type MotionValue,
+} from "framer-motion";
+import type { MotionTier } from "@/components/hero/quality";
+import type { HeroMedia } from "@/lib/experience";
+import { useT } from "@/lib/i18n";
+import { AddisSkyline, CranesMid, WorkerCrew, TibebRing } from "@/components/hero/silhouettes";
+
+/* ============================================================
+   HeroScene — the layered, living scene about the Ethiopian
+   working day. Option A (code-generated) is the default; Option B
+   (licensed photo/video via HeroMediaLayer) upgrades on top and
+   falls back here on error / Save-Data / slow networks.
+
+   Performance contract:
+   - only transform & opacity are animated
+   - canvas atmosphere is lazy-imported after first paint and fully
+     paused when off-screen or tab hidden (see atmosphere.tsx)
+   - parallax springs settle fast; gyro is permission-gated on iOS
+   - "low" tier = static gradient + one SVG layer, zero listeners
+   ============================================================ */
+
+const POINTER_FINE = "(pointer: fine)";
+
+function useMediaQuery(query: string): boolean {
+  const [matches, setMatches] = React.useState(false);
+  React.useEffect(() => {
+    const mq = window.matchMedia(query);
+    setMatches(mq.matches);
+    const onChange = (e: MediaQueryListEvent) => setMatches(e.matches);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, [query]);
+  return matches;
+}
+
+/** Lazy-mounted canvas atmosphere (fog + embers), tier-gated. */
+const LazyAtmosphere = React.lazy(() => import("@/components/hero/atmosphere"));
+
+export function HeroScene({
+  tier,
+  cursorGlow,
+}: {
+  tier: MotionTier;
+  cursorGlow: boolean;
+}) {
+  const pointerFine = useMediaQuery(POINTER_FINE);
+  const enabled = tier !== "low";
+  const rich = tier === "high" && pointerFine;
+  const t = useT();
+
+  /* --- Pointer / gyro parallax ---------------------------------- */
+  const mx = useMotionValue(0);
+  const my = useMotionValue(0);
+  const smx = useSpring(mx, { stiffness: 46, damping: 18, mass: 0.6 });
+  const smy = useSpring(my, { stiffness: 46, damping: 18, mass: 0.6 });
+
+  const farX = useTransform(smx, [-1, 1], [-8, 8]);
+  const midX = useTransform(smx, [-1, 1], [-16, 16]);
+  const nearX = useTransform(smx, [-1, 1], [-24, 24]);
+  const nearY = useTransform(smy, [-1, 1], [-6, 6]);
+
+  const [gyroState, setGyroState] = React.useState<"idle" | "needs-permission" | "on">("idle");
+  const gyroCleanup = React.useRef<(() => void) | null>(null);
+
+  const attachGyro = React.useCallback(() => {
+    const onOrient = (e: DeviceOrientationEvent) => {
+      if (e.gamma == null || e.beta == null) return;
+      mx.set(Math.max(-1, Math.min(1, e.gamma / 38)));
+      my.set(Math.max(-1, Math.min(1, (e.beta - 40) / 38)));
+    };
+    window.addEventListener("deviceorientation", onOrient);
+    gyroCleanup.current = () => window.removeEventListener("deviceorientation", onOrient);
+    setGyroState("on");
+  }, [mx, my]);
+
+  const requestGyro = React.useCallback(async () => {
+    try {
+      const DDE = window.DeviceOrientationEvent as unknown as {
+        requestPermission?: () => Promise<"granted" | "denied">;
+      };
+      const res = await DDE.requestPermission?.();
+      if (res === "granted") attachGyro();
+      else setGyroState("idle");
+    } catch {
+      setGyroState("idle");
+    }
+  }, [attachGyro]);
+
+  React.useEffect(() => {
+    if (!enabled) return; // low tier: zero listeners
+    if (pointerFine) {
+      // Desktop path: mouse parallax.
+      const onMove = (e: MouseEvent) => {
+        mx.set((e.clientX / window.innerWidth - 0.5) * 2);
+        my.set((e.clientY / window.innerHeight - 0.5) * 2);
+      };
+      window.addEventListener("mousemove", onMove, { passive: true });
+      return () => window.removeEventListener("mousemove", onMove);
+    }
+    // Touch path: gyroscope parallax where permitted.
+    if (!("DeviceOrientationEvent" in window)) return;
+    const DDE = window.DeviceOrientationEvent as unknown as {
+      requestPermission?: () => Promise<"granted" | "denied">;
+    };
+    if (typeof DDE.requestPermission === "function") setGyroState("needs-permission");
+    else attachGyro();
+    return () => {
+      gyroCleanup.current?.();
+      gyroCleanup.current = null;
+    };
+  }, [enabled, pointerFine, mx, my, attachGyro]);
+
+  /* --- Scroll storytelling: dawn → golden hour → dusk, sun climbs,
+         camera pulls back, layers lag at depth ----------------------
+         The scene owns its own wrapper ref — a parent's ref would not
+         be hydrated when useScroll's effect runs. The un-transformed
+         wrapper measures the hero section exactly. */
+  const sceneRef = React.useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({ target: sceneRef, offset: ["start start", "end start"] });
+  const dawnOpacity = useTransform(scrollYProgress, [0, 0.4], [1, 0]);
+  const goldenOpacity = useTransform(scrollYProgress, [0.05, 0.45, 0.75], [0, 1, 0]);
+  const duskOpacity = useTransform(scrollYProgress, [0.5, 0.95], [0, 1]);
+  const sunY = useTransform(scrollYProgress, [0, 1], [0, -170]);
+  const sunGlow = useTransform(scrollYProgress, [0, 0.5, 1], [0.5, 0.9, 0.4]);
+  const farLag = useTransform(scrollYProgress, [0, 1], [0, 46]);
+  const midLag = useTransform(scrollYProgress, [0, 1], [0, 92]);
+  const nearLag = useTransform(scrollYProgress, [0, 1], [0, 150]);
+  const sceneScale = useTransform(scrollYProgress, [0, 1], [1, 0.94]);
+
+  /* --- Lazy atmosphere after first paint -------------------------- */
+  const [atmoOn, setAtmoOn] = React.useState(false);
+  React.useEffect(() => {
+    if (tier === "low") return;
+    const w = window as unknown as {
+      requestIdleCallback?: (cb: () => void) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    let id = 0;
+    let timer = 0;
+    if (w.requestIdleCallback) {
+      id = w.requestIdleCallback(() => setAtmoOn(true));
+    } else {
+      timer = window.setTimeout(() => setAtmoOn(true), 1400);
+    }
+    return () => {
+      if (w.cancelIdleCallback && id) w.cancelIdleCallback(id);
+      window.clearTimeout(timer);
+    };
+  }, [tier]);
+
+  /* --- Scene ready → preloader progress signal --------------------
+     Set a flag first: the preloader registers its listener after this
+     component's effect (bottom-up effect order) and would otherwise
+     miss the event entirely. */
+  React.useEffect(() => {
+    (window as unknown as { __tatariHeroReady?: boolean }).__tatariHeroReady = true;
+    window.dispatchEvent(new CustomEvent("tatari:hero-ready"));
+  }, []);
+
+  /* The measured wrapper always renders (both tiers) so useScroll's
+     target ref is hydrated on every path — motion throws an invariant
+     otherwise. */
+  return (
+    <>
+      <div ref={sceneRef} className="absolute inset-0">
+        {!enabled ? (
+          /* LOW TIER — static gradient + one SVG layer (the worker crew). */
+          <div className="absolute inset-0 overflow-hidden" aria-hidden="true">
+            <div className="absolute inset-0 bg-[radial-gradient(120%_60%_at_50%_100%,rgba(232,120,26,0.16),transparent_58%),linear-gradient(to_top,#110d08_0%,#0B0D0C_58%)]" />
+            <div className="absolute inset-x-0 bottom-0 h-[42%] opacity-90">
+              <WorkerCrew className="h-full w-full" />
+            </div>
+            <div className="absolute inset-0 bg-[radial-gradient(130%_130%_at_50%_38%,transparent_52%,rgba(0,0,0,0.42)_100%)]" />
+          </div>
+        ) : (
+          <motion.div className="absolute inset-0 overflow-hidden" aria-hidden="true" style={{ scale: sceneScale }}>
+      {/* 1 — SKY: crossfading gradients tied to scroll (work-day metaphor) */}
+      <motion.div
+        className="absolute inset-0 bg-[radial-gradient(120%_62%_at_50%_100%,rgba(232,120,26,0.20),transparent_58%),linear-gradient(to_top,#13100a_2%,#0B0D0C_62%)]"
+        style={{ opacity: dawnOpacity }}
+      />
+      <motion.div
+        className="absolute inset-0 bg-[radial-gradient(130%_68%_at_50%_102%,rgba(240,166,26,0.30),transparent_64%),linear-gradient(to_top,#1a1206_0%,#0B0D0C_64%)]"
+        style={{ opacity: goldenOpacity }}
+      />
+      <motion.div
+        className="absolute inset-0 bg-[radial-gradient(120%_58%_at_50%_100%,rgba(196,74,110,0.13),rgba(232,120,26,0.13)_42%,transparent_62%),linear-gradient(to_top,#0e0b12_0%,#0B0D0C_60%)]"
+        style={{ opacity: duskOpacity }}
+      />
+
+      {/* SUN — rises as you scroll (idle float on the inner disc) */}
+      <motion.div
+        className="absolute bottom-[16%] left-[16%] size-[24vmin]"
+        style={{ y: sunY, opacity: sunGlow }}
+      >
+        <div className="sun-idle absolute inset-0 rounded-full bg-[radial-gradient(50%_50%_at_50%_50%,rgba(244,196,48,0.95),rgba(232,140,23,0.35)_55%,transparent_72%)] blur-[6px]" />
+        <div className="absolute inset-[26%] rounded-full bg-[radial-gradient(50%_50%_at_50%_50%,rgba(252,214,110,0.9),rgba(232,163,23,0.25)_70%,transparent_78%)] blur-md" />
+      </motion.div>
+
+      {/* GOD RAYS + atmosphere fog/embers canvas */}
+      <div className="god-rays absolute inset-0" aria-hidden="true" />
+      {atmoOn && (
+        <React.Suspense fallback={null}>
+          <LazyAtmosphere tier={tier === "high" ? "high" : "medium"} />
+        </React.Suspense>
+      )}
+
+      {/* 2 — FAR: Addis skyline + Entoto hills (slow drift + lag) */}
+      <motion.div className="absolute inset-x-0 bottom-0 h-[44vh]" style={{ y: farLag }}>
+        <motion.div
+          className="absolute inset-x-[-3%] bottom-0 h-full opacity-70 will-change-transform"
+          style={{ x: farX }}
+        >
+          <div className="skyline-drift h-full w-full">
+            <AddisSkyline className="h-full w-full" />
+          </div>
+        </motion.div>
+      </motion.div>
+
+      {/* 3 — MID: cranes + scaffolding (swinging arms, pulsing lights) */}
+      <motion.div className="absolute inset-x-0 bottom-0 h-[52vh]" style={{ y: midLag }}>
+        <motion.div className="absolute inset-x-[-2%] bottom-0 h-full opacity-90 will-change-transform" style={{ x: midX }}>
+          <CranesMid className="h-full w-full" />
+        </motion.div>
+      </motion.div>
+
+      {/* 4 — NEAR: worker silhouettes (idle breathing + lag) */}
+      <motion.div className="absolute inset-x-0 bottom-0 h-[46vh]" style={{ y: nearLag }}>
+        <motion.div className="absolute inset-x-[-2%] bottom-0 h-full will-change-transform" style={{ x: nearX, y: nearY }}>
+          <WorkerCrew className="h-full w-full" />
+        </motion.div>
+      </motion.div>
+
+      {/* 5 — TIBEB GEOMETRY RING behind the headline */}
+      <div className="pointer-events-none absolute left-1/2 top-[38%] size-[min(74vmin,600px)] -translate-x-1/2 -translate-y-1/2 opacity-[0.07]">
+        <div className="ring-spin size-full">
+          <TibebRing className="size-full" />
+        </div>
+      </div>
+
+      {/* 6 — VIGNETTE */}
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(135%_135%_at_50%_36%,transparent_50%,rgba(0,0,0,0.5)_100%)]" />
+
+      {/* DESKTOP CURSOR GLOW — a soft gold light over the scene */}
+      {rich && cursorGlow && <CursorGlow />}
+          </motion.div>
+        )}
+      </div>
+
+      {/* Gyroscope permission (iOS) — accessible sibling, not inside aria-hidden */}
+      {gyroState === "needs-permission" && (
+        <button
+          type="button"
+          onClick={requestGyro}
+          className="absolute bottom-4 left-4 z-10 rounded-full border border-ink/25 bg-black/40 px-3 py-1.5 text-[11px] font-medium text-ink/80 backdrop-blur-sm transition-colors hover:border-gold hover:text-gold"
+        >
+          {t("hero.motionEnable")}
+        </button>
+      )}
+    </>
+  );
+}
+
+function CursorGlow() {
+  const x = useMotionValue(-400);
+  const y = useMotionValue(-400);
+  const sx = useSpring(x, { stiffness: 120, damping: 22, mass: 0.4 });
+  const sy = useSpring(y, { stiffness: 120, damping: 22, mass: 0.4 });
+  React.useEffect(() => {
+    const onMove = (e: MouseEvent) => {
+      x.set(e.clientX);
+      y.set(e.clientY);
+    };
+    window.addEventListener("mousemove", onMove, { passive: true });
+    return () => window.removeEventListener("mousemove", onMove);
+  }, [x, y]);
+  // The glow is fixed-positioned (viewport coords) but fades with hero scroll.
+  const { scrollYProgress } = useScroll();
+  const glowOpacity = useTransform(scrollYProgress, [0, 0.3], [1, 0]);
+  return (
+    <motion.div className="pointer-events-none fixed inset-0 z-[5] overflow-hidden" style={{ opacity: glowOpacity }}>
+      <motion.div
+        className="absolute size-[520px] rounded-full bg-[radial-gradient(50%_50%_at_50%_50%,rgba(232,163,23,0.13),rgba(232,163,23,0.04)_45%,transparent_70%)] mix-blend-screen"
+        style={{ x: sx, y: sy, translateX: "-50%", translateY: "-50%" }}
+      />
+    </motion.div>
+  );
+}
+
+/* ---------- Option B upgrade slot: licensed photo/video hero ---------- */
+
+export function HeroMediaLayer({
+  media,
+  mode,
+  onFail,
+}: {
+  media: HeroMedia;
+  mode: "photo" | "video";
+  onFail: () => void;
+}) {
+  const [ready, setReady] = React.useState(false);
+
+  // Save-Data or very slow links: fall back to the code-generated scene.
+  React.useEffect(() => {
+    const conn = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } })
+      .connection;
+    if (conn?.saveData || /(^|\-)2g$/.test(conn?.effectiveType ?? "")) onFail();
+  }, [onFail]);
+
+  return (
+    <div className="absolute inset-0 overflow-hidden" aria-hidden="true">
+      {mode === "video" ? (
+        <video
+          className={`cover-fade size-full object-cover transition-opacity duration-700 ${ready ? "opacity-80" : "opacity-0"}`}
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="metadata"
+          poster={media.poster || undefined}
+          onCanPlay={() => setReady(true)}
+          onError={onFail}
+        >
+          <source src={media.url} />
+        </video>
+      ) : (
+        <img
+          src={media.url}
+          alt=""
+          className={`ken-burns cover-fade size-full object-cover transition-opacity duration-700 ${ready ? "opacity-80" : "opacity-0"}`}
+          loading="eager"
+          decoding="async"
+          onLoad={() => setReady(true)}
+          onError={onFail}
+        />
+      )}
+      {/* readability + brand cohesion over media */}
+      <div className="absolute inset-0 bg-[linear-gradient(to_top,#0B0D0Cf2_4%,transparent_58%)]" />
+      {/* honest attribution */}
+      <p className="absolute bottom-3 right-4 z-10 text-[10px] text-ink/50">
+        {media.credit} · {media.license}
+      </p>
+    </div>
+  );
+}
+
+

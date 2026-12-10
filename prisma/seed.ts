@@ -102,11 +102,26 @@ async function main() {
     { key: "ai_chat", enabled: true, description: "Rule-based assistant; becomes LLM-powered when AI_PROVIDER is set" },
     { key: "referrals", enabled: false, description: "Referral program — rewards configurable; none promised by default" },
     { key: "otp_login", enabled: false, description: "Phone OTP login — OFF until an SMS provider is verified" },
+    { key: "preloader_enabled", enabled: true, description: "Cinematic preloader — shown once per session on the home page only; skipped for reduced-motion / Save-Data / slow connections" },
+    { key: "cinematic_hero", enabled: true, description: "Layered cinematic hero scene (sky, Addis skyline, cranes, workers, atmosphere). Off = previous flat hero" },
+    { key: "day_sequence", enabled: true, description: "'A day of work in Addis' pinned scroll-storytelling sequence. Off = simple stacked section" },
+    { key: "category_marquee", enabled: true, description: "Scrolling marquee strip of all service categories under the hero" },
+    { key: "cursor_glow", enabled: true, description: "Desktop cursor glow over the hero scene (never on touch devices)" },
   ];
   for (const f of flags) {
     await prisma.featureFlag.upsert({ where: { key: f.key }, update: { description: f.description }, create: f });
   }
   console.log("✓ settings + feature flags");
+
+  // 3c. Experience settings (Super Admin → Settings → Experience)
+  const experienceSettings = [
+    { key: "hero_mode", value: "scene", description: "Hero experience mode: scene (code-generated) | photo | video. photo/video fall back to scene until licensed media is configured in hero_media" },
+    { key: "motion_quality", value: "auto", description: "Motion quality: auto (device-detected) | high | medium | low. low = static gradient + one SVG layer, no canvas" },
+  ];
+  for (const s of experienceSettings) {
+    await prisma.platformSetting.upsert({ where: { key: s.key }, update: {}, create: { ...s } });
+  }
+  console.log("✓ experience settings (hero_mode, motion_quality)");
 
   // 3b. Help center articles (real help content, admin-editable)
   const HELP = [

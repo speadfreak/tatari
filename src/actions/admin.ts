@@ -122,6 +122,49 @@ export async function toggleFeatureFlagAction(formData: FormData): Promise<void>
   }
 }
 
+/* ---------- Experience settings (Super Admin) ---------- */
+
+const HERO_MODES = new Set(["scene", "photo", "video"]);
+const MOTION_QUALITIES = new Set(["auto", "high", "medium", "low"]);
+
+export async function setExperienceSettingsAction(formData: FormData): Promise<void> {
+  const g = await guard("admin.settings");
+  if (!g) return;
+
+  const updates: { key: string; value: string }[] = [];
+
+  const heroMode = String(formData.get("hero_mode") ?? "scene");
+  if (HERO_MODES.has(heroMode)) updates.push({ key: "hero_mode", value: heroMode });
+
+  const motionQuality = String(formData.get("motion_quality") ?? "auto");
+  if (MOTION_QUALITIES.has(motionQuality)) updates.push({ key: "motion_quality", value: motionQuality });
+
+  // Media slot — only stored when all honesty fields are present.
+  const mediaUrl = String(formData.get("hero_media_url") ?? "").trim();
+  const mediaPoster = String(formData.get("hero_media_poster") ?? "").trim();
+  const mediaCredit = String(formData.get("hero_media_credit") ?? "").trim();
+  const mediaLicense = String(formData.get("hero_media_license") ?? "").trim();
+  if (mediaUrl && mediaCredit && mediaLicense) {
+    updates.push({
+      key: "hero_media",
+      value: JSON.stringify({ url: mediaUrl, poster: mediaPoster, credit: mediaCredit, license: mediaLicense }),
+    });
+  }
+
+  for (const u of updates) {
+    await safeDb(() =>
+      prisma.platformSetting.upsert({
+        where: { key: u.key },
+        update: { value: u.value },
+        create: { key: u.key, value: u.value, description: "Experience setting — editable in Super Admin, history-tracked" },
+      }),
+    );
+  }
+  await audit({ action: "CONFIG", entity: "PlatformSetting", entityId: "experience", actorId: g.user.id, after: Object.fromEntries(updates.map((u) => [u.key, u.value])), ip: g.ip });
+  revalidatePath("/admin/settings");
+  revalidatePath("/");
+}
+
 export async function handleLeadAction(formData: FormData): Promise<void> {
   const g = await guard("admin.leads");
   if (!g) return;
