@@ -105,6 +105,15 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       suppressHydrationWarning
     >
       <body className="grain min-h-dvh bg-bg text-ink">
+        {/* Font preloads — start the woff2 fetches at the top of the request
+            waterfall so font-display:optional lands within its ~100ms window.
+            Ethiopic is only preloaded for Amharic visitors (unicode-range makes
+            it a no-op for Latin-only pages anyway). React 19 hoists these. */}
+        <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+        <link rel="preload" href="/fonts/space-grotesk-latin.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+        {locale === "am" && (
+          <link rel="preload" href="/fonts/noto-ethiopic-ethiopic.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+        )}
         {/* iOS PWA splash screens (media-keyed by device size) */}
         <link rel="apple-touch-startup-image" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3)" href="/splash/iphone-1290x2796.png" />
         <link rel="apple-touch-startup-image" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3)" href="/splash/iphone-1170x2532.png" />
