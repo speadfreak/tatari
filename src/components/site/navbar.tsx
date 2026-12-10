@@ -80,17 +80,17 @@ export function Navbar({ user }: { user: NavUser }) {
 
           <div className="flex items-center gap-1.5">
             {/* Language switcher */}
-            <div className="hidden items-center rounded-full border border-line bg-surface/60 p-0.5 text-xs sm:flex" role="group" aria-label={t("common.language")}>
+            <div className="hidden items-center rounded-full border border-line bg-surface/60 p-1 text-xs sm:flex" role="group" aria-label={t("common.language")}>
               <button
                 onClick={() => setLocale("en")}
-                className={cn("rounded-full px-2.5 py-1 transition-colors", locale === "en" ? "bg-gold text-[#171105]" : "text-muted hover:text-ink")}
+                className={cn("rounded-full px-4 py-2 transition-colors", locale === "en" ? "bg-gold text-[#171105]" : "text-muted hover:text-ink")}
                 aria-pressed={locale === "en"}
               >
                 EN
               </button>
               <button
                 onClick={() => setLocale("am")}
-                className={cn("rounded-full px-2.5 py-1 font-ethiopic transition-colors", locale === "am" ? "bg-gold text-[#171105]" : "text-muted hover:text-ink")}
+                className={cn("rounded-full px-4 py-2 font-ethiopic transition-colors", locale === "am" ? "bg-gold text-[#171105]" : "text-muted hover:text-ink")}
                 aria-pressed={locale === "am"}
               >
                 አማ
@@ -102,7 +102,7 @@ export function Navbar({ user }: { user: NavUser }) {
               onClick={cycleTheme}
               aria-label={t("common.theme")}
               title={t("common.theme")}
-              className="pressable grid size-9 place-items-center rounded-full border border-line text-muted transition-colors hover:border-gold hover:text-gold"
+              className="pressable grid size-11 place-items-center rounded-full border border-line text-muted transition-colors hover:border-gold hover:text-gold"
             >
               {theme === "dark" ? <MoonStar className="size-4" /> : theme === "black" ? <Sun className="size-4" /> : <Moon className="size-4" />}
             </button>
@@ -124,7 +124,7 @@ export function Navbar({ user }: { user: NavUser }) {
             </Link>
 
             {/* Mobile menu */}
-            <button onClick={() => setOpen(true)} aria-label="Menu" className="pressable grid size-9 place-items-center rounded-full border border-line text-ink lg:hidden">
+            <button onClick={() => setOpen(true)} aria-label="Menu" className="pressable grid size-11 place-items-center rounded-full border border-line text-ink lg:hidden">
               <Menu className="size-4" />
             </button>
           </div>

@@ -13,6 +13,7 @@ Target: Vercel + managed PostgreSQL. First setup uses `npx prisma db push` + `np
    |---|---|
    | `DATABASE_URL` | Postgres connection string (server-side only) |
    | `SESSION_SECRET` | ≥32 random bytes (`openssl rand -base64 32`) |
+   | `ADMIN_GATE_HASH` | **Stealth admin gate secret.** `/admin` is a genuine 404 unless the visitor first visits `/#<ADMIN_GATE_HASH>` (e.g. `/#jj2727/admin`). Keep this value private; never reuse the default in production. |
    | `ADMIN_USERNAME` / `ADMIN_PASSWORD` | First Super Admin credentials (change the password after first login) |
    | `SEED_DEMO_DATA` | `false` in production — non-negotiable |
    | `AI_PROVIDER` | `none` (default) until an LLM key is verified |
@@ -32,8 +33,9 @@ Target: Vercel + managed PostgreSQL. First setup uses `npx prisma db push` + `np
    The seed writes only: 15 categories (EN/AM), 11 Addis Ababa sub-cities, platform settings, feature flags, and the Super Admin. Nothing else — no demo rows in production.
 
 6. **Verify health** — open `/api/health`; expect `{ "status": "ok", "db": "ok" }`.
-7. **Verify admin** — log in at `/login` with `ADMIN_USERNAME`/`ADMIN_PASSWORD`, confirm the `/admin` dashboard renders real zeros, then immediately change the admin password.
-8. **Confirm honesty settings** — dashboard shows zero sample rows; `SEED_DEMO_DATA=false`; empty public lists show "Be the first" CTAs.
+7. **Verify admin (stealth gate)** — `/admin` must return 404 first. Then visit `https://your-domain/#<ADMIN_GATE_HASH>`; the gate cookie unlocks `/admin` for 12h. Log in with `ADMIN_USERNAME`/`ADMIN_PASSWORD`, confirm real zeros, then immediately change the admin password.
+8. **Verify the icon system** — favicon in dark and light browser tabs, `/manifest.webmanifest` icons + shortcuts, iOS home-screen icon and splash. All assets regenerate via `npm run icons:generate` (see docs/BRAND_GUIDELINES.md §10).
+9. **Confirm honesty settings** — dashboard shows zero sample rows; `SEED_DEMO_DATA=false`; empty public lists show "Be the first" CTAs.
 
 ## 2. Domain & DNS
 

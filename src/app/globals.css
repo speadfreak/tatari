@@ -120,6 +120,7 @@
 
 html {
   scroll-behavior: smooth; /* fallback; Lenis takes over when active */
+  overflow-x: clip;
 }
 
 html[lang="am"] body {

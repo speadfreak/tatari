@@ -24,8 +24,12 @@ Workers register **free forever**. Employers hire verified talent. Customers boo
 | Business app | `/app/business` (post jobs, applicant pipeline applied→hired, verification, company settings) | Done |
 | Customer app | `/app/customer` (service requests, quotes, bookings, completion confirmation, reviews) | Done |
 | Tatari Agents | `/app/agent` (assisted registration with audit-logged consent) | Done |
-| Admin panel | `/admin` (KPI dashboard, users, verification queue, moderation, content, leads, fees/flags, audit log) | Done |
+| Admin panel | `/admin` (KPI dashboard, users, verification queue, moderation, content, leads, fees/flags, audit log) — **stealth-gated**: `/admin` is a real 404 unless you first visit `/#<ADMIN_GATE_HASH>` | Done |
 | Honest systems | Payments (manual recording, no fake success), AI assistant (rule-based until LLM key), SMS/email (log channel) | Interfaces + honest states |
+| Brand system | Signature "Rising Beam" logo (`<LogoMark/>`, `<LogoFull/>`, `<LogoStacked/>`), 3 concepts at `/brand-preview`, full guidelines in `docs/BRAND_GUIDELINES.md` | Done |
+| Icon system | favicon.ico + theme-aware `icon.svg` + apple-touch + PWA 192/512 + maskable + mstile + iOS splashes — all generated from one SVG via `npm run icons:generate` | Done |
+| Phone experience | glass bottom nav, cinematic menu overlay, bottom sheets, sticky CTAs, haptics, Lite mode, one-handed mode, OLED true-black theme, Web Share, network chip, install onboarding | Done |
+| i18n | Full EN/አማርኛ parity (583/583 keys, `scripts/i18n-parity.mjs`); browser machine translation disabled in favor of the native switcher | Done |
 
 ## Tech stack
 

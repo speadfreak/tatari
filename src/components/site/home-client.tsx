@@ -10,6 +10,7 @@ import {
   Settings, GraduationCap, Phone, QrCode, ShieldCheck, Star, MapPin,
 } from "lucide-react";
 import { useT } from "@/lib/i18n";
+import { useTheme } from "@/components/site/providers";
 import { CATEGORIES } from "@/lib/taxonomy";
 import type { ExperienceConfig } from "@/lib/experience";
 import { TatariBadge, BadgeRow } from "@/components/site/tatari-badge";
@@ -44,14 +45,26 @@ const CAT_ICONS: Record<string, React.ComponentType<React.SVGProps<SVGSVGElement
 const useIsoLayoutEffect = typeof window !== "undefined" ? React.useLayoutEffect : React.useEffect;
 
 /** Fixed backdrop that follows the "sunrise-to-sunset work day" scroll metaphor
-    across the sections below the hero. */
+    across the sections below the hero. Theme-aware: smoky charcoal day cycle
+    in dark/OLED, warm paper day cycle in light. */
 function SunriseBackdrop() {
   const { scrollYProgress } = useScroll();
-  const dawn = "#0B0D0C";
-  const midday = "#16130A";
-  const dusk = "#0D0B10";
-  const backgroundColor = useTransform(scrollYProgress, [0, 0.35, 0.7, 1], [dawn, midday, midday, dusk]);
-  const glowOpacity = useTransform(scrollYProgress, [0, 0.35, 0.7, 1], [0.12, 0.22, 0.16, 0.08]);
+  const { theme } = useTheme();
+
+  const palettes: Record<"dark" | "black" | "light", { dawn: number[]; mid: number[]; dusk: number[]; glow: number[] }> = {
+    dark: { dawn: [11, 13, 12], mid: [22, 19, 10], dusk: [13, 11, 16], glow: [0.12, 0.22, 0.16, 0.08] },
+    black: { dawn: [0, 0, 0], mid: [10, 8, 3], dusk: [4, 3, 8], glow: [0.1, 0.18, 0.13, 0.06] },
+    light: { dawn: [247, 243, 234], mid: [245, 238, 222], dusk: [238, 229, 210], glow: [0.12, 0.2, 0.14, 0.07] },
+  };
+  const pal = palettes[theme];
+  const rgb = (c: number[]) => `rgb(${c[0]},${c[1]},${c[2]})`;
+
+  const backgroundColor = useTransform(
+    scrollYProgress,
+    [0, 0.35, 0.7, 1],
+    [rgb(pal.dawn), rgb(pal.mid), rgb(pal.mid), rgb(pal.dusk)],
+  );
+  const glowOpacity = useTransform(scrollYProgress, [0, 0.35, 0.7, 1], [...pal.glow]);
   return (
     <>
       <motion.div style={{ backgroundColor }} className="fixed inset-0 -z-10" aria-hidden="true" />
@@ -98,7 +111,7 @@ function CategoryMarquee() {
           href={`/browse/jobs?category=${c.slug}`}
           aria-hidden={hidden || undefined}
           tabIndex={hidden ? -1 : undefined}
-          className="group flex shrink-0 items-center gap-2.5 text-sm text-muted transition-colors hover:text-gold focus-visible:text-gold"
+          className="group flex shrink-0 items-center gap-2.5 py-3 text-sm text-muted transition-colors hover:text-gold focus-visible:text-gold"
         >
           <Icon className="size-5 text-gold/80 transition-transform group-hover:scale-110" strokeWidth={1.7} aria-hidden="true" />
           <span className="whitespace-nowrap font-medium">{c.en}</span>
@@ -182,6 +195,15 @@ export function HomeClient({
         ) : (
           <Dust />
         )}
+
+        {/* theme-aware seam: the cinematic scene dissolves into the page */}
+        <div
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-36 z-[1]"
+          style={{
+            background: "linear-gradient(to top, var(--bg) 0%, transparent 100%)",
+          }}
+          aria-hidden="true"
+        />
 
         {/* Option B upgrade slot — licensed photo/video, falls back to scene */}
         {!exp.cinematicHero || exp.heroMode === "scene" || !exp.heroMedia || mediaFailed ? null : (
