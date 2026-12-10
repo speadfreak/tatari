@@ -1,7 +1,9 @@
 name: Lighthouse CI
 
 # Mobile-first performance gate — budgets live in docs/PERFORMANCE.md.
-# Runs the production build locally and audits key routes with mobile presets.
+# Runs the production build locally and audits key routes.
+# Note: Lighthouse's default settings already use mobile emulation + slow 4G
+# throttling, so no preset is set in .lighthouserc.json.
 
 on:
   push:
@@ -37,4 +39,4 @@ jobs:
           npx --yes @lhci/cli@0.14.x autorun
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
-          LHCI_GITHUB_APP_TOKEN: ${{ secrets.LHCI_GITHUB_APP_TOKEN }}
+          LHCI_GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
