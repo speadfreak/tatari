@@ -10,7 +10,7 @@
  */
 import { PrismaClient } from "@prisma/client";
 import { scryptSync, randomBytes } from "node:crypto";
-import { CATEGORIES, ADDIS_SUB_CITIES } from "../src/lib/taxonomy";
+import { CATEGORIES, ADDIS_SUB_CITIES, SKILLS_BY_CATEGORY } from "../src/lib/taxonomy";
 
 const prisma = new PrismaClient();
 
@@ -21,23 +21,6 @@ function hashPassword(password: string): string {
 }
 
 const LEVELS = [1, 2, 3, 4, 5];
-const SKILL_NAMES: Record<string, string[]> = {
-  construction: ["Brick laying", "Concrete pouring", "Site preparation"],
-  electrical: ["House wiring", "Circuit breakers", "Generator maintenance"],
-  plumbing: ["Pipe fitting", "Leak repair", "Water pump service"],
-  carpentry: ["Furniture making", "Door framing", "Formwork"],
-  cleaning: ["Deep cleaning", "Office cleaning", "Post-construction cleaning"],
-  agriculture: ["Field preparation", "Harvesting", "Livestock care"],
-  landscaping: ["Garden design", "Lawn care", "Tree planting"],
-  transport: ["Defensive driving", "Long-haul", "Loading and unloading"],
-  automotive: ["Engine diagnostics", "Brake service", "Tyre fitting"],
-  hospitality: ["Cooking", "Housekeeping", "Guest service"],
-  technology: ["PC repair", "Network setup", "CCTV installation"],
-  painting: ["Interior painting", "Exterior painting", "Plaster finishing"],
-  welding: ["Arc welding", "Gate fabrication", "Metal repair"],
-  installation: ["Solar panel setup", "Appliance repair", "Tiling"],
-  "general-labor": ["Loading", "Digging", "Event setup"],
-};
 
 async function main() {
   console.log("── Tatari seed ─────────────────────────────────────");
@@ -56,7 +39,7 @@ async function main() {
         create: { categoryId: dbCat.id, slug: sub.slug, nameEn: sub.en, nameAm: sub.am, ...(j === 0 ? {} : {}) },
       });
     }
-    for (const name of SKILL_NAMES[cat.slug] ?? []) {
+    for (const name of SKILLS_BY_CATEGORY[cat.slug] ?? []) {
       const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
       await prisma.skill.upsert({
         where: { slug },

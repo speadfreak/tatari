@@ -82,3 +82,30 @@ Every pull request gets a Vercel preview URL; previews connect to the staging DB
 - Schema changes: rehearse on staging DB → dump prod → `npx prisma db push` → verify health; adopt migrations when stable.
 - Credential rotation: `SESSION_SECRET` rotation invalidates all sessions (acceptable, DB-backed); admin password changed on any suspicion.
 - The `/api/health` endpoint and the admin dashboard's "sample rows = 0" check are the two permanent honesty probes in production.
+
+
+---
+
+## Migrations (from 2026-12 mega-upgrade)
+
+The schema moved from `db push` to real migrations:
+
+1. One-time on production: `npx prisma migrate resolve --applied 00000000000000_init`
+   (the baseline SQL mirrors the schema that db push already applied — nothing
+   is executed against the DB).
+2. Every release: `npx prisma migrate deploy` (build command already runs
+   `prisma generate`).
+
+## Cron (Vercel)
+
+`vercel.json` registers `/api/cron/quick-jobs` every 5 minutes: expires stale
+claim windows, applies the one-time auto-extend with radius widening, runs
+auto-confirm for opted-in jobs, drains the notification queue. Protect with
+`CRON_SECRET` (Vercel sends it as `Authorization: Bearer`).
+
+## New provider env vars
+
+See docs/LAUNCH_CHECKLIST.md §1 — AI (AI_PROVIDER/AI_API_KEY/AI_MODEL),
+Telegram (TELEGRAM_BOT_TOKEN), SMS (SMS_PROVIDER — not connected until tested
+with real Ethiopian numbers), CRON_SECRET. Every disconnected provider shows
+an honest "not connected" state; nothing pretends to be delivered.

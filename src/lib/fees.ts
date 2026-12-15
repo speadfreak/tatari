@@ -36,17 +36,10 @@ export function computeFee(amountEtb: number, percent: number) {
 
 /** Reads the live fee configuration; falls back to documented defaults. */
 export async function getFees(): Promise<FeeConfig> {
-  const row = await safeDb(() =>
-    prisma.platformSetting.findUnique({ where: { key: FEE_KEY } }),
-  );
+  const row = await safeDb(() => prisma.platformSetting.findUnique({ where: { key: FEE_KEY } }));
   if (!row) return DEFAULT_FEES;
   try {
-    const parsed = JSON.parse(row.value) as Partial<FeeConfig>;
-    return {
-      ...DEFAULT_FEES,
-      ...parsed,
-      employerPlans: parsed.employerPlans ?? DEFAULT_FEES.employerPlans,
-    };
+    return { ...DEFAULT_FEES, ...JSON.parse(row.value) };
   } catch {
     return DEFAULT_FEES;
   }
@@ -64,4 +57,74 @@ export async function setFees(next: FeeConfig): Promise<boolean> {
   );
   void before;
   return res !== null;
+}
+
+/* ------------------------------------------------------------------ */
+/* Quick Job urgency fee — employer-side, OFF until an admin enables it. */
+/* ------------------------------------------------------------------ */
+
+export type UrgencyFeeConfig = {
+  enabled: boolean;
+  flatEtb: number;   // flat add-on per Quick Job
+  percent: number;   // percent of the estimated job value
+};
+
+export const DEFAULT_URGENCY_FEE: UrgencyFeeConfig = {
+  enabled: false, // honest default: no fee until the Super Admin turns it on
+  flatEtb: 0,
+  percent: 0,
+};
+
+const URGENCY_KEY = "quickJobUrgencyFee";
+
+export async function getUrgencyFeeConfig(): Promise<UrgencyFeeConfig> {
+  const row = await safeDb(() => prisma.platformSetting.findUnique({ where: { key: URGENCY_KEY } }));
+  if (!row) return DEFAULT_URGENCY_FEE;
+  try {
+    return { ...DEFAULT_URGENCY_FEE, ...JSON.parse(row.value) };
+  } catch {
+    return DEFAULT_URGENCY_FEE;
+  }
+}
+
+export async function setUrgencyFeeConfig(value: UrgencyFeeConfig): Promise<void> {
+  await prisma.platformSetting.upsert({
+    where: { key: URGENCY_KEY },
+    create: { key: URGENCY_KEY, value: JSON.stringify(value) },
+    update: { value: JSON.stringify(value) },
+  });
+}
+
+/**
+ * Estimated job value used for percentage fees: pay × slots × duration
+ * (duration defaults to one day equivalent when hourly and unknown).
+ */
+export function estimateJobValueEtb(input: {
+  payAmount: number;
+  payPeriod: string;
+  workersNeeded: number;
+  durationHours?: number | null;
+}): number {
+  const perWorker =
+    input.payPeriod === "HOUR"
+      ? input.payAmount * (input.durationHours && input.durationHours > 0 ? input.durationHours : 8)
+      : input.payAmount; // DAY | FIXED
+  return Math.round(perWorker * Math.max(1, input.workersNeeded) * 100) / 100;
+}
+
+export function computeUrgencyFee(
+  jobValueEtb: number,
+  cfg: UrgencyFeeConfig,
+): { feeEtb: number; enabled: boolean; breakdown: string } {
+  if (!cfg.enabled) return { feeEtb: 0, enabled: false, breakdown: "urgencyFee.disabled" };
+  const fee = Math.round((cfg.flatEtb + (jobValueEtb * cfg.percent) / 100) * 100) / 100;
+  return {
+    feeEtb: fee,
+    enabled: true,
+    breakdown: cfg.flatEtb > 0 && cfg.percent > 0
+      ? `urgencyFee.both:${cfg.flatEtb}:${cfg.percent}`
+      : cfg.percent > 0
+        ? `urgencyFee.percent:${cfg.percent}`
+        : `urgencyFee.flat:${cfg.flatEtb}`,
+  };
 }

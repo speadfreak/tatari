@@ -21,6 +21,9 @@ export type Permission =
   | "seo.manage"
   | "jobs.post"
   | "jobs.apply"
+  | "quickjobs.post"
+  | "quickjobs.claim"
+  | "quickjobs.manage"
   | "services.book"
   | "services.quote"
   | "agent.register"
@@ -40,6 +43,7 @@ const ALL_ADMIN: Permission[] = [
   "finance.view",
   "ai.manage",
   "seo.manage",
+  "quickjobs.manage",
 ];
 
 export const RBAC: Record<Role, Permission[]> = {
@@ -51,10 +55,10 @@ export const RBAC: Record<Role, Permission[]> = {
   FINANCE: ["admin.access", "finance.view"],
   CONTENT_EDITOR: ["admin.access", "admin.content"],
   SEO_MANAGER: ["admin.access", "seo.manage"],
-  AGENT: ["agent.register"],
-  WORKER: ["jobs.apply", "services.quote", "agent.register"],
-  EMPLOYER_OWNER: ["jobs.post", "services.book"],
-  CUSTOMER: ["services.book"],
+  AGENT: ["agent.register", "quickjobs.claim"],
+  WORKER: ["jobs.apply", "quickjobs.claim", "services.quote", "agent.register"],
+  EMPLOYER_OWNER: ["jobs.post", "quickjobs.post", "services.book"],
+  CUSTOMER: ["quickjobs.post", "services.book"],
 };
 
 export function can(role: Role, permission: Permission): boolean {

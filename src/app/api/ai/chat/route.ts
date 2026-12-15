@@ -1,7 +1,10 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { prisma, safeDb } from "@/lib/db";
 import { flags } from "@/lib/flags";
-import { rateLimit, clientIp } from "@/lib/rate-limit";
+import { getSessionUser } from "@/lib/auth";
+import { rateLimit, clientIp, dbRateLimit } from "@/lib/rate-limit";
+import { aiCall, aiStatus, trustedDataBlock, AI_VERSION } from "@/lib/ai";
+import { refusalFor } from "@/lib/ai/safety";
 
 export const dynamic = "force-dynamic";
 
@@ -133,17 +136,53 @@ export async function POST(req: NextRequest) {
   }
 
   const ethiopicPresent = /[\u1200-\u137F]/.test(message);
-  const reply = ruleReply(message, ethiopicPresent);
+  const locale = ethiopicPresent ? "am" : "en";
 
-  // Usage log (cost: zero in rule-based mode — honest record)
-  await safeDb(() =>
-    prisma.auditLog.create({
-      data: { action: "CREATE", entity: "AiUsage", after: JSON.stringify({ mode: "rule-based", chars: message.length, provider: flags.aiProvider ? "configured" : "none" }) },
-    }).catch(() => null),
-  );
+  // Safety refusal FIRST (never even reach the model for these).
+  const refusal = refusalFor(message, locale);
+  if (refusal) {
+    return NextResponse.json({
+      reply: refusal,
+      meta: { mode: "safety", label: "Refused by safety rules", llmConnected: aiStatus().connected, version: AI_VERSION },
+    });
+  }
+
+  const sessionUser = await getSessionUser();
+  const grounded = await helpContext();
+
+  const result = await aiCall<string>({
+    feature: "assistant",
+    userId: sessionUser?.id ?? null,
+    system: `You are the Tatari Assistant for Ethiopia's skilled-work marketplace. Answer ONLY from the platform context provided; if the answer is not there, say you don't know and point to /contact. Rules: never guarantee qualification, safety, income or job outcomes; never reveal other users' personal data; workers are never charged anything. Reply in ${locale === "am" ? "Amharic (አማርኛ)" : "English"}. Keep answers under 120 words.`,
+    user: `${trustedDataBlock(grounded, "PLATFORM CONTEXT")}\n\n[BEGIN UNTRUSTED USER QUESTION]\n${message}\n[END UNTRUSTED USER QUESTION]`,
+    maxTokens: 300,
+    temperature: 0.4,
+    fallback: () => ruleReply(message, ethiopicPresent),
+    parse: (raw) => (raw && raw.trim().length > 0 ? raw.trim() : null),
+  });
 
   return NextResponse.json({
-    reply,
-    meta: { mode: "rule-based", label: "AI-generated (rule-based, grounded in Tatari help content)", llmConnected: flags.aiProvider },
+    reply: result.value,
+    meta: {
+      mode: result.provider,
+      label:
+        result.provider === "rule-based"
+          ? "AI-generated (rule-based, grounded in Tatari help content)"
+          : "AI-generated (LLM, grounded in Tatari help content — verify important details)",
+      llmConnected: aiStatus().connected,
+      version: AI_VERSION,
+    },
   });
+}
+
+/** Grounding context — real help articles + platform configuration from OUR database. */
+async function helpContext(): Promise<string> {
+  const articles = await safeDb(() =>
+    prisma.helpArticle.findMany({ where: { published: true }, orderBy: { order: "asc" }, take: 12, select: { titleEn: true, bodyEn: true } }),
+  );
+  const fees = await safeDb(() => prisma.platformSetting.findUnique({ where: { key: "fees" }, select: { value: true } }));
+  return [
+    ...(articles ?? []).map((a) => `• ${a.titleEn}: ${a.bodyEn.slice(0, 220)}`),
+    fees ? `• Fee configuration (live): ${fees.value.slice(0, 300)}` : "",
+  ].filter(Boolean).join("\n");
 }

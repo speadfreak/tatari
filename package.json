@@ -2,7 +2,7 @@
   "name": "tatari",
   "version": "0.1.0",
   "private": true,
-  "description": "Tatari (ታታሪ) — the unified skilled-workforce and services marketplace of Ethiopia. Designed & developed by Joseph James.",
+  "description": "Tatari (\u1273\u1273\u122a) \u2014 the unified skilled-workforce and services marketplace of Ethiopia. Designed & developed by Joseph James.",
   "engines": {
     "node": ">=20.9.0"
   },
@@ -17,7 +17,9 @@
     "db:deploy": "prisma migrate deploy",
     "db:seed": "tsx prisma/seed.ts",
     "db:studio": "prisma studio",
-    "icons:generate": "node scripts/generate-icons.mjs"
+    "icons:generate": "node scripts/generate-icons.mjs",
+    "test": "vitest run",
+    "test:watch": "vitest"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"
@@ -51,6 +53,7 @@
     "sharp": "^0.35.6",
     "tailwindcss": "^4.1.14",
     "tsx": "^4.20.5",
-    "typescript": "^5.9.2"
+    "typescript": "^5.9.2",
+    "vitest": "^5.1.2"
   }
 }

@@ -44,6 +44,8 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     { href: "/admin/moderation", label: "Moderation", icon: "Flag", perm: "admin.moderate" },
     { href: "/admin/content", label: "Content", icon: "FileText", perm: "admin.content" },
     { href: "/admin/leads", label: "Support inbox", icon: "Inbox", perm: "admin.leads" },
+    { href: "/admin/quick-jobs", label: "Quick Jobs ops", icon: "Zap", perm: "quickjobs.manage" },
+    { href: "/admin/ai", label: "AI console", icon: "Gauge", perm: "ai.manage" },
     { href: "/admin/settings", label: "Settings & fees", icon: "Settings", perm: "admin.settings" },
     { href: "/admin/audit", label: "Audit log", icon: "FileClock", perm: "admin.audit" },
   ];

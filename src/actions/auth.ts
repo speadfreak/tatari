@@ -11,7 +11,7 @@ import {
   verifyPassword,
 } from "@/lib/auth";
 import { loginSchema, registerSchema } from "@/lib/validation";
-import { rateLimit, clientIp } from "@/lib/rate-limit";
+import { rateLimit, clientIp, dbRateLimit } from "@/lib/rate-limit";
 import { audit } from "@/lib/audit";
 import { ADMIN_ROLES } from "@/lib/rbac";
 
@@ -66,8 +66,14 @@ export async function loginAction(_prev: AuthState, formData: FormData): Promise
   });
   if (!parsed.success) return { error: "INVALID" };
 
+  // Shared-store lockout (works across serverless instances): 5 failed
+  // attempts per identifier+IP per 15 min → honest temporary lock.
+  const lock = await dbRateLimit(`login-lock:${parsed.data.identifier.toLowerCase()}:${ip}`, 5, 15 * 60_000);
+  if (!lock.ok) return { error: "LOCKED" };
+
   const user = await findUserForLogin(parsed.data.identifier);
   if (!user || !(await verifyPassword(parsed.data.password, user.passwordHash)) || !user.isActive) {
+    await dbRateLimit(`login-lock:${parsed.data.identifier.toLowerCase()}:${ip}`, 99, 15 * 60_000);
     await audit({ action: "LOGIN_FAILED", entity: "User", entityId: parsed.data.identifier, ip });
     return { error: "INVALID" };
   }

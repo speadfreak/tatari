@@ -72,3 +72,42 @@
 2. Assess data exposure; if personal data affected, document scope and notify affected users honestly.
 3. Patch, add a regression test, and log the incident in the audit trail.
 4. Review: every incident ends with one security control improved.
+
+
+---
+
+## Quick Jobs location & privacy (2026-12 upgrade)
+
+- **Consent-gated:** GPS coordinates are captured ONLY when the poster ticks
+  explicit consent in Quick Post. The safe default is sub-city/woreda matching
+  (no GPS at all).
+- **Approximate by design:** stored coordinates are rounded to 0.01° (~1.1 km
+  cell) — `approximate()` in `src/lib/quick-jobs/geo.ts`. Exact coordinates
+  never touch the database. Continuous tracking does not exist in Tatari.
+- **Exact address sharing:** the location note is only revealed on the live
+  screen of the CONFIRMED counterparty, after confirmation.
+- **Retention:** approximate coordinates are deleted with the job record per
+  the retention setting; no location history is ever built.
+- **Workers:** worker home locations are never stored or shown; matching uses
+  sub-city text + (opt-in, approximate) on-demand location.
+
+## AI data flows (2026-12 upgrade)
+
+- Single server-side module (`src/lib/ai`) — keys never reach the client.
+- **Minimum data:** prompts carry only the text needed for the task (note
+  drafts, help articles); NO user ids, phone numbers, emails or exact
+  addresses are included in any prompt.
+- **Untrusted-data wrapper:** all user text is fenced as data
+  (`trustedDataBlock`) with sanitization (`sanitizeUntrusted`) —
+  prompt-boundary impersonation is stripped and unit-tested.
+- **Refusals (unit-tested):** assistant refuses to reveal other users' PII,
+  bypass verification, or request upfront fees from workers.
+- **No guarantees:** AI output is checked against guarantee-language patterns
+  (`violatesNoGuarantee`); the UI always labels AI content and shows the
+  provider honestly ("rule-based" vs the actual LLM).
+- **Governance:** every call logged in `AiUsage` (feature, provider, latency,
+  estimated cost); per-feature switches + kill switches in /admin/ai
+  (`ai.manage`); global daily budget cap (`aiDailyBudgetUsd` setting);
+  prompt version visible and rollback-able.
+- **Opt-out:** feature switches disable AI paths; rule-based fallbacks keep
+  the product working without any AI provider.

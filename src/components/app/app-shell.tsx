@@ -9,13 +9,14 @@ import { cn } from "@/lib/utils";
 import { useT } from "@/lib/i18n";
 import {
   BellRing, CalendarCheck2, LayoutDashboard, Search, Settings, UserRound, Wallet,
-  ClipboardList, FilePlus2, Building2, UsersRound, CalendarPlus, FileText, UserCheck,
+  ClipboardList, FilePlus2, Building2, UsersRound, CalendarPlus, FileText, UserCheck, Zap, Gauge,
   type LucideIcon,
 } from "lucide-react";
 
 const ICONS: Record<string, LucideIcon> = {
   LayoutDashboard, UserRound, Wallet, CalendarCheck2, BellRing, Settings,
   ClipboardList, FilePlus2, Building2, UsersRound, CalendarPlus, Search, FileText, UserCheck,
+  Zap, Gauge,
 };
 
 export type ShellLink = { href: string; label: string; icon: keyof typeof ICONS };

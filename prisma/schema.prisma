@@ -104,6 +104,31 @@ enum ReportStatus {
   DISMISSED
 }
 
+enum QuickJobStatus {
+  OPEN
+  CLAIMING
+  CONFIRMED
+  EN_ROUTE
+  ARRIVED
+  IN_PROGRESS
+  COMPLETED
+  REVIEWED
+  EXPIRED
+  CANCELLED_BY_EMPLOYER
+  CANCELLED_BY_WORKER
+  NO_SHOW_WORKER
+  NO_SHOW_EMPLOYER
+  DISPUTED
+}
+
+enum QuickJobClaimStatus {
+  CLAIMED
+  WITHDRAWN
+  CONFIRMED
+  DECLINED
+  NO_SHOW
+}
+
 // ---------- Identity & access ----------
 
 model User {
@@ -111,6 +136,7 @@ model User {
   username          String?   @unique
   email             String?   @unique
   phone             String?   @unique
+  telegramChatId    String?   // Telegram bot channel (opt-in; honest "not connected" without bot token)
   passwordHash      String?
   name              String
   role              Role      @default(WORKER)
@@ -144,6 +170,12 @@ model User {
   contactRequestsSent     ContactRequest[] @relation("CRRequester")
   contactBlocksOwned      ContactBlock[]   @relation("CBOwner")
   contactBlocksAgainst    ContactBlock[]   @relation("CBlocked")
+  quickJobsPosted         QuickJob[]       @relation("QJPoster")
+  quickJobClaims          QuickJobClaim[]  @relation("QJClaimWorker")
+  agentClaims             QuickJobClaim[]  @relation("QJClaimAgent")
+  workerAvailability      WorkerAvailability?
+  quickJobPayments        QuickJobPayment[] @relation("QJPayWorker")
+  notificationDeliveries  NotificationDelivery[]
 
   @@index([role])
   @@index([isActive])
@@ -184,6 +216,14 @@ model WorkerProfile {
 
   user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
   skills       WorkerSkill[]
+
+  // Quick Jobs reliability + fairness ledger (real counters, computed score)
+  quickJobsCompleted    Int       @default(0)
+  quickJobNoShows       Int       @default(0)
+  quickJobCancellations Int       @default(0)
+  opportunitiesNotified Int       @default(0)
+  lastOpportunityAt     DateTime?
+  availableUntil        DateTime?
 }
 
 model EmployerOrganization {
@@ -204,6 +244,7 @@ model EmployerOrganization {
   category  Category?            @relation(fields: [categoryId], references: [id])
   members   OrganizationMember[]
   jobs      Job[]
+  quickJobs QuickJob[]
 }
 
 model OrganizationMember {
@@ -244,6 +285,7 @@ model Category {
   jobs             Job[]
   serviceRequests  ServiceRequest[]
   organizations    EmployerOrganization[]
+  quickJobs        QuickJob[]
 }
 
 model Subcategory {
@@ -595,6 +637,164 @@ model Story {
   consentConfirmed Boolean   @default(false) // required for any person's story
   isSample         Boolean   @default(false)
   createdAt        DateTime  @default(now())
+}
+
+// ---------- Quick Jobs (urgent same-day daily labor) ----------
+// Speed is ONE signal, never the only one. Ranking mixes distance,
+// verification, rating, reliability, pay compatibility and a fairness
+// boost. Location is approximate (rounded) and consent-gated; exact
+// addresses are only revealed to the confirmed counterparty.
+
+model QuickJob {
+  id                  String          @id @default(cuid())
+  postedById          String
+  orgId               String?
+  categoryId          String
+  note                String?         // short free-text context
+  workersNeeded       Int             @default(1)
+  payAmount           Float
+  payPeriod           String          @default("HOUR") // HOUR | DAY | FIXED
+  durationHours       Float?
+  startOption         String          @default("NOW")  // NOW | IN_1H | TODAY | TOMORROW
+  startAt             DateTime?
+  city                String          @default("Addis Ababa")
+  subCity             String?
+  woreda              String?
+  approxLat           Float?          // rounded ~0.01deg (~1km cell), never exact
+  approxLng           Float?
+  radiusKm            Int             @default(5)
+  requiredVerification Int            @default(1)
+  toolsProvided       Boolean         @default(false)
+  safetyNotes         String?
+  status              QuickJobStatus  @default(OPEN)
+  claimWindowMin      Int             @default(10)
+  claimingUntil       DateTime?
+  autoExtendCount     Int             @default(0)
+  autoConfirm         Boolean         @default(false)
+  feeEtb              Float           @default(0)     // urgency fee snapshot (config-driven)
+  filledSlots         Int             @default(0)
+  isSample            Boolean         @default(false)
+  createdAt           DateTime        @default(now())
+  updatedAt           DateTime        @updatedAt
+
+  postedBy  User                  @relation("QJPoster", fields: [postedById], references: [id])
+  org       EmployerOrganization? @relation(fields: [orgId], references: [id])
+  category  Category              @relation(fields: [categoryId], references: [id])
+  claims    QuickJobClaim[]
+  payments  QuickJobPayment[]
+
+  @@index([status, claimingUntil])
+  @@index([categoryId, status])
+  @@index([postedById, status])
+  @@index([city, subCity, status])
+}
+
+model QuickJobClaim {
+  id                 String              @id @default(cuid())
+  jobId              String
+  workerId           String              // the worker the claim is for
+  onBehalfOfId       String?             // set when a Tatari Agent claims for a worker
+  agentConsentLogged Boolean             @default(false)
+  status             QuickJobClaimStatus @default(CLAIMED)
+  distanceKm         Float?
+  matchScore         Float
+  matchReasons       String?             // JSON array of human-readable reasons
+  arrivedAt          DateTime?
+  completedAt        DateTime?
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+
+  job    QuickJob @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  worker User     @relation("QJClaimWorker", fields: [workerId], references: [id])
+  agent  User?    @relation("QJClaimAgent", fields: [onBehalfOfId], references: [id])
+
+  @@unique([jobId, workerId]) // idempotent claim — DB-level double-claim guard
+  @@index([workerId, status])
+  @@index([jobId, status])
+}
+
+model WorkerAvailability {
+  id             String    @id @default(cuid())
+  workerId       String    @unique
+  availableUntil DateTime? // "available now" auto-expires
+  schedule       String?   // JSON {days:[0..6], from:"08:00", to:"18:00"}
+  updatedAt      DateTime  @updatedAt
+
+  worker User @relation(fields: [workerId], references: [id], onDelete: Cascade)
+}
+
+// Honest money: until a payment provider is connected, payment is recorded
+// manually — employer marks paid, worker confirms received. Two-sided
+// confirmation or it stays unconfirmed. Never presented as automatic.
+model QuickJobPayment {
+  id                 String    @id @default(cuid())
+  jobId              String
+  claimId            String?   @unique // one payment per filled slot
+  workerId           String
+  amountEtb          Float
+  feeEtb             Float     @default(0)
+  method             String    @default("MANUAL") // MANUAL | PROVIDER
+  status             String    @default("RECORDED") // RECORDED | CONFIRMED
+  employerConfirmedAt DateTime?
+  workerConfirmedAt  DateTime?
+  createdAt          DateTime  @default(now())
+
+  job    QuickJob @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  worker User     @relation("QJPayWorker", fields: [workerId], references: [id])
+
+  @@index([jobId])
+  @@index([workerId, status])
+  @@index([status, createdAt])
+}
+
+// ---------- Notification fan-out (queue with retries + dedupe) ----------
+
+model NotificationDelivery {
+  id         String    @id @default(cuid())
+  userId     String?
+  channel    String    // IN_APP | TELEGRAM | SMS | EMAIL | PUSH
+  event      String    // QUICK_JOB_ALERT | CLAIM_CONFIRMED | ARRIVAL_CHECKIN | ...
+  dedupeKey  String    @unique
+  payload    String    // JSON
+  status     String    @default("QUEUED") // QUEUED | SENT | FAILED | SKIPPED_QUIET_HOURS | SKIPPED_RATE_LIMIT | NO_CHANNEL
+  attempts   Int       @default(0)
+  lastError  String?
+  sentAt     DateTime?
+  createdAt  DateTime  @default(now())
+
+  user User? @relation(fields: [userId], references: [id])
+
+  @@index([status, createdAt])
+  @@index([userId, event])
+}
+
+// ---------- AI governance (cost log — keys stay server-side) ----------
+
+model AiUsage {
+  id          String   @id @default(cuid())
+  feature     String
+  provider    String   // "rule-based" | provider name
+  userId      String?
+  inputChars  Int      @default(0)
+  outputChars Int      @default(0)
+  costUsd     Float    @default(0)
+  latencyMs   Int      @default(0)
+  ok          Boolean  @default(true)
+  error       String?
+  createdAt   DateTime @default(now())
+
+  @@index([feature, createdAt])
+}
+
+// ---------- Shared rate-limit store (works across serverless instances) ----------
+
+model RateLimitWindow {
+  key         String
+  windowStart DateTime
+  count       Int      @default(0)
+
+  @@unique([key, windowStart])
+  @@index([key])
 }
 
 // ---------- Operations ----------

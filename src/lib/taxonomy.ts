@@ -149,3 +149,43 @@ export const ADDIS_SUB_CITIES = [
 export function categoryBySlug(slug: string) {
   return CATEGORIES.find((c) => c.slug === slug);
 }
+
+/**
+ * Real trade skills per category (mirrored from the seed taxonomy — this
+ * is the SINGLE source; prisma/seed.ts imports it so runtime matching and
+ * seed data can never drift apart).
+ */
+export const SKILLS_BY_CATEGORY: Record<string, string[]> = {
+  construction: ["Brick laying", "Concrete pouring", "Site preparation"],
+  electrical: ["House wiring", "Circuit breakers", "Generator maintenance"],
+  plumbing: ["Pipe fitting", "Leak repair", "Water pump service"],
+  carpentry: ["Furniture making", "Door framing", "Formwork"],
+  cleaning: ["Deep cleaning", "Office cleaning", "Post-construction cleaning"],
+  agriculture: ["Field preparation", "Harvesting", "Livestock care"],
+  landscaping: ["Garden design", "Lawn care", "Tree planting"],
+  transport: ["Defensive driving", "Long-haul", "Loading and unloading"],
+  automotive: ["Engine diagnostics", "Brake service", "Tyre fitting"],
+  hospitality: ["Cooking", "Housekeeping", "Guest service"],
+  technology: ["PC repair", "Network setup", "CCTV installation"],
+  painting: ["Interior painting", "Exterior painting", "Plaster finishing"],
+  welding: ["Arc welding", "Gate fabrication", "Metal repair"],
+  installation: ["Solar panel setup", "Appliance repair", "Tiling"],
+  "general-labor": ["Loading", "Digging", "Event setup"],
+};
+
+function slugify(name: string): string {
+  return name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+}
+
+/** Skill slugs that belong to a category slug. */
+export function skillSlugsForCategory(categorySlug: string): string[] {
+  return (SKILLS_BY_CATEGORY[categorySlug] ?? []).map(slugify);
+}
+
+/** Reverse: which category a skill slug belongs to (first match). */
+export function categoryForSkillSlug(skillSlug: string): string | null {
+  for (const [cat, skills] of Object.entries(SKILLS_BY_CATEGORY)) {
+    if (skills.map(slugify).includes(skillSlug)) return cat;
+  }
+  return null;
+}

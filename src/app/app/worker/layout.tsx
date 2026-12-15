@@ -12,6 +12,7 @@ export default async function WorkerAppLayout({ children }: { children: React.Re
 
   const links: ShellLink[] = [
     { href: "/app/worker", label: "Dashboard", icon: "LayoutDashboard" },
+    { href: "/app/worker/quick", label: "Quick Jobs", icon: "Zap" },
     { href: "/app/worker/profile", label: "My profile", icon: "UserRound" },
     { href: "/browse/jobs", label: "Find work", icon: "Wallet" },
     { href: "/app/worker/bookings", label: "Bookings", icon: "CalendarCheck2" },

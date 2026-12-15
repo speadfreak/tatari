@@ -13,7 +13,14 @@ export type AuditInput = {
     | "SUSPEND"
     | "RESTORE"
     | "CONFIG"
-    | "VERIFY";
+    | "VERIFY"
+    | "CLAIM"
+    | "CONFIRM"
+    | "TRANSITION"
+    | "NOTIFY"
+    | "AI"
+    | "FEE"
+    | "SAFETY";
   entity: string;
   entityId?: string;
   actorId?: string | null;
