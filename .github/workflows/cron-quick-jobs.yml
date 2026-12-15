@@ -1,0 +1,40 @@
+name: Quick Jobs cron sweep
+
+# Vercel Hobby only allows once-per-day crons, so the frequent sweep lives
+# here: a free GitHub Actions ping every 5 minutes to the production
+# endpoint. vercel.json keeps a once-a-day Vercel cron as a safety net.
+
+on:
+  schedule:
+    - cron: "*/5 * * * *" # GitHub Actions minimum interval is 5 minutes
+  workflow_dispatch: {}
+
+permissions: {}
+
+concurrency:
+  group: quick-jobs-cron
+  cancel-in-progress: false
+
+jobs:
+  sweep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Ping /api/cron/quick-jobs
+        env:
+          PROD_URL: https://tatari-gold.vercel.app
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          set -eu
+          auth_args=()
+          if [ -n "$CRON_SECRET" ]; then
+            auth_args=(-H "Authorization: Bearer $CRON_SECRET")
+          fi
+          code=$(curl -sS --retry 2 --retry-delay 2 --max-time 25 \
+            -o /tmp/sweep.json -w "%{http_code}" \
+            "${auth_args[@]}" \
+            "$PROD_URL/api/cron/quick-jobs")
+          echo "HTTP $code"
+          cat /tmp/sweep.json
+          echo
+          test "$code" = "200"

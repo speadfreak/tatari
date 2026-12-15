@@ -96,12 +96,20 @@ The schema moved from `db push` to real migrations:
 2. Every release: `npx prisma migrate deploy` (build command already runs
    `prisma generate`).
 
-## Cron (Vercel)
+## Cron (quick-jobs sweep)
 
-`vercel.json` registers `/api/cron/quick-jobs` every 5 minutes: expires stale
-claim windows, applies the one-time auto-extend with radius widening, runs
-auto-confirm for opted-in jobs, drains the notification queue. Protect with
-`CRON_SECRET` (Vercel sends it as `Authorization: Bearer`).
+`/api/cron/quick-jobs` expires stale claim windows, applies the one-time
+auto-extend with radius widening, runs auto-confirm for opted-in jobs and
+drains the notification queue. Two triggers keep it running on the Hobby
+plan (Hobby only allows once-per-day Vercel crons):
+
+1. **GitHub Actions, every 5 minutes** — `.github/workflows/cron-quick-jobs.yml`
+   pings the production endpoint (`tatari-gold.vercel.app`). Set the
+   `CRON_SECRET` repository secret to the same value as the Vercel env var;
+   if the endpoint is unprotected, the secret can stay unset.
+2. **Vercel daily safety net** — `vercel.json` registers the same path once a
+   day at 03:00 UTC (06:00 Addis). Vercel sends
+   `Authorization: Bearer $CRON_SECRET` automatically when the env var is set.
 
 ## New provider env vars
 

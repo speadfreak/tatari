@@ -9,7 +9,7 @@
 | `APP_URL` | YES | https://tatari-gold.vercel.app (or custom domain) |
 | `ADMIN_GATE_HASH` | YES | Secret admin path fragment (currently /#jj2727/admin — rotate before public launch) |
 | `ADMIN_USERNAME` / `ADMIN_PASSWORD` | YES | First Super Admin — **CHANGE from default before launch** |
-| `CRON_SECRET` | recommended | Protects /api/cron/quick-jobs (Vercel Cron sends `Authorization: Bearer`) |
+| `CRON_SECRET` | recommended | Protects /api/cron/quick-jobs — set on Vercel AND as the GitHub Actions repo secret (the cron-quick-jobs workflow sends `Authorization: Bearer`) |
 | `AI_PROVIDER` (`anthropic`/`openai`/`none`) + `AI_API_KEY` + `AI_MODEL` | optional | LLM features; without it everything runs labeled rule-based fallbacks |
 | `TELEGRAM_BOT_TOKEN` | optional | Quick Job alerts + OTP fallback via bot (honest "not connected" until set) |
 | `SMS_PROVIDER` | optional | OTP/alerts SMS adapter — NOT CONNECTED until tested with real Ethiopian numbers |
