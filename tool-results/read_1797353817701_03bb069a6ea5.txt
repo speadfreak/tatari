@@ -1,0 +1,634 @@
+     1→"use client";
+     2→
+     3→/**
+     4→ * TATARI brand system — code-first logo kit, v2 "Forged Girder" refinement.
+     5→ *
+     6→ * The v1 "Rising Beam" concept (rounded pills + plain half-disc + two tibeb
+     7→ * dots) was refined into three premium girder variants on the same idea —
+     8→ * a steel beam T with a rising sun — per the 2026-12 brand upgrade brief:
+     9→ *
+    10→ *   4. Girder Sunrise  — RECOMMENDED / shipped default
+    11→ *   5. Crested Girder  — alternate
+    12→ *   6. Twin Flange     — alternate
+    13→ *
+    14→ * What changed in v2 (brief, 2026-12):
+    15→ *   - The T is a real steel girder: chamfered crossbar ends, a bolder web
+    16→ *     and a chamfered base flange under the stem (no more rounded pills).
+    17→ *   - The sun is a stepped half-disc (two tiers, Lalibela-step profile)
+    18→ *     crowned by 5 short rays that stay legible at 16 px.
+    19→ *   - The two floating tibeb dots are replaced by a thin green/gold/red
+    20→ *     foundation stripe under the base flange.
+    21→ *   - A diamond-frame (Lalibela-inspired) VerifiedBadge joins the kit.
+    22→ *
+    23→ * All geometry is original, hand-authored on a 64-unit grid (0.5 steps),
+    24→ * no thin hairlines, one-color readable, no baked-in effects.
+    25→ *
+    26→ * Concepts 1-3 (v1 marks) are kept as comparison/alternates.
+    27→ *
+    28→ * Designed & developed by Joseph James.
+    29→ */
+    30→
+    31→import { motion, useReducedMotion } from "framer-motion";
+    32→import { cn } from "@/lib/utils";
+    33→
+    34→export type LogoVariant = "color" | "mono" | "onGold";
+    35→export type LogoConcept = 1 | 2 | 3 | 4 | 5 | 6;
+    36→
+    37→const EASE = [0.16, 1, 0.3, 1] as const;
+    38→
+    39→function palette(variant: LogoVariant) {
+    40→  if (variant === "mono") return { mark: "currentColor", gold: "currentColor", green: "currentColor", red: "currentColor", sunFill: false };
+    41→  if (variant === "onGold") return { mark: "#171105", gold: "#171105", green: "#171105", red: "#171105", sunFill: false };
+    42→  // color — adapts to theme via design tokens
+    43→  return { mark: "var(--ink)", gold: "var(--gold)", green: "var(--green)", red: "var(--red)", sunFill: true };
+    44→}
+    45→
+    46→/* ------------------------------------------------------------------ */
+    47→/* Shared v2 helpers                                                   */
+    48→/* ------------------------------------------------------------------ */
+    49→
+    50→/** One short sun ray — a chunky rect fanned around the sun centre. */
+    51→function Ray({
+    52→  cx,
+    53→  cy,
+    54→  y,
+    55→  w = 3,
+    56→  h = 4,
+    57→  angle = 0,
+    58→  fill,
+    59→  anim,
+    60→  delay,
+    61→}: {
+    62→  cx: number;
+    63→  cy: number;
+    64→  y: number;
+    65→  w?: number;
+    66→  h?: number;
+    67→  angle?: number;
+    68→  fill: string;
+    69→  anim: boolean;
+    70→  delay: number;
+    71→}) {
+    72→  return (
+    73→    <motion.rect
+    74→      x={cx - w / 2}
+    75→      y={y}
+    76→      width={w}
+    77→      height={h}
+    78→      fill={fill}
+    79→      transform={angle ? `rotate(${angle} ${cx} ${cy})` : undefined}
+    80→      initial={anim ? { opacity: 0, scale: 0.4 } : false}
+    81→      animate={anim ? { opacity: 1, scale: 1 } : undefined}
+    82→      transition={{ delay, duration: 0.3, ease: EASE }}
+    83→      style={anim ? { transformBox: "fill-box", originX: "50%", originY: "100%", transformOrigin: "center bottom" } : undefined}
+    84→    />
+    85→  );
+    86→}
+    87→
+    88→/** Thin green/gold/red foundation stripe under the base. */
+    89→function FoundationStripe({
+    90→  y,
+    91→  x1,
+    92→  x2,
+    93→  h = 2,
+    94→  p,
+    95→  anim,
+    96→}: {
+    97→  y: number;
+    98→  x1: number;
+    99→  x2: number;
+   100→  h?: number;
+   101→  p: ReturnType<typeof palette>;
+   102→  anim: boolean;
+   103→}) {
+   104→  const w = x2 - x1;
+   105→  const goldW = w * 0.34;
+   106→  const sideW = (w - goldW) / 2;
+   107→  const goldX = x1 + sideW;
+   108→  const redX = goldX + goldW;
+   109→  const seg = (x: number, width: number, fill: string, delay: number) => (
+   110→    <motion.rect
+   111→      x={x}
+   112→      y={y}
+   113→      width={width}
+   114→      height={h}
+   115→      fill={fill}
+   116→      initial={anim ? { opacity: 0, scaleX: 0 } : false}
+   117→      animate={anim ? { opacity: 1, scaleX: 1 } : undefined}
+   118→      transition={{ delay, duration: 0.35, ease: EASE }}
+   119→      style={anim ? { transformBox: "fill-box", originX: "0%", transformOrigin: "left center" } : undefined}
+   120→    />
+   121→  );
+   122→  return (
+   123→    <g>
+   124→      {seg(x1, sideW, p.green, 0.82)}
+   125→      {seg(goldX, goldW, p.gold, 0.92)}
+   126→      {seg(redX, sideW, p.red, 1.02)}
+   127→    </g>
+   128→  );
+   129→}
+   130→
+   131→/* ------------------------------------------------------------------ */
+   132→/* Concept 4 — "Girder Sunrise" (RECOMMENDED, shipped default)         */
+   133→/* ------------------------------------------------------------------ */
+   134→
+   135→export function GirderSunriseMark({
+   136→  size = 36,
+   137→  variant = "color",
+   138→  animated = false,
+   139→  className,
+   140→}: {
+   141→  size?: number;
+   142→  variant?: LogoVariant;
+   143→  animated?: boolean;
+   144→  className?: string;
+   145→}) {
+   146→  const p = palette(variant);
+   147→  const reduce = useReducedMotion();
+   148→  const anim = animated && !reduce;
+   149→
+   150→  return (
+   151→    <svg
+   152→      width={size}
+   153→      height={size}
+   154→      viewBox="0 0 64 64"
+   155→      fill="none"
+   156→      className={cn("shrink-0 tatari-logo", className)}
+   157→      aria-hidden="true"
+   158→    >
+   159→      {/* 5 short rays — fanned around the sun centre, chunky enough for 16 px */}
+   160→      <g>
+   161→        <Ray cx={32} cy={18} y={4.6} fill={p.gold} anim={anim} delay={0.5} />
+   162→        <Ray cx={32} cy={18} y={4.6} angle={-30} fill={p.gold} anim={anim} delay={0.58} />
+   163→        <Ray cx={32} cy={18} y={4.6} angle={30} fill={p.gold} anim={anim} delay={0.58} />
+   164→        <Ray cx={32} cy={18} y={4.6} angle={-60} fill={p.gold} anim={anim} delay={0.66} />
+   165→        <Ray cx={32} cy={18} y={4.6} angle={60} fill={p.gold} anim={anim} delay={0.66} />
+   166→      </g>
+   167→      {/* stepped half-disc rising from behind the girder */}
+   168→      <motion.path
+   169→        d="M22 22V18H25A7 7 0 0 1 39 18H42V22Z"
+   170→        fill={p.gold}
+   171→        className="logo-sun"
+   172→        initial={anim ? { opacity: 0, y: 10 } : false}
+   173→        animate={anim ? { opacity: 1, y: 0 } : undefined}
+   174→        transition={{ delay: 0.1, duration: 0.55, ease: EASE }}
+   175→      />
+   176→      {/* stem — the built column (web of the girder) */}
+   177→      <motion.rect
+   178→        x="27" y="24" width="10" height="25"
+   179→        fill={p.mark}
+   180→        initial={anim ? { opacity: 0, scaleY: 0 } : false}
+   181→        animate={anim ? { opacity: 1, scaleY: 1 } : undefined}
+   182→        transition={{ delay: 0.5, duration: 0.45, ease: EASE }}
+   183→        style={anim ? { transformBox: "fill-box", originY: "0%", transformOrigin: "center top" } : undefined}
+   184→      />
+   185→      {/* crossbar — chamfered steel beam, the horizon */}
+   186→      <motion.path
+   187→        d="M10 22H54L57 25V31H10L7 28V25Z"
+   188→        fill={p.mark}
+   189→        initial={anim ? { opacity: 0, scaleX: 0 } : false}
+   190→        animate={anim ? { opacity: 1, scaleX: 1 } : undefined}
+   191→        transition={{ delay: 0.35, duration: 0.5, ease: EASE }}
+   192→        style={anim ? { transformBox: "fill-box", originX: "50%", transformOrigin: "center" } : undefined}
+   193→      />
+   194→      {/* base flange — chamfered foundation plate */}
+   195→      <motion.path
+   196→        d="M21.5 49H42.5L45 51.5V53.5L42.5 56H21.5L19 53.5V51.5Z"
+   197→        fill={p.mark}
+   198→        initial={anim ? { opacity: 0, scaleX: 0 } : false}
+   199→        animate={anim ? { opacity: 1, scaleX: 1 } : undefined}
+   200→        transition={{ delay: 0.68, duration: 0.4, ease: EASE }}
+   201→        style={anim ? { transformBox: "fill-box", originX: "50%", transformOrigin: "center" } : undefined}
+   202→      />
+   203→      {/* foundation stripe — green / gold / red under the base */}
+   204→      <FoundationStripe y={59} x1={10} x2={54} p={p} anim={anim} />
+   205→    </svg>
+   206→  );
+   207→}
+   208→
+   209→/* ------------------------------------------------------------------ */
+   210→/* Concept 5 — "Crested Girder" (alternate)                            */
+   211→/* ------------------------------------------------------------------ */
+   212→
+   213→export function CrestedGirderMark({
+   214→  size = 36,
+   215→  variant = "color",
+   216→  animated = false,
+   217→  className,
+   218→}: {
+   219→  size?: number;
+   220→  variant?: LogoVariant;
+   221→  animated?: boolean;
+   222→  className?: string;
+   223→}) {
+   224→  const p = palette(variant);
+   225→  const reduce = useReducedMotion();
+   226→  const anim = animated && !reduce;
+   227→
+   228→  return (
+   229→    <svg
+   230→      width={size}
+   231→      height={size}
+   232→      viewBox="0 0 64 64"
+   233→      fill="none"
+   234→      className={cn("shrink-0 tatari-logo", className)}
+   235→      aria-hidden="true"
+   236→    >
+   237→      {/* taller ray fan crowning the beam */}
+   238→      <g>
+   239→        <Ray cx={32} cy={19} y={3.8} w={2.8} h={4.5} fill={p.gold} anim={anim} delay={0.5} />
+   240→        <Ray cx={32} cy={19} y={3.8} w={2.8} h={4.5} angle={-30} fill={p.gold} anim={anim} delay={0.58} />
+   241→        <Ray cx={32} cy={19} y={3.8} w={2.8} h={4.5} angle={30} fill={p.gold} anim={anim} delay={0.58} />
+   242→        <Ray cx={32} cy={19} y={3.8} w={2.8} h={4.5} angle={-60} fill={p.gold} anim={anim} delay={0.66} />
+   243→        <Ray cx={32} cy={19} y={3.8} w={2.8} h={4.5} angle={60} fill={p.gold} anim={anim} delay={0.66} />
+   244→      </g>
+   245→      {/* stepped sun cresting the beam */}
+   246→      <motion.path
+   247→        d="M22 23V19H24.5A7.5 7.5 0 0 1 39.5 19H42V23Z"
+   248→        fill={p.gold}
+   249→        className="logo-sun"
+   250→        initial={anim ? { opacity: 0, y: 10 } : false}
+   251→        animate={anim ? { opacity: 1, y: 0 } : undefined}
+   252→        transition={{ delay: 0.1, duration: 0.55, ease: EASE }}
+   253→      />
+   254→      {/* wide web */}
+   255→      <motion.rect
+   256→        x="26" y="25" width="12" height="25"
+   257→        fill={p.mark}
+   258→        initial={anim ? { opacity: 0, scaleY: 0 } : false}
+   259→        animate={anim ? { opacity: 1, scaleY: 1 } : undefined}
+   260→        transition={{ delay: 0.5, duration: 0.45, ease: EASE }}
+   261→        style={anim ? { transformBox: "fill-box", originY: "0%", transformOrigin: "center top" } : undefined}
+   262→      />
+   263→      {/* chamfered beam */}
+   264→      <motion.path
+   265→        d="M15.5 23H48.5L52 26.5V32H12V26.5Z"
+   266→        fill={p.mark}
+   267→        initial={anim ? { opacity: 0, scaleX: 0 } : false}
+   268→        animate={anim ? { opacity: 1, scaleX: 1 } : undefined}
+   269→        transition={{ delay: 0.35, duration: 0.5, ease: EASE }}
+   270→        style={anim ? { transformBox: "fill-box", originX: "50%", transformOrigin: "center" } : undefined}
+   271→      />
+   272→      {/* flared base plate — 45° bevels */}
+   273→      <motion.path
+   274→        d="M21 50H43L46 54L43 57H21L18 54Z"
+   275→        fill={p.mark}
+   276→        initial={anim ? { opacity: 0, scaleX: 0 } : false}
+   277→        animate={anim ? { opacity: 1, scaleX: 1 } : undefined}
+   278→        transition={{ delay: 0.68, duration: 0.4, ease: EASE }}
+   279→        style={anim ? { transformBox: "fill-box", originX: "50%", transformOrigin: "center" } : undefined}
+   280→      />
+   281→      <FoundationStripe y={60} x1={14} x2={50} p={p} anim={anim} />
+   282→    </svg>
+   283→  );
+   284→}
+   285→
+   286→/* ------------------------------------------------------------------ */
+   287→/* Concept 6 — "Twin Flange" (alternate)                               */
+   288→/* ------------------------------------------------------------------ */
+   289→
+   290→export function TwinFlangeMark({
+   291→  size = 36,
+   292→  variant = "color",
+   293→  animated = false,
+   294→  className,
+   295→}: {
+   296→  size?: number;
+   297→  variant?: LogoVariant;
+   298→  animated?: boolean;
+   299→  className?: string;
+   300→}) {
+   301→  const p = palette(variant);
+   302→  const reduce = useReducedMotion();
+   303→  const anim = animated && !reduce;
+   304→
+   305→  return (
+   306→    <svg
+   307→      width={size}
+   308→      height={size}
+   309→      viewBox="0 0 64 64"
+   310→      fill="none"
+   311→      className={cn("shrink-0 tatari-logo", className)}
+   312→      aria-hidden="true"
+   313→    >
+   314→      {/* compact ray fan above the sun */}
+   315→      <g>
+   316→        <Ray cx={32} cy={16} y={1.8} w={2.4} h={3.6} fill={p.gold} anim={anim} delay={0.5} />
+   317→        <Ray cx={32} cy={16} y={1.8} w={2.4} h={3.6} angle={-30} fill={p.gold} anim={anim} delay={0.58} />
+   318→        <Ray cx={32} cy={16} y={1.8} w={2.4} h={3.6} angle={30} fill={p.gold} anim={anim} delay={0.58} />
+   319→        <Ray cx={32} cy={16} y={1.8} w={2.4} h={3.6} angle={-60} fill={p.gold} anim={anim} delay={0.66} />
+   320→        <Ray cx={32} cy={16} y={1.8} w={2.4} h={3.6} angle={60} fill={p.gold} anim={anim} delay={0.66} />
+   321→      </g>
+   322→      {/* stepped sun rising behind the top flange */}
+   323→      <motion.path
+   324→        d="M23 20V16H25A7 7 0 0 1 39 16H41V20Z"
+   325→        fill={p.gold}
+   326→        className="logo-sun"
+   327→        initial={anim ? { opacity: 0, y: 10 } : false}
+   328→        animate={anim ? { opacity: 1, y: 0 } : undefined}
+   329→        transition={{ delay: 0.1, duration: 0.55, ease: EASE }}
+   330→      />
+   331→      {/* web between the two flanges */}
+   332→      <motion.rect
+   333→        x="28" y="27" width="8" height="17"
+   334→        fill={p.mark}
+   335→        initial={anim ? { opacity: 0, scaleY: 0 } : false}
+   336→        animate={anim ? { opacity: 1, scaleY: 1 } : undefined}
+   337→        transition={{ delay: 0.5, duration: 0.45, ease: EASE }}
+   338→        style={anim ? { transformBox: "fill-box", originY: "0%", transformOrigin: "center top" } : undefined}
+   339→      />
+   340→      {/* top flange — chamfered I-beam head */}
+   341→      <motion.path
+   342→        d="M11.5 20H52.5L55 22.5V24.5L52.5 27H11.5L9 24.5V22.5Z"
+   343→        fill={p.mark}
+   344→        initial={anim ? { opacity: 0, scaleX: 0 } : false}
+   345→        animate={anim ? { opacity: 1, scaleX: 1 } : undefined}
+   346→        transition={{ delay: 0.35, duration: 0.5, ease: EASE }}
+   347→        style={anim ? { transformBox: "fill-box", originX: "50%", transformOrigin: "center" } : undefined}
+   348→      />
+   349→      {/* bottom flange — the T foot */}
+   350→      <motion.path
+   351→        d="M17.5 44H46.5L49 46.5V48.5L46.5 51H17.5L15 48.5V46.5Z"
+   352→        fill={p.mark}
+   353→        initial={anim ? { opacity: 0, scaleX: 0 } : false}
+   354→        animate={anim ? { opacity: 1, scaleX: 1 } : undefined}
+   355→        transition={{ delay: 0.68, duration: 0.4, ease: EASE }}
+   356→        style={anim ? { transformBox: "fill-box", originX: "50%", transformOrigin: "center" } : undefined}
+   357→      />
+   358→      <FoundationStripe y={54} x1={15} x2={49} p={p} anim={anim} />
+   359→    </svg>
+   360→  );
+   361→}
+   362→
+   363→/* ------------------------------------------------------------------ */
+   364→/* Concept 1 — "Rising Beam" (v1 original — comparison/alternate)      */
+   365→/* ------------------------------------------------------------------ */
+   366→
+   367→export function RisingBeamMark({
+   368→  size = 36,
+   369→  variant = "color",
+   370→  animated = false,
+   371→  className,
+   372→}: {
+   373→  size?: number;
+   374→  variant?: LogoVariant;
+   375→  animated?: boolean;
+   376→  className?: string;
+   377→}) {
+   378→  const p = palette(variant);
+   379→  const reduce = useReducedMotion();
+   380→  const anim = animated && !reduce;
+   381→
+   382→  return (
+   383→    <svg
+   384→      width={size}
+   385→      height={size}
+   386→      viewBox="0 0 64 64"
+   387→      fill="none"
+   388→      className={cn("shrink-0 tatari-logo", className)}
+   389→      aria-hidden="true"
+   390→    >
+   391→      {/* sunrise half-disc rising from behind the beam */}
+   392→      <motion.path
+   393→        d="M24 22a8 8 0 0 1 16 0Z"
+   394→        fill={p.gold}
+   395→        className="logo-sun"
+   396→        initial={anim ? { opacity: 0, y: 8 } : false}
+   397→        animate={anim ? { opacity: 1, y: 0 } : undefined}
+   398→        transition={{ delay: 0.1, duration: 0.5, ease: EASE }}
+   399→      />
+   400→      {/* beam segments — the horizon, split by the sunrise */}
+   401→      <motion.rect
+   402→        x="7" y="22" width="20" height="9" rx="2.5"
+   403→        fill={p.mark}
+   404→        initial={anim ? { opacity: 0, scaleX: 0 } : false}
+   405→        animate={anim ? { opacity: 1, scaleX: 1 } : undefined}
+   406→        transition={{ delay: 0.35, duration: 0.45, ease: EASE }}
+   407→        style={anim ? { transformBox: "fill-box", originX: "0%", transformOrigin: "left center" } : undefined}
+   408→      />
+   409→      <motion.rect
+   410→        x="37" y="22" width="20" height="9" rx="2.5"
+   411→        fill={p.mark}
+   412→        initial={anim ? { opacity: 0, scaleX: 0 } : false}
+   413→        animate={anim ? { opacity: 1, scaleX: 1 } : undefined}
+   414→        transition={{ delay: 0.35, duration: 0.45, ease: EASE }}
+   415→        style={anim ? { transformBox: "fill-box", originX: "100%", transformOrigin: "right center" } : undefined}
+   416→      />
+   417→      {/* stem — the built column */}
+   418→      <motion.rect
+   419→        x="28" y="22" width="8" height="28" rx="2.5"
+   420→        fill={p.mark}
+   421→        initial={anim ? { opacity: 0, scaleY: 0 } : false}
+   422→        animate={anim ? { opacity: 1, scaleY: 1 } : undefined}
+   423→        transition={{ delay: 0.5, duration: 0.5, ease: EASE }}
+   424→        style={anim ? { transformBox: "fill-box", originY: "0%", transformOrigin: "center top" } : undefined}
+   425→      />
+   426→      {/* tibeb weave ticks */}
+   427→      <motion.rect
+   428→        x="7" y="32.5" width="3.5" height="3.5" rx="1"
+   429→        fill={variant === "mono" || variant === "onGold" ? p.mark : p.green}
+   430→        initial={anim ? { opacity: 0, scale: 0 } : false}
+   431→        animate={anim ? { opacity: 1, scale: 1 } : undefined}
+   432→        transition={{ delay: 0.78, duration: 0.3, ease: EASE }}
+   433→        style={anim ? { transformBox: "fill-box", originX: "50%", originY: "50%", transformOrigin: "center" } : undefined}
+   434→      />
+   435→      <motion.rect
+   436→        x="53.5" y="32.5" width="3.5" height="3.5" rx="1"
+   437→        fill={variant === "mono" || variant === "onGold" ? p.mark : p.red}
+   438→        initial={anim ? { opacity: 0, scale: 0 } : false}
+   439→        animate={anim ? { opacity: 1, scale: 1 } : undefined}
+   440→        transition={{ delay: 0.86, duration: 0.3, ease: EASE }}
+   441→        style={anim ? { transformBox: "fill-box", originX: "50%", originY: "50%", transformOrigin: "center" } : undefined}
+   442→      />
+   443→    </svg>
+   444→  );
+   445→}
+   446→
+   447→/* ------------------------------------------------------------------ */
+   448→/* Concept 2 — "ታ Sun-Hand" (alternate)                                */
+   449→/* ------------------------------------------------------------------ */
+   450→
+   451→export function TaSunHandMark({
+   452→  size = 36,
+   453→  variant = "color",
+   454→  animated = false,
+   455→  className,
+   456→}: {
+   457→  size?: number;
+   458→  variant?: LogoVariant;
+   459→  animated?: boolean;
+   460→  className?: string;
+   461→}) {
+   462→  const p = palette(variant);
+   463→  const reduce = useReducedMotion();
+   464→  const anim = animated && !reduce;
+   465→  return (
+   466→    <svg width={size} height={size} viewBox="0 0 64 64" fill="none" className={cn("shrink-0", className)} aria-hidden="true">
+   467→      <motion.rect x="10" y="10" width="44" height="8" rx="2.5" fill={p.mark}
+   468→        initial={anim ? { opacity: 0, scaleX: 0 } : false} animate={anim ? { opacity: 1, scaleX: 1 } : undefined}
+   469→        transition={{ delay: 0.1, duration: 0.4, ease: EASE }}
+   470→        style={anim ? { transformBox: "fill-box", originX: "0%", transformOrigin: "left center" } : undefined} />
+   471→      <motion.rect x="46" y="10" width="8" height="44" rx="2.5" fill={p.mark}
+   472→        initial={anim ? { opacity: 0, scaleY: 0 } : false} animate={anim ? { opacity: 1, scaleY: 1 } : undefined}
+   473→        transition={{ delay: 0.3, duration: 0.4, ease: EASE }}
+   474→        style={anim ? { transformBox: "fill-box", originY: "0%", transformOrigin: "center top" } : undefined} />
+   475→      <motion.rect x="10" y="28" width="44" height="8" rx="2.5" fill={p.mark}
+   476→        initial={anim ? { opacity: 0, scaleX: 0 } : false} animate={anim ? { opacity: 1, scaleX: 1 } : undefined}
+   477→        transition={{ delay: 0.45, duration: 0.4, ease: EASE }}
+   478→        style={anim ? { transformBox: "fill-box", originX: "100%", transformOrigin: "right center" } : undefined} />
+   479→      <motion.path d="M20 36c0 8 4 12 9 12s9-4 9-12" stroke={p.mark} strokeWidth="6.5" strokeLinecap="round" fill="none"
+   480→        initial={anim ? { opacity: 0, pathLength: 0 } : false} animate={anim ? { opacity: 1, pathLength: 1 } : undefined}
+   481→        transition={{ delay: 0.65, duration: 0.5, ease: EASE }} />
+   482→      <motion.circle cx="29" cy="44" r="5" fill={p.gold} stroke={p.sunFill ? "none" : p.mark} strokeWidth={p.sunFill ? 0 : 2.5}
+   483→        className="logo-sun"
+   484→        initial={anim ? { opacity: 0, y: 6 } : false} animate={anim ? { opacity: 1, y: 0 } : undefined}
+   485→        transition={{ delay: 0.85, duration: 0.4, ease: EASE }} />
+   486→      <motion.rect x="10" y="20.5" width="3.5" height="3.5" rx="1" fill={variant === "mono" || variant === "onGold" ? p.mark : p.green}
+   487→        initial={anim ? { opacity: 0 } : false} animate={anim ? { opacity: 1 } : undefined}
+   488→        transition={{ delay: 1, duration: 0.3 }} />
+   489→    </svg>
+   490→  );
+   491→}
+   492→
+   493→/* ------------------------------------------------------------------ */
+   494→/* Concept 3 — "Diamond Gate" (alternate)                              */
+   495→/* ------------------------------------------------------------------ */
+   496→
+   497→export function DiamondGateMark({
+   498→  size = 36,
+   499→  variant = "color",
+   500→  animated = false,
+   501→  className,
+   502→}: {
+   503→  size?: number;
+   504→  variant?: LogoVariant;
+   505→  animated?: boolean;
+   506→  className?: string;
+   507→}) {
+   508→  const p = palette(variant);
+   509→  const reduce = useReducedMotion();
+   510→  const anim = animated && !reduce;
+   511→  return (
+   512→    <svg width={size} height={size} viewBox="0 0 64 64" fill="none" className={cn("shrink-0", className)} aria-hidden="true">
+   513→      <motion.circle cx="32" cy="31" r="10" fill={p.gold} className="logo-sun"
+   514→        initial={anim ? { opacity: 0, scale: 0.6 } : false} animate={anim ? { opacity: 1, scale: 1 } : undefined}
+   515→        transition={{ delay: 0.15, duration: 0.5, ease: EASE }}
+   516→        style={anim ? { transformBox: "fill-box", originX: "50%", originY: "50%", transformOrigin: "center" } : undefined} />
+   517→      <motion.circle cx="32" cy="25" r="4.2" fill={p.mark}
+   518→        initial={anim ? { opacity: 0, y: -4 } : false} animate={anim ? { opacity: 1, y: 0 } : undefined}
+   519→        transition={{ delay: 0.4, duration: 0.4, ease: EASE }} />
+   520→      <motion.line x1="26.5" y1="33.5" x2="20" y2="28" stroke={p.mark} strokeWidth="4.2" strokeLinecap="round"
+   521→        initial={anim ? { opacity: 0, pathLength: 0 } : false} animate={anim ? { opacity: 1, pathLength: 1 } : undefined}
+   522→        transition={{ delay: 0.55, duration: 0.35, ease: EASE }} />
+   523→      <motion.line x1="37.5" y1="33.5" x2="44" y2="28" stroke={p.mark} strokeWidth="4.2" strokeLinecap="round"
+   524→        initial={anim ? { opacity: 0, pathLength: 0 } : false} animate={anim ? { opacity: 1, pathLength: 1 } : undefined}
+   525→        transition={{ delay: 0.62, duration: 0.35, ease: EASE }} />
+   526→      <motion.rect x="26.5" y="33" width="11" height="12" rx="3" fill={p.mark}
+   527→        initial={anim ? { opacity: 0, y: 4 } : false} animate={anim ? { opacity: 1, y: 0 } : undefined}
+   528→        transition={{ delay: 0.6, duration: 0.4, ease: EASE }} />
+   529→      <motion.path d="M32 4 60 32 32 60 4 32Z" stroke={p.mark} strokeWidth="4.5" fill="none"
+   530→        initial={anim ? { opacity: 0, pathLength: 0, rotate: -45 } : false}
+   531→        animate={anim ? { opacity: 1, pathLength: 1, rotate: 0 } : undefined}
+   532→        transition={{ delay: 0.05, duration: 0.8, ease: EASE }}
+   533→        style={anim ? { transformBox: "fill-box", originX: "50%", originY: "50%", transformOrigin: "center" } : undefined} />
+   534→      <motion.rect width="3" height="3" rx="0.8" fill={variant === "mono" || variant === "onGold" ? p.mark : p.green} x="12.5" y="26" transform="rotate(45 14 27.5)"
+   535→        initial={anim ? { opacity: 0 } : false} animate={anim ? { opacity: 1 } : undefined} transition={{ delay: 0.9, duration: 0.3 }} />
+   536→      <motion.rect width="3" height="3" rx="0.8" fill={variant === "mono" || variant === "onGold" ? p.mark : p.red} x="48.5" y="26" transform="rotate(45 50 27.5)"
+   537→        initial={anim ? { opacity: 0 } : false} animate={anim ? { opacity: 1 } : undefined} transition={{ delay: 0.95, duration: 0.3 }} />
+   538→    </svg>
+   539→  );
+   540→}
+   541→
+   542→/* ------------------------------------------------------------------ */
+   543→/* Public API                                                          */
+   544→/* ------------------------------------------------------------------ */
+   545→
+   546→export function LogoMark({
+   547→  size = 36,
+   548→  variant = "color",
+   549→  animated = false,
+   550→  concept = 4,
+   551→  className,
+   552→}: {
+   553→  size?: number;
+   554→  variant?: LogoVariant;
+   555→  animated?: boolean;
+   556→  concept?: LogoConcept;
+   557→  className?: string;
+   558→}) {
+   559→  if (concept === 1) return <RisingBeamMark size={size} variant={variant} animated={animated} className={className} />;
+   560→  if (concept === 2) return <TaSunHandMark size={size} variant={variant} animated={animated} className={className} />;
+   561→  if (concept === 3) return <DiamondGateMark size={size} variant={variant} animated={animated} className={className} />;
+   562→  if (concept === 5) return <CrestedGirderMark size={size} variant={variant} animated={animated} className={className} />;
+   563→  if (concept === 6) return <TwinFlangeMark size={size} variant={variant} animated={animated} className={className} />;
+   564→  return <GirderSunriseMark size={size} variant={variant} animated={animated} className={className} />;
+   565→}
+   566→
+   567→/** Horizontal lockup: mark + TATARI wordmark + ታታሪ line. */
+   568→export function LogoFull({
+   569→  size = 34,
+   570→  variant = "color",
+   571→  animated = false,
+   572→  concept = 4,
+   573→  className,
+   574→  wordmarkClassName,
+   575→}: {
+   576→  size?: number;
+   577→  variant?: LogoVariant;
+   578→  animated?: boolean;
+   579→  concept?: LogoConcept;
+   580→  className?: string;
+   581→  wordmarkClassName?: string;
+   582→}) {
+   583→  return (
+   584→    <span className={cn("inline-flex items-center gap-2.5", className)}>
+   585→      <LogoMark size={size} variant={variant} animated={animated} concept={concept} />
+   586→      <span className="flex flex-col leading-none">
+   587→        <span className={cn("font-display text-lg font-bold tracking-[0.14em]", wordmarkClassName)}>TATARI</span>
+   588→        <span className="mt-0.5 font-ethiopic text-[11px] text-gold" lang="am" translate="no">
+   589→          ታታሪ
+   590→        </span>
+   591→      </span>
+   592→    </span>
+   593→  );
+   594→}
+   595→
+   596→/** Stacked lockup: mark above centered wordmark. */
+   597→export function LogoStacked({
+   598→  size = 56,
+   599→  variant = "color",
+   600→  animated = false,
+   601→  concept = 4,
+   602→  className,
+   603→}: {
+   604→  size?: number;
+   605→  variant?: LogoVariant;
+   606→  animated?: boolean;
+   607→  concept?: LogoConcept;
+   608→  className?: string;
+   609→}) {
+   610→  return (
+   611→    <span className={cn("inline-flex flex-col items-center gap-3", className)}>
+   612→      <LogoMark size={size} variant={variant} animated={animated} concept={concept} />
+   613→      <span className="flex flex-col items-center leading-none">
+   614→        <span className="font-display text-2xl font-bold tracking-[0.22em]">TATARI</span>
+   615→        <span className="mt-1.5 font-ethiopic text-sm text-gold" lang="am" translate="no">
+   616→          ታታሪ
+   617→        </span>
+   618→      </span>
+   619→    </span>
+   620→  );
+   621→}
+   622→
+   623→/** Wordmark only — custom letter-spacing, no icon. */
+   624→export function Wordmark({ className }: { className?: string }) {
+   625→  return (
+   626→    <span className={cn("inline-flex flex-col leading-none", className)}>
+   627→      <span className="font-display text-xl font-bold tracking-[0.18em]">TATARI</span>
+   628→      <span className="mt-1 font-ethiopic text-xs text-gold" lang="am" translate="no">
+   629→        ታታሪ
+   630→      </span>
+   631→    </span>
+   632→  );
+   633→}
+   634→
