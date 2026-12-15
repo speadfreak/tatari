@@ -1,51 +1,67 @@
 import type { Metadata } from "next";
 import { LogoMark, LogoFull, LogoStacked, Wordmark } from "@/components/brand/logo";
+import { VerifiedBadge } from "@/components/brand/verified-badge";
+import { TatariBadge } from "@/components/site/tatari-badge";
 
 export const metadata: Metadata = {
   title: "Tatari brand preview (internal)",
   robots: { index: false, follow: false, nocache: true },
 };
 
-const CONCEPTS = [
+type Mark = { id: 1 | 4 | 5 | 6; name: string; am: string; status: string; rationale: string; rationaleAm: string };
+
+const MARKS: Mark[] = [
   {
-    id: 1 as const,
-    name: "Rising Beam",
+    id: 1,
+    name: "Rising Beam (v1)",
     am: "የሚወጣ ባለ",
-    shipped: true,
+    status: "Previous — kept for comparison",
     rationale:
-      "A bold geometric T: the crossbar is a steel construction beam, split by a sunrise rising from the junction. The stem is the built column. Stepped tibeb weave ticks sit under the beam ends. It reads three ways at once — the letter T for Tatari, a built structure, and a sunrise over the horizon of a workday. The simplest geometry of the three, so it stays crisp from a 16 px favicon to a 512 px splash icon.",
+      "The v1 mark: rounded pills, a plain half-disc sunrise and two floating tibeb dots. Friendly, but the pill ends read soft and the dots drift. Shown here as the 'before' reference for the v2 refinement.",
     rationaleAm:
-      "ገለልተኛ የ T ቅርጽ፦ አግዳሚው ግንብ የብረት ማገጃ ሲሆን ፀሐይ መሃሉ ላይ ትወጣለች። ቁልሉ የተጠናቀረ አምድ ነው። ቲበብ ምልክቶች በግንቡ ጫፎች ላይ ይገኛሉ። ት ለታታሪ፣ የተሠራ መዋቅር፣ እና የሥራ ቀን ወጣ ፀሐይ ተብሎ ሶስት መንገዶች ይነበባል።",
+      "የቀድሞው ምልክት፦ ራውንድ ክብ ጫፎች፣ ቀላል የፀሐይ ክብ እና ሁለት የቲበብ ነጥቦች። ለማስተካከል እንደ «በፊት» ማጣቀሻ አሳይተናል።",
   },
   {
-    id: 2 as const,
-    name: "ታ Sun-Hand",
-    am: "ታ የፀሐይ እጅ",
-    shipped: false,
+    id: 4,
+    name: "Girder Sunrise (v2)",
+    am: "የብረት ግንብ ወጣ ፀሐይ",
+    status: "Shipped default — recommended",
     rationale:
-      "The Ethiopic syllable ታ — the first letter of ታታሪ — redrawn on a strict geometric grid: right spine, top bar, middle bar. The middle bar reaches out and curves into an open hand that lifts a gold sun disc, completing the letter's foot. Bilingual identity in one mark: Ethiopic letterform plus a universal gesture of lifting. Slightly denser than Concept 1 at very small sizes.",
+      "The refined mark. The T is a real steel girder: chamfered crossbar ends, a bolder web and a chamfered base flange under the stem. The sun is a stepped half-disc (two tiers, Lalibela-step profile) crowned by five short rays legible at 16 px. Under the base, a thin green/gold/red foundation stripe replaces the old floating dots.",
     rationaleAm:
-      "የታታሪ የመጀመሪያው ፊደል ታ በጂኦሜትሪክ መስመሮች ታደስቶ ቀርቧል፦ ቀኝ አግድም፣ የላይኛው እና መሃልኛው አግዳሚ መስመሮች። መሃልኛው መስመር ወደ ክፍት እጅ ተጣምሮ የወርቅ ፀሐይ ይንሳል። የቋንቋዎቹ ሁለቱም ማንነት በአንድ ምልክት ውስጥ።",
+      "የተሻሻለው ምልክት። T እውነተኛ የብረት ግንብ ነው፦ ጫፎቹ በጥረት ተቆርጠዋል፣ የበለጠ ጥንካሬ ያለው ወጳጫፊ እና በቁልሉ ሥር የተጠረጠረ የመሰረት ማገጃ አለው። ፀሐይ በሁለት ደረጃ ተመጣጥና አምስት አጭር ብልጭ በሚሉ ጨረሮች ተሸምቓለች። ከታች ቀጭን አረንጓዴ፣ ወርቅ እና ቀይ የመሰረት መስመር የቀደሙትን ነጥቦች ተክቷል።",
   },
   {
-    id: 3 as const,
-    name: "Diamond Gate",
-    am: "የማዘጋጃ በር",
-    shipped: false,
+    id: 5,
+    name: "Crested Girder (v2)",
+    am: "የተዠመረ ግንብ",
+    status: "Alternate",
     rationale:
-      "A Lalibela-lattice diamond gate; inside, clean negative space forms a worker with arms raised against the rising sun. The strongest storytelling — gate, worker, dawn — and the most decorative; the thin diagonal lines need care below 32 px, so it shines as a large-format or badge mark.",
+      "Same girder language with a regal posture: a shorter beam, a wider web, a flared 45° base plate and a taller five-ray fan cresting the stepped sun. Reads slightly more ceremonial — strongest as a large-format mark.",
     rationaleAm:
-      "የላሊበላ አገዳ ቅርጽ ያለው ማዘጋጃ በር፤ ውስጡ ላይ ክፍተት ቦታ እጅና እገር ከፍ ካለው ሠራተኛ እና ከሚወጣው ፀሐይ ጋር ይቀርጻል። ከሦስቱ በጣም ታሪክ የሚናገር ነው፤ ነገር ግን ከ32px በታች ሲቀንስ መስመሮቹ ይጓደላሉ።",
+      "ተመሳሳይ የግንብ ቋሚ ቅርጽ በክብር አቀራረብ፦ አጭር ግንብ፣ ሰፊ ወጳጫፊ፣ የተጠረጠረ የ45° መሰረት ሰሌዳ እና የፀሐይን ላይ የሚከብብ ረዣዥም የአምስት ጨረር አበባ።",
+  },
+  {
+    id: 6,
+    name: "Twin Flange (v2)",
+    am: "ሁለት ማገጃ ግንብ",
+    status: "Alternate",
+    rationale:
+      "The literal I-beam silhouette: chamfered top and bottom flanges joined by a web, with the stepped sun rising behind the top flange and the foundation stripe under the foot. The most industrial of the three.",
+    rationaleAm:
+      "ትክክለኛው የI-ቢም ቅርጽ፦ በጥረት የተጠረጠሩ የላይኛው እና የታችኛው ማገጃዎች በወጳጫፊ የተገናኙ ሲሆን የተመጣጠነው ፀሐይ ከላይኛው ማገጃ ከኋላ ትወጣለች።",
   },
 ];
 
-function Card({ children, dark }: { children: React.ReactNode; dark?: boolean }) {
+const SIZES = [512, 64, 32, 16] as const;
+
+function Tile({ dark, children, className }: { dark?: boolean; children: React.ReactNode; className?: string }) {
   return (
     <div
       className={
         dark
-          ? "flex min-h-40 items-center justify-center gap-4 rounded-2xl border border-line bg-[#0B0D0C] p-6"
-          : "flex min-h-40 items-center justify-center gap-4 rounded-2xl border border-line bg-[#F4F1EA] p-6 text-[#10130F]"
+          ? `flex items-center justify-center rounded-2xl border border-line bg-[#0B0D0C] p-4 ${className ?? ""}`
+          : `flex items-center justify-center rounded-2xl border border-line bg-[#F4F1EA] p-4 text-[#10130F] ${className ?? ""}`
       }
     >
       {children}
@@ -53,83 +69,130 @@ function Card({ children, dark }: { children: React.ReactNode; dark?: boolean })
   );
 }
 
+function SizeRow({ mark, dark }: { mark: Mark; dark: boolean }) {
+  return (
+    <Tile dark={dark} className="gap-5 overflow-hidden">
+      {SIZES.map((s) => (
+        <LogoMark key={s} size={s} variant="color" concept={mark.id} />
+      ))}
+      <span className="ml-1 self-end pb-1 text-[10px] text-muted">px</span>
+    </Tile>
+  );
+}
+
 export default function BrandPreviewPage() {
   return (
-    <div className="mx-auto max-w-5xl px-4 py-28 sm:px-6">
+    <div className="mx-auto max-w-6xl px-4 py-28 sm:px-6">
       <header className="mb-10">
         <p className="text-xs font-bold uppercase tracking-[0.2em] text-gold">Internal — not indexed</p>
-        <h1 className="mt-2 font-display text-3xl font-bold sm:text-4xl">Tatari brand concepts</h1>
-        <p className="mt-3 max-w-2xl text-muted">
-          Three original hand-authored marks for ታታሪ. Each is built on a 64-unit grid, reads in one
-          color, and survives 16 / 32 / 64 / 512 px. Concept 1 is the shipped default; the owner can
-          switch the whole site to another concept by changing one constant in
-          <code className="mx-1 rounded bg-surface-2 px-1.5 py-0.5 text-xs">src/components/site/logo.tsx</code>.
+        <h1 className="mt-2 font-display text-3xl font-bold sm:text-4xl">Tatari mark — v2 girder refinement</h1>
+        <p className="mt-3 max-w-3xl text-muted">
+          The old mark and the three refined girder options, side by side at 16 / 32 / 64 / 512 px on dark and
+          light. All geometry is original and hand-authored on a 64-unit grid. Concept 4 is shipped site-wide
+          (favicon, PWA icons, OG image, splash and preloader all regenerated from it); switching is one
+          constant in <code className="mx-1 rounded bg-surface-2 px-1.5 py-0.5 text-xs">src/components/site/logo.tsx</code>.
         </p>
       </header>
 
       <div className="space-y-14">
-        {CONCEPTS.map((c) => (
-          <section key={c.id} id={`concept-${c.id}`} className="lattice-corner rounded-3xl border border-line bg-surface/40 p-5 sm:p-8">
+        {MARKS.map((m) => (
+          <section key={m.id} id={`mark-${m.id}`} className="lattice-corner rounded-3xl border border-line bg-surface/40 p-5 sm:p-8">
             <div className="flex flex-wrap items-center gap-3">
               <h2 className="font-display text-2xl font-bold">
-                {c.id}. {c.name} <span className="font-ethiopic text-lg text-gold" lang="am">· {c.am}</span>
+                {m.id}. {m.name} <span className="font-ethiopic text-lg text-gold" lang="am">· {m.am}</span>
               </h2>
-              {c.shipped ? (
-                <span className="rounded-full bg-gold-soft px-3 py-1 text-xs font-bold text-gold">Shipped default — recommended</span>
-              ) : (
-                <span className="rounded-full border border-line px-3 py-1 text-xs text-muted">Alternate</span>
-              )}
+              <span
+                className={
+                  m.status.startsWith("Shipped")
+                    ? "rounded-full bg-gold-soft px-3 py-1 text-xs font-bold text-gold"
+                    : m.status.startsWith("Previous")
+                      ? "rounded-full border border-line px-3 py-1 text-xs text-muted"
+                      : "rounded-full border border-line px-3 py-1 text-xs text-muted"
+                }
+              >
+                {m.status}
+              </span>
             </div>
 
-            <p className="mt-3 max-w-3xl text-sm leading-relaxed text-muted">{c.rationale}</p>
-            <p className="mt-2 max-w-3xl text-sm leading-relaxed text-muted" lang="am">{c.rationaleAm}</p>
+            <p className="mt-3 max-w-3xl text-sm leading-relaxed text-muted">{m.rationale}</p>
+            <p className="mt-2 max-w-3xl text-sm leading-relaxed text-muted" lang="am">{m.rationaleAm}</p>
 
-            <div className="mt-6 grid gap-4 sm:grid-cols-2">
-              <Card dark>
-                <LogoMark size={64} variant="color" concept={c.id} />
-                <LogoMark size={32} variant="color" concept={c.id} />
-                <LogoMark size={16} variant="color" concept={c.id} />
-                <LogoMark size={64} variant="mono" concept={c.id} className="text-white" />
-              </Card>
-              <Card>
-                <LogoMark size={64} variant="color" concept={c.id} />
-                <LogoMark size={32} variant="color" concept={c.id} />
-                <LogoMark size={16} variant="color" concept={c.id} />
-                <LogoMark size={64} variant="mono" concept={c.id} className="text-black" />
-              </Card>
+            {/* Size matrix — dark and light, 512 → 16 */}
+            <div className="mt-6 space-y-4">
+              <SizeRow mark={m} dark />
+              <SizeRow mark={m} dark={false} />
             </div>
 
+            {/* Lockups and variants */}
             <div className="mt-4 grid gap-4 sm:grid-cols-3">
-              <Card dark>
-                <LogoFull size={40} animated concept={c.id} />
-              </Card>
-              <Card dark>
-                <LogoStacked size={52} concept={c.id} />
-              </Card>
-              <Card dark>
+              <Tile dark>
+                <LogoFull size={40} animated concept={m.id} />
+              </Tile>
+              <Tile dark>
+                <LogoStacked size={52} concept={m.id} />
+              </Tile>
+              <Tile dark>
                 <span className="rounded-xl bg-gold p-4 text-[#171105]">
-                  <LogoMark size={40} variant="onGold" concept={c.id} />
+                  <LogoMark size={40} variant="onGold" concept={m.id} />
                 </span>
+                <LogoMark size={40} variant="mono" concept={m.id} className="text-white" />
                 <Wordmark />
-              </Card>
+              </Tile>
             </div>
           </section>
         ))}
       </div>
 
+      {/* Verified badge — diamond frame */}
+      <section className="mt-14 rounded-3xl border border-line bg-surface/40 p-5 sm:p-8">
+        <div className="flex flex-wrap items-center gap-3">
+          <h2 className="font-display text-2xl font-bold">
+            Tatari Verified <span className="font-ethiopic text-lg text-gold" lang="am">· የተረጋገጠ</span>
+          </h2>
+          <span className="rounded-full bg-gold-soft px-3 py-1 text-xs font-bold text-gold">Diamond frame — Lalibela lattice</span>
+        </div>
+        <p className="mt-3 max-w-3xl text-sm leading-relaxed text-muted">
+          Nested double lozenges (the Lalibela lattice motif) frame a bold verification check. Ships in the
+          forged-metal tile on worker profiles and dashboards, and as a standalone inline mark next to names.
+        </p>
+        <div className="mt-6 grid gap-4 sm:grid-cols-2">
+          <Tile dark className="flex-wrap">
+            {[44, 32, 22, 16].map((s) => (
+              <VerifiedBadge key={s} size={s} />
+            ))}
+            <VerifiedBadge size={44} variant="mono" className="text-white" />
+            <VerifiedBadge size={44} animated />
+          </Tile>
+          <Tile dark={false} className="flex-wrap">
+            {[44, 32, 22, 16].map((s) => (
+              <VerifiedBadge key={s} size={s} />
+            ))}
+            <VerifiedBadge size={44} variant="mono" className="text-black" />
+            <TatariBadge level={3} size={44} withLabel />
+          </Tile>
+        </div>
+        <div className="mt-4 grid gap-4 sm:grid-cols-5">
+          {[0, 1, 2, 3, 4].map((l) => (
+            <Tile key={l} dark className="py-3">
+              <TatariBadge level={l} size={36} withLabel={false} />
+            </Tile>
+          ))}
+        </div>
+      </section>
+
       <section className="mt-14 rounded-3xl border border-line bg-surface/40 p-6 sm:p-8">
-        <h2 className="font-display text-xl font-bold">Rules applied to every concept</h2>
+        <h2 className="font-display text-xl font-bold">Rules applied to every mark</h2>
         <ul className="mt-4 grid gap-2 text-sm text-muted sm:grid-cols-2">
           <li>• Original geometry — no existing brand imitated.</li>
-          <li>• 64-unit grid, 4-unit modules, deliberate 2.5 corner radii.</li>
+          <li>• 64-unit grid, 0.5-step snapping, chamfers at 2.5/3/3.5/4 units.</li>
           <li>• No hairlines — the thinnest stroke survives 16 px.</li>
           <li>• One-color readable (mono white / black / gold variants).</li>
-          <li>• Gold #E8A317 hero; green #1E9E5A and red #D64A2F as tiny ticks only.</li>
+          <li>• Gold #E8A317 sun; green #1E9E5A and red #D64A2F only in the foundation stripe.</li>
           <li>• No drop shadows or effects baked into the mark.</li>
         </ul>
         <p className="mt-4 text-xs text-muted">
-          Full guidelines: docs/BRAND_GUIDELINES.md — construction grid, clear space, minimum sizes,
-          palette, do &amp; don&apos;t, and the story behind the mark in English and አማርኛ.
+          Full guidelines: docs/BRAND_GUIDELINES.md — construction grid, clear space, minimum sizes, palette,
+          do &amp; don&apos;t, and the story behind the mark in English and አማርኛ.
         </p>
       </section>
     </div>

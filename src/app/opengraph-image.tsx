@@ -17,18 +17,53 @@ const RED = "#D64A2F";
 const INK = "#F4F1EA";
 const MUTED = "#A9B0AB";
 
-/* Rising Beam mark built from divs (satori has no arbitrary SVG):
-   sun half-disc + two beam segments + stem + tibeb ticks. */
+/* "Girder Sunrise" mark built from divs (satori has no arbitrary SVG):
+   5 rotated rays + stepped half-disc (dome + tier) + chamfer-free girder
+   + base flange + green/gold/red foundation stripe. Mirrors
+   src/components/brand/logo.tsx Concept 4. */
 function Mark({ scale = 1 }: { scale?: number }) {
   const u = (n: number) => `${n * scale}px`;
+  const ray = (cx: number, cy: number, angle: number) => (
+    <div
+      key={`${cx}-${cy}`}
+      style={{
+        position: "absolute",
+        left: u(cx - 1.5),
+        top: u(cy - 2),
+        width: u(3),
+        height: u(4),
+        background: GOLD,
+        ...(angle ? { transform: `rotate(${angle}deg)` } : {}),
+      }}
+    />
+  );
+  /* ray centres = the centred ray rotated about the sun centre (32,18) */
+  const rayCenters: Array<[number, number, number]> = [
+    [32, 6.6, 0],
+    [37.7, 8.13, 30],
+    [26.3, 8.13, -30],
+    [41.87, 12.3, 60],
+    [22.13, 12.3, -60],
+  ];
+  const box = (left: number, top: number, width: number, height: number, bg: string, extra: React.CSSProperties = {}) => (
+    <div style={{ position: "absolute", left: u(left), top: u(top), width: u(width), height: u(height), background: bg, ...extra }} />
+  );
   return (
     <div style={{ width: u(64), height: u(64), position: "relative", display: "flex" }}>
-      <div style={{ position: "absolute", left: u(24), top: u(14), width: u(16), height: u(8), background: GOLD, borderTopLeftRadius: u(8), borderTopRightRadius: u(8) }} />
-      <div style={{ position: "absolute", left: u(7), top: u(22), width: u(20), height: u(9), background: INK, borderRadius: u(2.5) }} />
-      <div style={{ position: "absolute", left: u(37), top: u(22), width: u(20), height: u(9), background: INK, borderRadius: u(2.5) }} />
-      <div style={{ position: "absolute", left: u(28), top: u(22), width: u(8), height: u(28), background: INK, borderRadius: u(2.5) }} />
-      <div style={{ position: "absolute", left: u(7), top: u(32.5), width: u(3.5), height: u(3.5), background: GREEN, borderRadius: 1 }} />
-      <div style={{ position: "absolute", left: u(53.5), top: u(32.5), width: u(3.5), height: u(3.5), background: RED, borderRadius: 1 }} />
+      {rayCenters.map(([cx, cy, a]) => ray(cx, cy, a))}
+      {/* stepped half-disc — dome + tier */}
+      {box(25, 11, 14, 7, GOLD, { borderTopLeftRadius: u(7), borderTopRightRadius: u(7) })}
+      {box(22, 18, 20, 4, GOLD)}
+      {/* stem (web) */}
+      {box(27, 22, 10, 27, INK)}
+      {/* base flange */}
+      {box(19, 49, 26, 7, INK)}
+      {/* crossbar (chamfers omitted — satori-safe rect) */}
+      {box(7, 22, 50, 9, INK)}
+      {/* foundation stripe — green / gold / red */}
+      {box(10, 59, 14.5, 2, GREEN)}
+      {box(24.5, 59, 15, 2, GOLD)}
+      {box(39.5, 59, 14.5, 2, RED)}
     </div>
   );
 }

@@ -3,6 +3,7 @@
 import * as React from "react";
 import { motion } from "framer-motion";
 import { useT, useLocale } from "@/lib/i18n";
+import { LogoMark } from "@/components/brand/logo";
 
 /* ============================================================
    TATARI cinematic preloader.
@@ -200,6 +201,7 @@ export function Preloader({
         aria-label={t("preloader.aria")}
       >
         <div className="flex flex-col items-center gap-3">
+          <LogoMark size={64} className="opacity-90" />
           <span className="font-ethiopic text-4xl font-bold text-gold" lang="am">ታታሪ</span>
           <span className="font-display text-xs uppercase tracking-[0.5em] text-ink/70">TATARI</span>
         </div>
@@ -257,8 +259,18 @@ export function Preloader({
           style={{ transformOrigin: "center" }}
         />
 
+        {/* v2 girder mark — the beam draws in while the sun rises */}
+        <motion.div
+          aria-hidden="true"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 0.05, duration: 0.4 }}
+        >
+          <LogoMark size={76} animated />
+        </motion.div>
+
         {/* ታታሪ — letters reveal one by one, blur to sharp */}
-        <div className="relative mt-10 flex overflow-hidden pb-1" lang="am" aria-label="ታታሪ">
+        <div className="relative mt-5 flex overflow-hidden pb-1" lang="am" aria-label="ታታሪ">
           {["ታ", "ታ", "ሪ"].map((ch, i) => (
             <motion.span
               key={i}

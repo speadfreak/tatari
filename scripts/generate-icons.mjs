@@ -21,23 +21,46 @@ import sharp from "sharp";
 import pngToIco from "png-to-ico";
 import { mkdir, writeFile } from "node:fs/promises";
 
-// Simplified, bolder small-size variant of the Rising Beam mark
-// (thicker strokes, no tibeb ticks — ticks vanish below 48 px).
-const bold = (mark, sun) => `
-  <path d="M22 24a10 10 0 0 1 20 0Z" fill="${sun}"/>
-  <rect x="6" y="24" width="22" height="11" rx="3" fill="${mark}"/>
-  <rect x="36" y="24" width="22" height="11" rx="3" fill="${mark}"/>
-  <rect x="27" y="24" width="10" height="28" rx="3" fill="${mark}"/>`;
-
-const full = (mark, sun, green, red) => `
-  <path d="M24 22a8 8 0 0 1 16 0Z" fill="${sun}"/>
-  <rect x="7" y="22" width="20" height="9" rx="2.5" fill="${mark}"/>
-  <rect x="37" y="22" width="20" height="9" rx="2.5" fill="${mark}"/>
-  <rect x="28" y="22" width="8" height="28" rx="2.5" fill="${mark}"/>
-  <rect x="7" y="32.5" width="3.5" height="3.5" rx="1" fill="${green}"/>
-  <rect x="53.5" y="32.5" width="3.5" height="3.5" rx="1" fill="${red}"/>`;
-
 const INK = "#F4F1EA", GOLD = "#E8A317", GREEN = "#1E9E5A", RED = "#D64A2F", CHAR = "#0B0D0C";
+
+// Foundation stripe — green/gold/red under the base (replaces the v1 dots).
+const stripe = (y, x1, x2, h) => {
+  const w = x2 - x1;
+  const goldW = w * 0.34;
+  const sideW = (w - goldW) / 2;
+  const goldX = x1 + sideW;
+  const redX = goldX + goldW;
+  return (
+    `<rect x="${x1}" y="${y}" width="${sideW}" height="${h}" fill="${GREEN}"/>` +
+    `<rect x="${goldX}" y="${y}" width="${goldW}" height="${h}" fill="${GOLD}"/>` +
+    `<rect x="${redX}" y="${y}" width="${sideW}" height="${h}" fill="${RED}"/>`
+  );
+};
+
+// Simplified, bolder small-size variant of the "Girder Sunrise" mark
+// (chamfered beam, base flange, stepped sun — rays dropped: they vanish
+// below 48 px). Used for favicon.ico, apple-touch-icon, mstile, splash.
+const bold = (mark, sun) =>
+  `<path d="M21 21V17H25A7 7 0 0 1 39 17H43V21Z" fill="${sun}"/>` +
+  `<rect x="27" y="21" width="10" height="29" fill="${mark}"/>` +
+  `<path d="M11 21H53L57 25V28L53 32H11L7 28V25Z" fill="${mark}"/>` +
+  `<path d="M20 50H44L47 53V54L44 57H20L17 54V53Z" fill="${mark}"/>` +
+  stripe(61, 10, 54, 3);
+
+// Full-detail mark (rays + stripe) for PWA / maskable icons — mirrors
+// src/components/brand/logo.tsx Concept 4 "Girder Sunrise".
+const full = (mark, sun) => {
+  const ray = (angle) =>
+    `<rect x="30.5" y="4.6" width="3" height="4" fill="${sun}" transform="rotate(${angle} 32 18)"/>`;
+  return (
+    ray(-60) + ray(-30) + ray(0) + ray(30) + ray(60) +
+    `<path d="M22 22V18H25A7 7 0 0 1 39 18H42V22Z" fill="${sun}"/>` +
+    `<rect x="27" y="24" width="10" height="25" fill="${mark}"/>` +
+    `<path d="M10 22H54L57 25V31H10L7 28V25Z" fill="${mark}"/>` +
+    `<path d="M21.5 49H42.5L45 51.5V53.5L42.5 56H21.5L19 53.5V51.5Z" fill="${mark}"/>` +
+    stripe(59, 10, 54, 2)
+  );
+};
 
 const wrap = (inner, opts = {}) => {
   const { tile = CHAR, rx = 14, scale = 0.82 } = opts;
@@ -69,14 +92,14 @@ await writeFile(
   await png(wrap(bold(INK, GOLD), { tile: CHAR, rx: 0, scale: 0.74 }), 180),
 );
 
-// PWA icons — full mark with ticks on rounded tile
-await writeFile("public/icons/icon-192.png", await png(wrap(full(INK, GOLD, GREEN, RED)), 192));
-await writeFile("public/icons/icon-512.png", await png(wrap(full(INK, GOLD, GREEN, RED)), 512));
+// PWA icons — full girder mark with rays on rounded tile
+await writeFile("public/icons/icon-192.png", await png(wrap(full(INK, GOLD)), 192));
+await writeFile("public/icons/icon-512.png", await png(wrap(full(INK, GOLD)), 512));
 
 // maskable — mark must survive circular crop: inner 80% safe zone
 await writeFile(
   "public/icons/maskable-512.png",
-  await png(wrap(full(INK, GOLD, GREEN, RED), { tile: CHAR, rx: 0, scale: 0.6 }), 512),
+  await png(wrap(full(INK, GOLD), { tile: CHAR, rx: 0, scale: 0.6 }), 512),
 );
 
 // Windows tile

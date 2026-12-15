@@ -7,45 +7,52 @@
 
 ## 1. The story of the mark
 
-**Concept 1 — "Rising Beam" (shipped default)**
+**Concept 4 — "Girder Sunrise" (shipped default, v2 refinement, 2026-12)**
 
-A bold, geometric **T** for Tatari. The crossbar is a **steel construction
-beam**; the sunrise rises **from the junction**, splitting the beam into two
-segments. The stem is the built column. Stepped **tibeb weave ticks** sit
-under the beam ends — a quiet nod to Ethiopian handwoven borders.
+A bold, geometric **T** for Tatari, drawn as a **real steel girder**: the
+crossbar is a beam with **chamfered ends**, the stem is a bolder web, and the
+stem lands on a **chamfered base flange** — a foundation plate. The sun is a
+**stepped half-disc** (two tiers, a Lalibela-step profile) rising from behind
+the beam, crowned by **five short rays** that stay legible at 16 px. Under
+the base runs a thin **green/gold/red foundation stripe** — the only flag
+reference, quiet by design.
 
 One mark, three readings, in order:
 
-1. **Effort and craft** — a beam on a column: something built, something carried.
+1. **Effort and craft** — a girder on its flange: something built, something carried.
 2. **Rising opportunity** — a sunrise over the horizon of a workday.
-3. **Ethiopian roots** — tibeb weave ticks, never a flag explosion.
+3. **Ethiopian roots** — the stepped sun and the foundation stripe, never a flag explosion.
 
 **ታታሪ** means "the hardworking one". The mark says the same thing without a word.
 
-*(Concepts 2 "ታ Sun-Hand" and 3 "Diamond Gate" remain alternates — see
-`/brand-preview`. Switching the entire site to another concept is a one-line
-change in `src/components/site/logo.tsx`.)*
+*(v1 "Rising Beam" is kept as concept 1 for comparison; "ታ Sun-Hand",
+"Diamond Gate" and the v2 alternates "Crested Girder" / "Twin Flange" remain
+available — see `/brand-preview`. Switching the entire site to another
+concept is a one-line change in `src/components/site/logo.tsx`.)*
 
 ## 2. Construction
 
-- Canvas: **64 × 64 units**, 4-unit modules.
-- Corner radius: **2.5** on every bar — deliberate, consistent.
-- Thinnest element: **3.5 units** (the weave ticks) — survives 16 px.
-- The sun is a half-disc: center at the junction (32, 22), r = 8, rising above
-  the beam line. It is the only warm accent in the mark.
-- No gradients inside the mark. No drop shadows. No strokes thinner than 3.5.
+- Canvas: **64 × 64 units**, 0.5-unit snapping (strict grid).
+- Chamfers: **3 units** on the crossbar, **2.5** on the base flange — steel
+  end-cuts, never rounded pills.
+- Stepped sun: lower tier x 22→42 at y 18→22, dome r = 7 centred at (32, 18);
+  apex at y = 11. Rays: 5 rects, 3 × 4 units, fanned ±60° about the sun centre.
+- Thinnest element: the **foundation stripe** (2 units) — it sits directly on
+  the grid and survives 16 px.
+- No gradients inside the mark. No drop shadows. No strokes thinner than 2.
 
 ## 3. Color
 
 | Token | Hex | Use |
 | --- | --- | --- |
-| Gold (hero) | `#E8A317` | the sun, primary accents |
-| Ethiopian green | `#1E9E5A` | left weave tick only |
-| Warm red | `#D64A2F` | right weave tick only |
-| Off-white ink | `#F4F1EA` | the beam + stem on dark |
-| Charcoal | `#0B0D0C` | the beam + stem on light / backgrounds |
+| Gold (hero) | `#E8A317` | the sun + rays, primary accents |
+| Ethiopian green | `#1E9E5A` | foundation stripe, left segment only |
+| Warm red | `#D64A2F` | foundation stripe, right segment only |
+| Off-white ink | `#F4F1EA` | the girder on dark |
+| Charcoal | `#0B0D0C` | the girder on light / backgrounds |
 
-- **Full color:** ink bars + gold sun + green/red ticks (ticks are tiny — accents only).
+- **Full color:** ink girder + gold stepped sun + green/gold/red stripe (the
+  stripe is thin — accents only).
 - **Mono:** everything one color (white / black / gold / on-gold). The sun is
   never rendered in a second color in mono use.
 - Light theme tokens swap gold for `#B9830F` (AA contrast on paper).
@@ -55,8 +62,8 @@ change in `src/components/site/logo.tsx`.)*
 - Clear space: keep **¼ of the mark's width** (≥ 8 units at 32 px) free of any
   element on all sides.
 - Minimum sizes: mark **16 px**, full lockup **96 px wide**, stacked lockup **64 px**.
-- Below 48 px use the **bold small-size variant** (thicker bars, ticks removed)
-  — this is what `src/app/icon.svg` and the favicon ship.
+- Below 48 px use the **bold small-size variant** (thicker girder, rays
+  removed) — this is what `src/app/icon.svg` and the favicon ship.
 
 ## 5. Variants (all in `public/brand/` and as React components)
 
@@ -70,16 +77,27 @@ change in `src/components/site/logo.tsx`.)*
 | `<LogoStacked />` | stacked lockup for splash / hero moments |
 | `<Wordmark />` | wordmark only |
 | `<LogoMark animated />` | draw-in animation (preloader, hero) |
+| `<VerifiedBadge />` | diamond-frame trust mark (Lalibela lattice + check) |
+| `<TatariBadge level={n} />` | verification ladder in the forged-metal tile |
 
 Lockups are **code-first** (`src/components/brand/logo.tsx`) so they inherit
 theme tokens and animate; raw SVGs are exports for external use (print, press).
 
 ## 6. Animated logo
 
-- **Draw-in** (`animated` prop): sun rises → beams grow outward → stem grows
-  down → ticks pop. Used in the preloader and splash moments. Runs on
+- **Draw-in** (`animated` prop): sun rises → rays fan out staggered → beam
+  draws in → stem grows down → flange lands → foundation stripe wipes
+  green/gold/red. Used in the preloader and splash moments. Runs on
   transform/opacity only; fully disabled under `prefers-reduced-motion`.
 - **Navbar hover:** the sun lifts 1.5 px — calm, no bounce.
+
+## 6b. Tatari Verified — the diamond-frame badge
+
+- Nested **double lozenge** (the Lalibela lattice motif) framing a bold
+  verification check — original geometry on the same 64-unit grid.
+- Ships inside the forged-metal tile (`<TatariBadge />`, levels 0-4) and as
+  a standalone inline mark (`<VerifiedBadge />`) next to names.
+- Level 0 renders a dashed lozenge with no check — honest absence.
 
 ## 7. Do & don't
 

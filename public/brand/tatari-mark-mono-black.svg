@@ -1,9 +1,10 @@
+<!-- Tatari mark — "Girder Sunrise" v2, mono black. Designed by Joseph James. -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
-  <!-- Tatari mark — "Rising Beam", mono white. Designed by Joseph James. -->
-  <path d="M24 22a8 8 0 0 1 16 0Z" fill="#000000"/>
-  <rect x="7" y="22" width="20" height="9" rx="2.5" fill="#000000"/>
-  <rect x="37" y="22" width="20" height="9" rx="2.5" fill="#000000"/>
-  <rect x="28" y="22" width="8" height="28" rx="2.5" fill="#000000"/>
-  <rect x="7" y="32.5" width="3.5" height="3.5" rx="1" fill="#000000"/>
-  <rect x="53.5" y="32.5" width="3.5" height="3.5" rx="1" fill="#000000"/>
+  <path d="M22 22V18H25A7 7 0 0 1 39 18H42V22Z" fill="#000000"/>
+  <rect x="27" y="24" width="10" height="25" fill="#000000"/>
+  <path d="M10 22H54L57 25V31H10L7 28V25Z" fill="#000000"/>
+  <path d="M21.5 49H42.5L45 51.5V53.5L42.5 56H21.5L19 53.5V51.5Z" fill="#000000"/>
+  <rect x="10" y="59" width="14.5" height="2" fill="#000000"/>
+  <rect x="24.5" y="59" width="15" height="2" fill="#000000"/>
+  <rect x="39.5" y="59" width="14.5" height="2" fill="#000000"/>
 </svg>

@@ -1,16 +1,29 @@
 "use client";
 
 /**
- * TATARI brand system — code-first logo kit.
+ * TATARI brand system — code-first logo kit, v2 "Forged Girder" refinement.
  *
- * Three original concepts were designed for the Tatari mark (see
- * /brand-preview and docs/BRAND_GUIDELINES.md). Concept 1 — "Rising
- * Beam" — is the shipped default: a bold geometric T whose crossbar is
- * a steel beam split by a sunrise, with tibeb weave ticks. Concepts 2
- * and 3 stay available as alternates via the `concept` prop.
+ * The v1 "Rising Beam" concept (rounded pills + plain half-disc + two tibeb
+ * dots) was refined into three premium girder variants on the same idea —
+ * a steel beam T with a rising sun — per the 2026-12 brand upgrade brief:
  *
- * All concepts: original hand-authored geometry on a 64-unit grid,
+ *   4. Girder Sunrise  — RECOMMENDED / shipped default
+ *   5. Crested Girder  — alternate
+ *   6. Twin Flange     — alternate
+ *
+ * What changed in v2 (brief, 2026-12):
+ *   - The T is a real steel girder: chamfered crossbar ends, a bolder web
+ *     and a chamfered base flange under the stem (no more rounded pills).
+ *   - The sun is a stepped half-disc (two tiers, Lalibela-step profile)
+ *     crowned by 5 short rays that stay legible at 16 px.
+ *   - The two floating tibeb dots are replaced by a thin green/gold/red
+ *     foundation stripe under the base flange.
+ *   - A diamond-frame (Lalibela-inspired) VerifiedBadge joins the kit.
+ *
+ * All geometry is original, hand-authored on a 64-unit grid (0.5 steps),
  * no thin hairlines, one-color readable, no baked-in effects.
+ *
+ * Concepts 1-3 (v1 marks) are kept as comparison/alternates.
  *
  * Designed & developed by Joseph James.
  */
@@ -19,7 +32,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import { cn } from "@/lib/utils";
 
 export type LogoVariant = "color" | "mono" | "onGold";
-export type LogoConcept = 1 | 2 | 3;
+export type LogoConcept = 1 | 2 | 3 | 4 | 5 | 6;
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
@@ -31,7 +44,324 @@ function palette(variant: LogoVariant) {
 }
 
 /* ------------------------------------------------------------------ */
-/* Concept 1 — "Rising Beam" (default)                                 */
+/* Shared v2 helpers                                                   */
+/* ------------------------------------------------------------------ */
+
+/** One short sun ray — a chunky rect fanned around the sun centre. */
+function Ray({
+  cx,
+  cy,
+  y,
+  w = 3,
+  h = 4,
+  angle = 0,
+  fill,
+  anim,
+  delay,
+}: {
+  cx: number;
+  cy: number;
+  y: number;
+  w?: number;
+  h?: number;
+  angle?: number;
+  fill: string;
+  anim: boolean;
+  delay: number;
+}) {
+  return (
+    <motion.rect
+      x={cx - w / 2}
+      y={y}
+      width={w}
+      height={h}
+      fill={fill}
+      transform={angle ? `rotate(${angle} ${cx} ${cy})` : undefined}
+      initial={anim ? { opacity: 0, scale: 0.4 } : false}
+      animate={anim ? { opacity: 1, scale: 1 } : undefined}
+      transition={{ delay, duration: 0.3, ease: EASE }}
+      style={anim ? { transformBox: "fill-box", originX: "50%", originY: "100%", transformOrigin: "center bottom" } : undefined}
+    />
+  );
+}
+
+/** Thin green/gold/red foundation stripe under the base. */
+function FoundationStripe({
+  y,
+  x1,
+  x2,
+  h = 2,
+  p,
+  anim,
+}: {
+  y: number;
+  x1: number;
+  x2: number;
+  h?: number;
+  p: ReturnType<typeof palette>;
+  anim: boolean;
+}) {
+  const w = x2 - x1;
+  const goldW = w * 0.34;
+  const sideW = (w - goldW) / 2;
+  const goldX = x1 + sideW;
+  const redX = goldX + goldW;
+  const seg = (x: number, width: number, fill: string, delay: number) => (
+    <motion.rect
+      x={x}
+      y={y}
+      width={width}
+      height={h}
+      fill={fill}
+      initial={anim ? { opacity: 0, scaleX: 0 } : false}
+      animate={anim ? { opacity: 1, scaleX: 1 } : undefined}
+      transition={{ delay, duration: 0.35, ease: EASE }}
+      style={anim ? { transformBox: "fill-box", originX: "0%", transformOrigin: "left center" } : undefined}
+    />
+  );
+  return (
+    <g>
+      {seg(x1, sideW, p.green, 0.82)}
+      {seg(goldX, goldW, p.gold, 0.92)}
+      {seg(redX, sideW, p.red, 1.02)}
+    </g>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Concept 4 — "Girder Sunrise" (RECOMMENDED, shipped default)         */
+/* ------------------------------------------------------------------ */
+
+export function GirderSunriseMark({
+  size = 36,
+  variant = "color",
+  animated = false,
+  className,
+}: {
+  size?: number;
+  variant?: LogoVariant;
+  animated?: boolean;
+  className?: string;
+}) {
+  const p = palette(variant);
+  const reduce = useReducedMotion();
+  const anim = animated && !reduce;
+
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 64 64"
+      fill="none"
+      className={cn("shrink-0 tatari-logo", className)}
+      aria-hidden="true"
+    >
+      {/* 5 short rays — fanned around the sun centre, chunky enough for 16 px */}
+      <g>
+        <Ray cx={32} cy={18} y={4.6} fill={p.gold} anim={anim} delay={0.5} />
+        <Ray cx={32} cy={18} y={4.6} angle={-30} fill={p.gold} anim={anim} delay={0.58} />
+        <Ray cx={32} cy={18} y={4.6} angle={30} fill={p.gold} anim={anim} delay={0.58} />
+        <Ray cx={32} cy={18} y={4.6} angle={-60} fill={p.gold} anim={anim} delay={0.66} />
+        <Ray cx={32} cy={18} y={4.6} angle={60} fill={p.gold} anim={anim} delay={0.66} />
+      </g>
+      {/* stepped half-disc rising from behind the girder */}
+      <motion.path
+        d="M22 22V18H25A7 7 0 0 1 39 18H42V22Z"
+        fill={p.gold}
+        className="logo-sun"
+        initial={anim ? { opacity: 0, y: 10 } : false}
+        animate={anim ? { opacity: 1, y: 0 } : undefined}
+        transition={{ delay: 0.1, duration: 0.55, ease: EASE }}
+      />
+      {/* stem — the built column (web of the girder) */}
+      <motion.rect
+        x="27" y="24" width="10" height="25"
+        fill={p.mark}
+        initial={anim ? { opacity: 0, scaleY: 0 } : false}
+        animate={anim ? { opacity: 1, scaleY: 1 } : undefined}
+        transition={{ delay: 0.5, duration: 0.45, ease: EASE }}
+        style={anim ? { transformBox: "fill-box", originY: "0%", transformOrigin: "center top" } : undefined}
+      />
+      {/* crossbar — chamfered steel beam, the horizon */}
+      <motion.path
+        d="M10 22H54L57 25V31H10L7 28V25Z"
+        fill={p.mark}
+        initial={anim ? { opacity: 0, scaleX: 0 } : false}
+        animate={anim ? { opacity: 1, scaleX: 1 } : undefined}
+        transition={{ delay: 0.35, duration: 0.5, ease: EASE }}
+        style={anim ? { transformBox: "fill-box", originX: "50%", transformOrigin: "center" } : undefined}
+      />
+      {/* base flange — chamfered foundation plate */}
+      <motion.path
+        d="M21.5 49H42.5L45 51.5V53.5L42.5 56H21.5L19 53.5V51.5Z"
+        fill={p.mark}
+        initial={anim ? { opacity: 0, scaleX: 0 } : false}
+        animate={anim ? { opacity: 1, scaleX: 1 } : undefined}
+        transition={{ delay: 0.68, duration: 0.4, ease: EASE }}
+        style={anim ? { transformBox: "fill-box", originX: "50%", transformOrigin: "center" } : undefined}
+      />
+      {/* foundation stripe — green / gold / red under the base */}
+      <FoundationStripe y={59} x1={10} x2={54} p={p} anim={anim} />
+    </svg>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Concept 5 — "Crested Girder" (alternate)                            */
+/* ------------------------------------------------------------------ */
+
+export function CrestedGirderMark({
+  size = 36,
+  variant = "color",
+  animated = false,
+  className,
+}: {
+  size?: number;
+  variant?: LogoVariant;
+  animated?: boolean;
+  className?: string;
+}) {
+  const p = palette(variant);
+  const reduce = useReducedMotion();
+  const anim = animated && !reduce;
+
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 64 64"
+      fill="none"
+      className={cn("shrink-0 tatari-logo", className)}
+      aria-hidden="true"
+    >
+      {/* taller ray fan crowning the beam */}
+      <g>
+        <Ray cx={32} cy={19} y={3.8} w={2.8} h={4.5} fill={p.gold} anim={anim} delay={0.5} />
+        <Ray cx={32} cy={19} y={3.8} w={2.8} h={4.5} angle={-30} fill={p.gold} anim={anim} delay={0.58} />
+        <Ray cx={32} cy={19} y={3.8} w={2.8} h={4.5} angle={30} fill={p.gold} anim={anim} delay={0.58} />
+        <Ray cx={32} cy={19} y={3.8} w={2.8} h={4.5} angle={-60} fill={p.gold} anim={anim} delay={0.66} />
+        <Ray cx={32} cy={19} y={3.8} w={2.8} h={4.5} angle={60} fill={p.gold} anim={anim} delay={0.66} />
+      </g>
+      {/* stepped sun cresting the beam */}
+      <motion.path
+        d="M22 23V19H24.5A7.5 7.5 0 0 1 39.5 19H42V23Z"
+        fill={p.gold}
+        className="logo-sun"
+        initial={anim ? { opacity: 0, y: 10 } : false}
+        animate={anim ? { opacity: 1, y: 0 } : undefined}
+        transition={{ delay: 0.1, duration: 0.55, ease: EASE }}
+      />
+      {/* wide web */}
+      <motion.rect
+        x="26" y="25" width="12" height="25"
+        fill={p.mark}
+        initial={anim ? { opacity: 0, scaleY: 0 } : false}
+        animate={anim ? { opacity: 1, scaleY: 1 } : undefined}
+        transition={{ delay: 0.5, duration: 0.45, ease: EASE }}
+        style={anim ? { transformBox: "fill-box", originY: "0%", transformOrigin: "center top" } : undefined}
+      />
+      {/* chamfered beam */}
+      <motion.path
+        d="M15.5 23H48.5L52 26.5V32H12V26.5Z"
+        fill={p.mark}
+        initial={anim ? { opacity: 0, scaleX: 0 } : false}
+        animate={anim ? { opacity: 1, scaleX: 1 } : undefined}
+        transition={{ delay: 0.35, duration: 0.5, ease: EASE }}
+        style={anim ? { transformBox: "fill-box", originX: "50%", transformOrigin: "center" } : undefined}
+      />
+      {/* flared base plate — 45° bevels */}
+      <motion.path
+        d="M21 50H43L46 54L43 57H21L18 54Z"
+        fill={p.mark}
+        initial={anim ? { opacity: 0, scaleX: 0 } : false}
+        animate={anim ? { opacity: 1, scaleX: 1 } : undefined}
+        transition={{ delay: 0.68, duration: 0.4, ease: EASE }}
+        style={anim ? { transformBox: "fill-box", originX: "50%", transformOrigin: "center" } : undefined}
+      />
+      <FoundationStripe y={60} x1={14} x2={50} p={p} anim={anim} />
+    </svg>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Concept 6 — "Twin Flange" (alternate)                               */
+/* ------------------------------------------------------------------ */
+
+export function TwinFlangeMark({
+  size = 36,
+  variant = "color",
+  animated = false,
+  className,
+}: {
+  size?: number;
+  variant?: LogoVariant;
+  animated?: boolean;
+  className?: string;
+}) {
+  const p = palette(variant);
+  const reduce = useReducedMotion();
+  const anim = animated && !reduce;
+
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 64 64"
+      fill="none"
+      className={cn("shrink-0 tatari-logo", className)}
+      aria-hidden="true"
+    >
+      {/* compact ray fan above the sun */}
+      <g>
+        <Ray cx={32} cy={16} y={1.8} w={2.4} h={3.6} fill={p.gold} anim={anim} delay={0.5} />
+        <Ray cx={32} cy={16} y={1.8} w={2.4} h={3.6} angle={-30} fill={p.gold} anim={anim} delay={0.58} />
+        <Ray cx={32} cy={16} y={1.8} w={2.4} h={3.6} angle={30} fill={p.gold} anim={anim} delay={0.58} />
+        <Ray cx={32} cy={16} y={1.8} w={2.4} h={3.6} angle={-60} fill={p.gold} anim={anim} delay={0.66} />
+        <Ray cx={32} cy={16} y={1.8} w={2.4} h={3.6} angle={60} fill={p.gold} anim={anim} delay={0.66} />
+      </g>
+      {/* stepped sun rising behind the top flange */}
+      <motion.path
+        d="M23 20V16H25A7 7 0 0 1 39 16H41V20Z"
+        fill={p.gold}
+        className="logo-sun"
+        initial={anim ? { opacity: 0, y: 10 } : false}
+        animate={anim ? { opacity: 1, y: 0 } : undefined}
+        transition={{ delay: 0.1, duration: 0.55, ease: EASE }}
+      />
+      {/* web between the two flanges */}
+      <motion.rect
+        x="28" y="27" width="8" height="17"
+        fill={p.mark}
+        initial={anim ? { opacity: 0, scaleY: 0 } : false}
+        animate={anim ? { opacity: 1, scaleY: 1 } : undefined}
+        transition={{ delay: 0.5, duration: 0.45, ease: EASE }}
+        style={anim ? { transformBox: "fill-box", originY: "0%", transformOrigin: "center top" } : undefined}
+      />
+      {/* top flange — chamfered I-beam head */}
+      <motion.path
+        d="M11.5 20H52.5L55 22.5V24.5L52.5 27H11.5L9 24.5V22.5Z"
+        fill={p.mark}
+        initial={anim ? { opacity: 0, scaleX: 0 } : false}
+        animate={anim ? { opacity: 1, scaleX: 1 } : undefined}
+        transition={{ delay: 0.35, duration: 0.5, ease: EASE }}
+        style={anim ? { transformBox: "fill-box", originX: "50%", transformOrigin: "center" } : undefined}
+      />
+      {/* bottom flange — the T foot */}
+      <motion.path
+        d="M17.5 44H46.5L49 46.5V48.5L46.5 51H17.5L15 48.5V46.5Z"
+        fill={p.mark}
+        initial={anim ? { opacity: 0, scaleX: 0 } : false}
+        animate={anim ? { opacity: 1, scaleX: 1 } : undefined}
+        transition={{ delay: 0.68, duration: 0.4, ease: EASE }}
+        style={anim ? { transformBox: "fill-box", originX: "50%", transformOrigin: "center" } : undefined}
+      />
+      <FoundationStripe y={54} x1={15} x2={49} p={p} anim={anim} />
+    </svg>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Concept 1 — "Rising Beam" (v1 original — comparison/alternate)      */
 /* ------------------------------------------------------------------ */
 
 export function RisingBeamMark({
@@ -217,7 +547,7 @@ export function LogoMark({
   size = 36,
   variant = "color",
   animated = false,
-  concept = 1,
+  concept = 4,
   className,
 }: {
   size?: number;
@@ -226,9 +556,12 @@ export function LogoMark({
   concept?: LogoConcept;
   className?: string;
 }) {
+  if (concept === 1) return <RisingBeamMark size={size} variant={variant} animated={animated} className={className} />;
   if (concept === 2) return <TaSunHandMark size={size} variant={variant} animated={animated} className={className} />;
   if (concept === 3) return <DiamondGateMark size={size} variant={variant} animated={animated} className={className} />;
-  return <RisingBeamMark size={size} variant={variant} animated={animated} className={className} />;
+  if (concept === 5) return <CrestedGirderMark size={size} variant={variant} animated={animated} className={className} />;
+  if (concept === 6) return <TwinFlangeMark size={size} variant={variant} animated={animated} className={className} />;
+  return <GirderSunriseMark size={size} variant={variant} animated={animated} className={className} />;
 }
 
 /** Horizontal lockup: mark + TATARI wordmark + ታታሪ line. */
@@ -236,7 +569,7 @@ export function LogoFull({
   size = 34,
   variant = "color",
   animated = false,
-  concept = 1,
+  concept = 4,
   className,
   wordmarkClassName,
 }: {
@@ -265,7 +598,7 @@ export function LogoStacked({
   size = 56,
   variant = "color",
   animated = false,
-  concept = 1,
+  concept = 4,
   className,
 }: {
   size?: number;
