@@ -90,11 +90,19 @@ Every pull request gets a Vercel preview URL; previews connect to the staging DB
 
 The schema moved from `db push` to real migrations:
 
-1. One-time on production: `npx prisma migrate resolve --applied 00000000000000_init`
-   (the baseline SQL mirrors the schema that db push already applied — nothing
-   is executed against the DB).
-2. Every release: `npx prisma migrate deploy` (build command already runs
-   `prisma generate`).
+1. One-time on production (done 2026-12-15): additive `prisma db push` synced
+   the live DB to the current schema (created QuickJob*, RateLimitWindow,
+   NotificationDelivery, AiUsage, WorkerAvailability + nullable columns), then
+   `npx prisma migrate resolve --applied 00000000000000_init` baselined the
+   history. **Incident root cause:** the baseline migration was never applied,
+   so the new code's queries (User.telegramChatId, RateLimitWindow) threw and
+   every login/register failed with a generic "INVALID".
+2. **Automatic since 2026-12-15:** `npm run build` runs
+   `prisma generate && prisma migrate deploy && next build`, so Vercel applies
+   pending migrations on every deploy — a forgotten migration can no longer
+   break production silently. Migrations must stay additive (new tables,
+   nullable columns, defaulted columns) so they are compatible with the
+   previous deployment that is still serving traffic during the build.
 
 ## Cron (quick-jobs sweep)
 
