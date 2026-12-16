@@ -7,18 +7,24 @@ import { MatchDisclaimer } from "@/components/site/shared";
 import { formatMoney } from "@/lib/utils";
 import { getDictionary } from "@/lib/i18n/dict-server";
 import { getLocale } from "@/lib/i18n/server";
+import { getSectionTaglines } from "@/lib/experience";
+import { TaglineBand } from "@/components/site/tagline-band";
 import { getSessionUser } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "Quick Jobs — urgent same-day labor",
-  description: "Post urgent same-day jobs in under a minute. Matched workers nearby are alerted and claim inside a fair window — ranked by distance, skills, verification, reliability and fairness, never speed alone.",
-  alternates: { canonical: "/quick-jobs" },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const taglines = await getSectionTaglines();
+  return {
+    title: "Quick Jobs — urgent same-day labor",
+    description: `${taglines.quickJobs.en} · ${taglines.quickJobs.am} — Post urgent same-day jobs in under a minute. Matched workers nearby are alerted and claim inside a fair window — ranked by distance, skills, verification, reliability and fairness, never speed alone.`,
+    alternates: { canonical: "/quick-jobs" },
+  };
+}
 
 export default async function QuickJobsPublicPage() {
   const d = getDictionary(await getLocale());
+  const taglines = await getSectionTaglines();
   const user = await getSessionUser();
   const jobs = await openQuickJobsPublic(9);
 
@@ -27,6 +33,7 @@ export default async function QuickJobsPublicPage() {
       <div className="mx-auto max-w-4xl">
         <h1 className="font-display text-4xl font-bold">{d.quickJobs.public.title}</h1>
         <p className="mt-3 max-w-2xl text-muted">{d.quickJobs.public.subtitle}</p>
+        <TaglineBand tagline={taglines.quickJobs} />
 
         <div className="mt-6 flex flex-wrap gap-3">
           <Link href={user ? (user.role === "WORKER" || user.role === "AGENT" ? "/app/worker/quick" : "/app/business/quick") : "/register?role=EMPLOYER_OWNER"}>

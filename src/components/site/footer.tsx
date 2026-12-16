@@ -55,6 +55,12 @@ export function Footer() {
         <div className="grid gap-10 md:grid-cols-[1.4fr_repeat(4,1fr)]">
           <div className="space-y-4">
             <Logo />
+            {/* Official brand tagline — EN + አማርኛ, both always visible
+                (docs/BRAND_GUIDELINES.md § tagline). */}
+            <p className="font-display text-sm font-semibold text-gold">
+              {t("common.tagline")}
+              <span className="font-ethiopic ms-2 text-gold/90" lang="am">{t("common.taglineAm")}</span>
+            </p>
             <p className="max-w-xs text-sm leading-relaxed text-muted">{t("footer.mission")}</p>
             <p className="font-ethiopic text-sm text-gold/90">{t("footer.langNote")}</p>
             <p className="inline-flex items-center gap-2 rounded-full border border-line px-3 py-1 text-xs text-muted">

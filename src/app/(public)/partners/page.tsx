@@ -5,18 +5,24 @@ import { getDictionary } from "@/lib/i18n/dict-server";
 import { getFees } from "@/lib/fees";
 import { Badge, Card, SectionHeading } from "@/components/ui/primitives";
 import { LeadForm } from "@/components/site/lead-form";
+import { getSectionTaglines } from "@/lib/experience";
+import { TaglineBand } from "@/components/site/tagline-band";
 
-export const metadata: Metadata = {
-  title: "Investors & Partners",
-  description: "Partner with Tatari — investors, NGOs, government bodies and institutions building Ethiopia's skilled-workforce infrastructure. Real traction metrics only.",
-  alternates: { canonical: "/partners" },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const taglines = await getSectionTaglines();
+  return {
+    title: "Investors & Partners",
+    description: `${taglines.investors.en} · ${taglines.investors.am} — Partner with Tatari — investors, NGOs, government bodies and institutions building Ethiopia's skilled-workforce infrastructure. Real traction metrics only.`,
+    alternates: { canonical: "/partners" },
+  };
+}
 
 export const dynamic = "force-dynamic";
 
 export default async function PartnersPage() {
   const d = getDictionary(await getLocale());
   const p = d.partners;
+  const taglines = await getSectionTaglines();
   const fees = await getFees();
 
   const cards = [
@@ -34,6 +40,8 @@ export default async function PartnersPage() {
         </span>
         <h1 className="mt-5 font-display text-balance text-4xl font-bold sm:text-6xl">{p.title}</h1>
         <p className="mx-auto mt-4 max-w-2xl text-lg text-muted">{p.subtitle}</p>
+        <div className="mt-1 flex justify-center"><TaglineBand tagline={taglines.investors} /></div>
+        <div className="mt-2 flex justify-center"><TaglineBand tagline={taglines.agents} /></div>
       </section>
 
       <section className="mx-auto mt-16 grid max-w-6xl gap-4 sm:grid-cols-2">

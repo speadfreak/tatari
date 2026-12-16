@@ -7,17 +7,23 @@ import { Button, Card, SectionHeading } from "@/components/ui/primitives";
 import { LeadForm } from "@/components/site/lead-form";
 import { HonestNote } from "@/components/site/shared";
 import { StickyCTA } from "@/components/phone/sticky-cta";
+import { getSectionTaglines } from "@/lib/experience";
+import { TaglineBand } from "@/components/site/tagline-band";
 import { flags } from "@/lib/flags";
 
-export const metadata: Metadata = {
-  title: "For Business — hire verified talent at scale",
-  description: "Post jobs, request crews, run skills checks and manage your workforce pipeline on Tatari. Transparent pricing, verified employers, real records.",
-  alternates: { canonical: "/business" },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const taglines = await getSectionTaglines();
+  return {
+    title: "For Business — hire verified talent at scale",
+    description: `${taglines.employers.en} · ${taglines.employers.am} — Post jobs, request crews, run skills checks and manage your workforce pipeline on Tatari. Transparent pricing, verified employers, real records.`,
+    alternates: { canonical: "/business" },
+  };
+}
 
 export default async function BusinessPage() {
   const d = getDictionary(await getLocale());
   const p = d.businessPage;
+  const taglines = await getSectionTaglines();
   const icons = [ClipboardList, GitBranch, UsersRound, FileCheck2, ShieldCheck, Building2];
 
   return (
@@ -29,6 +35,7 @@ export default async function BusinessPage() {
           </span>
           <h1 className="font-display text-balance text-4xl font-bold sm:text-6xl">{p.title}</h1>
           <p className="max-w-2xl text-lg text-muted">{p.subtitle}</p>
+          <TaglineBand tagline={taglines.employers} />
           <div className="flex flex-wrap gap-3">
             <Link href="/register?role=EMPLOYER_OWNER"><Button size="lg">{p.postCta} <ArrowRight /></Button></Link>
             <Link href="#demo"><Button size="lg" variant="outline">{p.teamCta}</Button></Link>

@@ -1,11 +1,30 @@
 import { prisma, safeDb, isDbConfigured } from "@/lib/db";
+import {
+  getHeroSlogans,
+  getSectionTaglines,
+  HERO_SLOGANS_KEY,
+  SECTION_TAGLINES_KEY,
+} from "@/lib/experience";
 import { toggleFeatureFlagAction, setExperienceSettingsAction } from "@/actions/admin";
 import { getFees } from "@/lib/fees";
 import { Badge, Card, EmptyState } from "@/components/ui/primitives";
 import { FeesForm } from "@/components/admin/fees-form";
+import { SlogansEditor } from "@/components/admin/slogans-editor";
+import { SectionTaglinesForm } from "@/components/admin/section-taglines-form";
 import { formatDate } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
+
+/** Server wrapper — fetches the live list and hands it to the client editor. */
+async function SlogansEditorWrapper() {
+  const items = await getHeroSlogans();
+  return <SlogansEditor initial={items} />;
+}
+
+async function SectionTaglinesWrapper() {
+  const taglines = await getSectionTaglines();
+  return <SectionTaglinesForm initial={taglines} />;
+}
 
 export default async function AdminSettingsPage() {
   const fees = await getFees();
@@ -16,6 +35,13 @@ export default async function AdminSettingsPage() {
   const settings = new Map(settingRows.map((s) => [s.key, s.value]));
   const history = (await safeDb(() =>
     prisma.auditLog.findMany({ where: { entity: { in: ["PlatformSetting", "FeatureFlag"] } }, orderBy: { createdAt: "desc" }, take: 10 }),
+  )) ?? [];
+  const sloganHistory = (await safeDb(() =>
+    prisma.auditLog.findMany({
+      where: { entity: "PlatformSetting", entityId: { in: [HERO_SLOGANS_KEY, SECTION_TAGLINES_KEY] } },
+      orderBy: { createdAt: "desc" },
+      take: 8,
+    }),
   )) ?? [];
 
   return (
@@ -117,6 +143,58 @@ export default async function AdminSettingsPage() {
           </form>
         )}
       </Card>
+
+      {/* ---------- Hero slogans (rotating headline) ---------- */}
+      <Card>
+        <p className="text-sm font-semibold">Hero slogans (rotating headline)</p>
+        <p className="mt-1 text-xs leading-relaxed text-muted">
+          The words that rotate in "Your skill is your …" on the homepage hero. Add, remove, reorder,
+          toggle on/off and edit each word per language. Every English word must carry its Amharic pair —
+          one-sided saves are refused here and on the server. Changes are history-tracked below; the static
+          fallback (SEO, no-JS, reduced motion) is always the first enabled word.
+        </p>
+        {isDbConfigured() ? <SlogansEditorWrapper /> : <EmptyState title="Database not connected" body="Slogan editing requires a live database." />}
+      </Card>
+
+      {/* ---------- Section taglines ---------- */}
+      <Card>
+        <p className="text-sm font-semibold">Section taglines (7 audiences)</p>
+        <p className="mt-1 text-xs leading-relaxed text-muted">
+          One honest line per audience — Quick Jobs, Workers, Employers, Customers, Tatari Verified, Agents and
+          Investors &amp; Partners. They render in each page hero, its metadata description and the relevant cards.
+          Both languages are required; Amharic lines are marked "needs native review" in docs/I18N_REVIEW.md.
+        </p>
+        {isDbConfigured() ? <SectionTaglinesWrapper /> : <EmptyState title="Database not connected" body="Tagline editing requires a live database." />}
+      </Card>
+
+      {/* ---------- Slogan + tagline change history ---------- */}
+      {sloganHistory.length > 0 && (
+        <Card>
+          <p className="text-sm font-semibold">Slogan &amp; tagline change history</p>
+          <ul className="mt-3 space-y-1.5 text-xs text-muted">
+            {sloganHistory.map((h) => {
+              let detail = "";
+              try {
+                const parsed = JSON.parse(String(h.after ?? "{}")) as Record<string, unknown>;
+                detail = Array.isArray(parsed.words)
+                  ? `${parsed.words.length} words: ${(parsed.words as string[]).slice(0, 4).join(", ")}${parsed.words.length > 4 ? "…" : ""}`
+                  : Array.isArray(parsed.updated)
+                    ? `updated: ${(parsed.updated as string[]).join(", ")}`
+                    : "";
+              } catch {
+                detail = "";
+              }
+              return (
+                <li key={h.id} className="flex flex-wrap gap-2">
+                  <Badge tone="muted">{h.entityId === HERO_SLOGANS_KEY ? "slogans" : "taglines"}</Badge>
+                  <span className="text-ink">{detail || h.action.toLowerCase()}</span>
+                  <span className="ms-auto">{formatDate(h.createdAt)}</span>
+                </li>
+              );
+            })}
+          </ul>
+        </Card>
+      )}
 
       {history.length > 0 && (
         <Card>

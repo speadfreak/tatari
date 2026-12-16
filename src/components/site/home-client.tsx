@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { motion, useScroll, useTransform } from "framer-motion";
+import { motion, useMotionValue, useMotionValueEvent, useScroll, useTransform } from "framer-motion";
 import {
   ArrowRight, Briefcase, ChevronDown, Handshake, HardHat, HousePlus,
   Paintbrush, Sparkles, Users, Wrench, Zap, Droplets, Hammer, Sprout,
@@ -13,6 +13,7 @@ import { useT } from "@/lib/i18n";
 import { useTheme } from "@/components/site/providers";
 import { CATEGORIES } from "@/lib/taxonomy";
 import type { ExperienceConfig } from "@/lib/experience";
+import type { SloganItem } from "@/lib/slogans";
 import { TatariBadge, BadgeRow } from "@/components/site/tatari-badge";
 import { SampleBadge, MatchDisclaimer } from "@/components/site/shared";
 import { SectionHeading, Button, Card, Badge, EmptyState } from "@/components/ui/primitives";
@@ -20,6 +21,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent, AccordionStyles } from "@/components/ui/accordion";
 import { FAQSection } from "@/components/site/faq-section";
 import { Preloader, resolvePreloaderMode, type PreloaderMode } from "@/components/site/preloader";
+import { HeroHeadline } from "@/components/site/hero-headline";
 import { resolveTier, type MotionTier } from "@/components/hero/quality";
 import { HeroScene, HeroMediaLayer } from "@/components/hero/hero-scene";
 import { DaySequence } from "@/components/hero/day-sequence";
@@ -46,7 +48,13 @@ const useIsoLayoutEffect = typeof window !== "undefined" ? React.useLayoutEffect
 
 /** Fixed backdrop that follows the "sunrise-to-sunset work day" scroll metaphor
     across the sections below the hero. Theme-aware: smoky charcoal day cycle
-    in dark/OLED, warm paper day cycle in light. */
+    in dark/OLED, warm paper day cycle in light.
+
+    Reactivity contract: colors are recomputed from the CURRENT theme palette
+    on every scroll event (useMotionValueEvent + .set()) — never captured in
+    a one-shot useTransform output range. This is the fix for the old bug
+    where switching theme mid-session left the backdrop (the biggest surface
+    on the page) painted in the previous theme's colors. */
 function SunriseBackdrop() {
   const { scrollYProgress } = useScroll();
   const { theme } = useTheme();
@@ -56,15 +64,38 @@ function SunriseBackdrop() {
     black: { dawn: [0, 0, 0], mid: [10, 8, 3], dusk: [4, 3, 8], glow: [0.1, 0.18, 0.13, 0.06] },
     light: { dawn: [247, 243, 234], mid: [245, 238, 222], dusk: [238, 229, 210], glow: [0.12, 0.2, 0.14, 0.07] },
   };
-  const pal = palettes[theme];
-  const rgb = (c: number[]) => `rgb(${c[0]},${c[1]},${c[2]})`;
 
-  const backgroundColor = useTransform(
-    scrollYProgress,
-    [0, 0.35, 0.7, 1],
-    [rgb(pal.dawn), rgb(pal.mid), rgb(pal.mid), rgb(pal.dusk)],
-  );
-  const glowOpacity = useTransform(scrollYProgress, [0, 0.35, 0.7, 1], [...pal.glow]);
+  /* Latest palette without re-subscribing: refs read inside scroll events. */
+  const palRef = React.useRef(palettes[theme]);
+  palRef.current = palettes[theme];
+
+  const backgroundColor = useMotionValue(`rgb(${palettes[theme].dawn.join(",")})`);
+  const glowOpacity = useMotionValue(palettes[theme].glow[0]);
+
+  useMotionValueEvent(scrollYProgress, "change", (v) => {
+    const p = palRef.current;
+    const lerp = (a: number, b: number, t: number) => Math.round(a + (b - a) * t);
+    const mix = (c1: number[], c2: number[], t: number) =>
+      `rgb(${lerp(c1[0], c2[0], t)},${lerp(c1[1], c2[1], t)},${lerp(c1[2], c2[2], t)})`;
+    // Piecewise map: 0 → dawn, 0.35 → mid, 0.7 → mid, 1 → dusk.
+    let rgb: string;
+    let glow: number;
+    if (v <= 0.35) {
+      const t = v / 0.35;
+      rgb = mix(p.dawn, p.mid, t);
+      glow = p.glow[0] + (p.glow[1] - p.glow[0]) * t;
+    } else if (v <= 0.7) {
+      rgb = mix(p.mid, p.mid, (v - 0.35) / 0.35);
+      glow = p.glow[1] + (p.glow[2] - p.glow[1]) * ((v - 0.35) / 0.35);
+    } else {
+      const t = (v - 0.7) / 0.3;
+      rgb = mix(p.mid, p.dusk, t);
+      glow = p.glow[2] + (p.glow[3] - p.glow[2]) * t;
+    }
+    backgroundColor.set(rgb);
+    glowOpacity.set(glow);
+  });
+
   return (
     <>
       <motion.div style={{ backgroundColor }} className="fixed inset-0 -z-10" aria-hidden="true" />
@@ -145,6 +176,7 @@ export function HomeClient({
   featuredJobs,
   featuredWorkers,
   exp,
+  slogans,
 }: {
   dbReady: boolean;
   demoData: boolean;
@@ -152,6 +184,7 @@ export function HomeClient({
   featuredJobs: FeaturedJob[];
   featuredWorkers: FeaturedWorker[];
   exp: ExperienceConfig;
+  slogans: SloganItem[];
 }) {
   const t = useT();
 
@@ -221,40 +254,9 @@ export function HomeClient({
             {t("hero.eyebrow")}
           </motion.span>
 
-          <h1
-            data-hero-title
-            tabIndex={-1}
-            className="font-display text-balance text-5xl font-bold leading-[1.05] tracking-tight outline-none focus-visible:outline-none sm:text-7xl"
-          >
-            <SplitWords text={t("hero.title1")} active={intro} className="block" stagger={0.08} />
-            <SplitWords
-              text={t("hero.title2")}
-              active={intro}
-              delay={0.24}
-              stagger={0.1}
-              shimmer
-              className="relative block"
-              wordClassName="bg-gradient-to-r from-gold via-gold to-gold-deep bg-clip-text text-transparent"
-            />
-          </h1>
-
-          <motion.div
-            initial={false}
-            animate={intro ? { opacity: 1 } : { opacity: 0 }}
-            transition={{ duration: 0.7, delay: 0.7 }}
-            className="flex flex-col items-center gap-2"
-          >
-            <p className="font-ethiopic text-xl text-gold/90" lang="am">
-              {t("hero.titleAm")}
-            </p>
-            <motion.span
-              aria-hidden="true"
-              className="h-[3px] w-44 origin-left rounded-full bg-gradient-to-r from-gold to-transparent"
-              initial={false}
-              animate={intro ? { scaleX: 1 } : { scaleX: 0 }}
-              transition={{ duration: 0.9, delay: 0.85, ease: [0.16, 1, 0.3, 1] }}
-            />
-          </motion.div>
+          {/* Rotating-word headline — static SSR fallback, reduced-motion
+              safe, zero CLS (see hero-headline.tsx). */}
+          <HeroHeadline items={slogans} intro={intro} />
 
           <motion.p
             initial={false}
@@ -359,7 +361,7 @@ export function HomeClient({
         <div className="mx-auto max-w-6xl">
           <SectionHeading eyebrow={t("how.eyebrow")} title={t("how.title")} />
           <Tabs defaultValue="workers" className="mx-auto max-w-4xl">
-            <TabsList className="w-full justify-center sm:w-auto">
+            <TabsList className="max-w-full justify-start overflow-x-auto sm:w-auto sm:justify-center">
               <TabsTrigger value="workers"><HardHat className="size-4" /> {t("how.tabWorkers")}</TabsTrigger>
               <TabsTrigger value="businesses"><Briefcase className="size-4" /> {t("how.tabBusinesses")}</TabsTrigger>
               <TabsTrigger value="customers"><Handshake className="size-4" /> {t("how.tabCustomers")}</TabsTrigger>

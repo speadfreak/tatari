@@ -3,6 +3,26 @@
 import * as React from "react";
 import { LocaleProvider, type Locale } from "@/lib/i18n";
 
+/* framer-motion v12 drives scroll-linked values through native WAAPI
+   scroll/view timelines when the browser supports them. Inside
+   position:sticky pinned stories (the day sequence, the hero scene) those
+   timelines mis-map — the timeline tracks element visibility across the
+   whole document instead of the pinned progress — so beats freeze, land in
+   the wrong scroll window, or never fade. Hiding the native timeline
+   constructors before framer memoizes its support check forces framer's
+   JS-driven scroll path, which recomputes from the real scroll position
+   every frame and is correct everywhere. Must run before any render. */
+if (typeof window !== "undefined") {
+  const w = window as unknown as {
+    ScrollTimeline?: unknown;
+    ViewTimeline?: unknown;
+    __tatariScrollPatch?: string;
+  };
+  w.ScrollTimeline = undefined;
+  w.ViewTimeline = undefined;
+  w.__tatariScrollPatch = "providers-v1";
+}
+
 /** dark = smoky charcoal · black = OLED true-black battery saver · light = warm paper */
 export type Theme = "dark" | "black" | "light";
 

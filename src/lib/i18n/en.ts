@@ -7,8 +7,11 @@ export const en = {
   common: {
     brand: "Tatari",
     brandEthiopic: "ታታሪ",
-    tagline: "Your skill is your strength.",
-    taglineAm: "ችሎታዎ ጥንካሬዎ ነው።",
+    /* Official brand tagline — "Your skill is your treasure" (EN) and
+       ችሎታዎ ሀብትዎ ነው። (AM). Used in the footer, metadata, OG image, PWA
+       manifest, emails, preloader and docs/BRAND_GUIDELINES.md. */
+    tagline: "Your skill is your treasure.",
+    taglineAm: "ችሎታዎ ሀብትዎ ነው።",
     search: "Search",
     apply: "Apply now",
     applied: "Applied",
@@ -88,11 +91,32 @@ export const en = {
     businessApp: "Business app",
     customerApp: "Customer app",
   },
+  /* Section taglines — one line per audience, both languages. Editable in
+     Super Admin (section_taglines setting); EN/AM parity is enforced at
+     save time. Amharic lines are marked "needs native review" in
+     docs/I18N_REVIEW.md. No claim promises income, hiring or speed. */
+  taglines: {
+    quickJobs: { en: "Work that can't wait.", am: "ስራ ሳይዘገይ።" },
+    workers: { en: "Free forever. Built for your hands.", am: "ለሰራተኞች ሁልጊዜ ነፃ።" },
+    employers: { en: "The right hands, right when you need them.", am: "ትክክለኛ ባለሙያ፣ በሚፈልጉት ጊዜ።" },
+    customers: { en: "Skilled pros, one tap away.", am: "ባለሙያ በአንድ ንክኪ።" },
+    verified: { en: "Proof of skill.", am: "የክህሎት ማረጋገጫ።" },
+    agents: { en: "Bring everyone in.", am: "ሁሉንም እናስገባ።" },
+    investors: { en: "Infrastructure for skilled work in Ethiopia.", am: "ለክህሎት ሥራ መሠረተ ልማት።" },
+  },
+
   hero: {
     eyebrow: "Made in Addis Ababa, for Ethiopia",
-    title1: "Your skill is",
-    title2: "your strength.",
+    /* Rotating headline. Static fallback (SEO / no-JS / reduced motion) is
+       "Your skill is your strength." — the first enabled slogan word. The
+       word list itself is editable in Super Admin (hero_slogans setting);
+       composition helpers live in src/lib/slogans.ts. */
+    title1: "Your skill is your",
+    title2: "strength.",
     titleAm: "ችሎታዎ ጥንካሬዎ ነው።",
+    sloganLeadEn: "Your skill is your",
+    sloganLeadAm: "ችሎታዎ",
+    sloganTailAm: "ነው።",
     subtitle:
       "Tatari (ታታሪ — “the hardworking one”) connects Ethiopia's skilled workers, businesses and customers in one trusted marketplace. Verified skills. Real opportunities. Fair work.",
     ctaWork: "I need work",
@@ -711,7 +735,7 @@ export const en = {
     navServices: "Services",
     navChat: "Chat",
     navMenu: "Menu",
-    menuTagline: "Your skill is your strength.",
+    menuTagline: "Your skill is your treasure.",
     liteTitle: "Lite mode",
     liteDesc: "Turns off smoke, particles and heavy effects — faster on slow networks.",
     oneHandTitle: "One-handed mode",

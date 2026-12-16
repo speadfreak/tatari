@@ -7,17 +7,23 @@ import { Button, Card, SectionHeading } from "@/components/ui/primitives";
 import { TatariBadge } from "@/components/site/tatari-badge";
 import { HonestNote } from "@/components/site/shared";
 import { StickyCTA } from "@/components/phone/sticky-cta";
+import { getSectionTaglines } from "@/lib/experience";
+import { TaglineBand } from "@/components/site/tagline-band";
 
-export const metadata: Metadata = {
-  title: "For Workers — find fair work near you",
-  description: "Register free on Tatari: verified skill identity, daily work board, one-tap apply, earnings record. Free forever for workers in Addis Ababa.",
-  alternates: { canonical: "/workers" },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const taglines = await getSectionTaglines();
+  return {
+    title: "For Workers — find fair work near you",
+    description: `${taglines.workers.en} · ${taglines.workers.am} — Register free on Tatari: verified skill identity, daily work board, one-tap apply, earnings record. Free forever for workers in Addis Ababa.`,
+    alternates: { canonical: "/workers" },
+  };
+}
 
 export default async function WorkersPage() {
   const locale = await getLocale();
   const d = getDictionary(locale);
   const p = d.workersPage;
+  const taglines = await getSectionTaglines();
 
   const benefits = [
     { icon: Wallet, t: p.benefits[0].t, body: p.benefits[0].d },
@@ -37,6 +43,7 @@ export default async function WorkersPage() {
           </span>
           <h1 className="font-display text-balance text-4xl font-bold sm:text-6xl">{p.title}</h1>
           <p className="max-w-2xl text-lg text-muted">{p.subtitle}</p>
+          <TaglineBand tagline={taglines.workers} />
           <div className="flex flex-wrap gap-3">
             <Link href="/register?role=WORKER"><Button size="lg">{p.registerCta} <ArrowRight /></Button></Link>
             <Link href="/contact"><Button size="lg" variant="outline"><Phone /> {p.agentCta}</Button></Link>

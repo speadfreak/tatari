@@ -1,11 +1,11 @@
 import { prisma, safeDb, isDbConfigured } from "@/lib/db";
 import { flags } from "@/lib/flags";
-import { getExperienceConfig } from "@/lib/experience";
+import { getExperienceConfig, getHeroSlogans } from "@/lib/experience";
 import { HomeClient, type FeaturedJob, type FeaturedWorker } from "@/components/site/home-client";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Tatari (ታታሪ) — Your skill is your strength. | ችሎታዎ ጥንካሬዎ ነው",
+  title: "Tatari (ታታሪ) — Your skill is your treasure. | ችሎታዎ ሀብትዎ ነው።",
   description:
     "The unified skilled-workforce and services marketplace of Ethiopia. Workers register free, employers hire verified talent, customers book trusted pros. Launching in Addis Ababa.",
   alternates: { canonical: "/" },
@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
-  const exp = await getExperienceConfig();
+  const [exp, slogans] = await Promise.all([getExperienceConfig(), getHeroSlogans()]);
 
   // Live stats — real numbers from the database only. Zero stays zero.
   const stats = await safeDb(async () => {
@@ -74,6 +74,7 @@ export default async function HomePage() {
       featuredJobs={featuredJobs}
       featuredWorkers={featuredWorkers}
       exp={exp}
+      slogans={slogans}
     />
   );
 }

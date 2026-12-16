@@ -8,6 +8,16 @@ import { can, ADMIN_ROLES } from "@/lib/rbac";
 import { audit } from "@/lib/audit";
 import { clientIp } from "@/lib/rate-limit";
 import { getFees, setFees, DEFAULT_FEES, type FeeConfig } from "@/lib/fees";
+import {
+  HERO_SLOGANS_KEY,
+  SECTION_TAGLINES_KEY,
+} from "@/lib/experience";
+import {
+  validateSlogansInput,
+  parseSectionTaglines,
+  SECTION_TAGLINE_KEYS,
+  type SloganItem,
+} from "@/lib/slogans";
 
 export type AdminState = { error?: string; ok?: boolean } | null;
 
@@ -163,6 +173,133 @@ export async function setExperienceSettingsAction(formData: FormData): Promise<v
   await audit({ action: "CONFIG", entity: "PlatformSetting", entityId: "experience", actorId: g.user.id, after: Object.fromEntries(updates.map((u) => [u.key, u.value])), ip: g.ip });
   revalidatePath("/admin/settings");
   revalidatePath("/");
+}
+
+/* ---------- Hero slogans (Super Admin → Experience) ---------- */
+
+/**
+ * Save the rotating hero slogan list. Payload is JSON from the editor:
+ * [{ en, am, enabled }, …]. Bilingual parity is enforced server-side —
+ * the save is refused when an English word lacks its Amharic pair, so the
+ * two languages can never drift apart on the live site.
+ */
+export async function setHeroSlogansAction(
+  _prev: AdminState,
+  formData: FormData,
+): Promise<AdminState> {
+  const g = await guard("admin.settings");
+  if (!g) return { error: "Not authorized." };
+
+  let pairs: { en: string; am: string; enabled: boolean }[];
+  try {
+    pairs = JSON.parse(String(formData.get("slogans") ?? "[]")) as typeof pairs;
+  } catch {
+    return { error: "Could not read the slogan list — reload and try again." };
+  }
+
+  const validationError = validateSlogansInput(pairs);
+  if (validationError) return { error: validationError };
+
+  const items: SloganItem[] = pairs.map((p) => ({
+    en: p.en.trim(),
+    am: p.am.trim(),
+    enabled: p.enabled !== false,
+  }));
+
+  const value = JSON.stringify(items);
+  const done = await safeDb(() =>
+    prisma.platformSetting.upsert({
+      where: { key: HERO_SLOGANS_KEY },
+      update: { value },
+      create: {
+        key: HERO_SLOGANS_KEY,
+        value,
+        description: "Hero rotating slogan words (EN+AM pairs, enabled flag) — Super Admin editable",
+      },
+    }),
+  );
+  if (!done) return { error: "Database not connected — the list was not saved." };
+
+  await audit({
+    action: "CONFIG",
+    entity: "PlatformSetting",
+    entityId: HERO_SLOGANS_KEY,
+    actorId: g.user.id,
+    after: { words: items.map((i) => `${i.en}/${i.am}${i.enabled ? "" : " (off)"}`) },
+    ip: g.ip,
+  });
+  revalidatePath("/admin/settings");
+  revalidatePath("/");
+  return { ok: true };
+}
+
+/* ---------- Section taglines (Super Admin → Experience) ---------- */
+
+/**
+ * Save the seven section taglines. Form fields taglines_<key>_en / _am.
+ * Parity rule: a tagline is only saved when BOTH languages are filled —
+ * an empty Amharic field keeps the previous value and surfaces an error.
+ */
+export async function setSectionTaglinesAction(
+  _prev: AdminState,
+  formData: FormData,
+): Promise<AdminState> {
+  const g = await guard("admin.settings");
+  if (!g) return { error: "Not authorized." };
+
+  const patch: Record<string, { en: string; am: string }> = {};
+  for (const key of SECTION_TAGLINE_KEYS) {
+    const en = String(formData.get(`taglines_${key}_en`) ?? "").trim();
+    const am = String(formData.get(`taglines_${key}_am`) ?? "").trim();
+    if (!en && !am) continue; // untouched row — keep current value
+    if (!en || !am) {
+      return { error: `"${key}": both the English and the Amharic line are required — one-sided saves are refused.` };
+    }
+    if (en.length > 90 || am.length > 90) {
+      return { error: `"${key}": keep taglines under 90 characters.` };
+    }
+    patch[key] = { en, am };
+  }
+  if (Object.keys(patch).length === 0) return { error: "Nothing to save." };
+
+  // Merge over the currently stored value (read it back first).
+  const currentRows = await safeDb(() =>
+    prisma.platformSetting.findMany({ where: { key: SECTION_TAGLINES_KEY } }),
+  );
+  const current = parseSectionTaglines(currentRows?.[0]?.value) ?? {};
+  const merged = { ...current, ...patch };
+  const value = JSON.stringify(merged);
+
+  const done = await safeDb(() =>
+    prisma.platformSetting.upsert({
+      where: { key: SECTION_TAGLINES_KEY },
+      update: { value },
+      create: {
+        key: SECTION_TAGLINES_KEY,
+        value,
+        description: "Section taglines (EN+AM) for Quick Jobs, Workers, Employers, Customers, Verified, Agents, Investors",
+      },
+    }),
+  );
+  if (!done) return { error: "Database not connected — the taglines were not saved." };
+
+  await audit({
+    action: "CONFIG",
+    entity: "PlatformSetting",
+    entityId: SECTION_TAGLINES_KEY,
+    actorId: g.user.id,
+    after: { updated: Object.keys(patch) },
+    ip: g.ip,
+  });
+  revalidatePath("/admin/settings");
+  revalidatePath("/quick-jobs");
+  revalidatePath("/workers");
+  revalidatePath("/business");
+  revalidatePath("/services");
+  revalidatePath("/trust");
+  revalidatePath("/partners");
+  revalidatePath("/about");
+  return { ok: true };
 }
 
 export async function handleLeadAction(formData: FormData): Promise<void> {

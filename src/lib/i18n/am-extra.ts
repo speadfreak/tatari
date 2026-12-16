@@ -6,7 +6,7 @@
 export const amExtra = {
   common: {
     brandEthiopic: "ታታሪ",
-    taglineAm: "ችሎታዎ ጥንካሬዎ ነው።",
+    taglineAm: "ችሎታዎ ሀብትዎ ነው።",
     min: "ዯቂ ንባብ",
   },
   faqHome: {
@@ -246,7 +246,7 @@ export const amExtra = {
     navServices: "አገልግሎቶች",
     navChat: "ውይይት",
     navMenu: "ምናሌ",
-    menuTagline: "ችሎታዎ ጥንካሬዎ ነው።",
+    menuTagline: "ችሎታዎ ሀብትዎ ነው።",
     liteTitle: "ቀላል ሁኔታ (Lite)",
     liteDesc: "ጭስ፣ ክፍልና ከባድ ፍክቶችን ያጠፋል — በዝቅተኛ ግንኙነት ይፈጥናል።",
     oneHandTitle: "በአንድ እጅ ሁኔታ",

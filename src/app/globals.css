@@ -159,7 +159,10 @@ body {
   color: var(--ink);
   font-family: var(--font-body);
   -webkit-font-smoothing: antialiased;
-  overflow-x: clip;
+  /* NO overflow-x rule here on purpose: any non-visible overflow on body
+     turns it into a scroll container, which silently breaks every
+     position:sticky on the site (pinned sections, phone nav, day story).
+     Horizontal clipping lives on <html> only. */
 }
 
 ::selection {
@@ -420,6 +423,22 @@ html.preloader-lock body {
   transform: translateX(-140%);
   animation: shimmer-move 5.8s ease-in-out 2.2s infinite;
   will-change: transform;
+}
+
+/* ---------- Rotating hero slogan: gold shimmer on the gradient text ----------
+   The word itself is a 250%-wide gold gradient clipped to the glyphs; the
+   background position slides slowly so every swap lands with a live glint.
+   Transform/opacity-free (background-position only), reduced-motion safe:
+   html.lite and media queries below disable the animation entirely. */
+@keyframes slogan-shimmer {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 100% 50%; }
+}
+.animate-slogan-shimmer {
+  animation: slogan-shimmer 6s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-slogan-shimmer { animation: none; }
 }
 
 /* ---------- Magnetic CTA: ripple + primary pulse ---------- */
@@ -787,6 +806,7 @@ html.lite .ring-spin,
 html.lite .sun-idle { animation: none; }
 html.lite .menu-fog { animation: none; }
 html.lite .shimmer-bar { display: none; }
+html.lite .animate-slogan-shimmer { animation: none; }
 html.lite img { image-rendering: auto; }
 
 /* ---------- page transition ---------- */

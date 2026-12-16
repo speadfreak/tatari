@@ -12,7 +12,9 @@ import {
 import type { MotionTier } from "@/components/hero/quality";
 import type { HeroMedia } from "@/lib/experience";
 import { useT } from "@/lib/i18n";
+import { useTheme } from "@/components/site/providers";
 import { AddisSkyline, CranesMid, WorkerCrew, TibebRing } from "@/components/hero/silhouettes";
+import { useScrollRecalc } from "@/components/hero/use-scroll-recalc";
 
 /* ============================================================
    HeroScene — the layered, living scene about the Ethiopian
@@ -29,6 +31,35 @@ import { AddisSkyline, CranesMid, WorkerCrew, TibebRing } from "@/components/her
    ============================================================ */
 
 const POINTER_FINE = "(pointer: fine)";
+
+/* Theme-aware skies — the work-day metaphor renders in BOTH themes. The
+   dark themes keep the smoky charcoal night cycle; light gets a warm-paper
+   day cycle (the commit-b546eb8 light-mode promise, now applied to the
+   scene itself so theme switching is complete, never partial). The
+   dark-fill silhouette SVGs read as honest dark shapes on the bright sky. */
+export const HERO_SKIES = {
+  dawn: {
+    dark: "bg-[radial-gradient(120%_62%_at_50%_100%,rgba(232,120,26,0.20),transparent_58%),linear-gradient(to_top,#13100a_2%,#0B0D0C_62%)]",
+    light: "bg-[radial-gradient(120%_62%_at_50%_100%,rgba(232,163,23,0.18),transparent_58%),linear-gradient(to_top,#f3e2c2_2%,#f7f3ea_62%)]",
+  },
+  golden: {
+    dark: "bg-[radial-gradient(130%_68%_at_50%_102%,rgba(240,166,26,0.30),transparent_64%),linear-gradient(to_top,#1a1206_0%,#0B0D0C_64%)]",
+    light: "bg-[radial-gradient(130%_68%_at_50%_102%,rgba(240,166,26,0.26),transparent_64%),linear-gradient(to_top,#f2d9a4_0%,#f7f3ea_64%)]",
+  },
+  dusk: {
+    dark: "bg-[radial-gradient(120%_58%_at_50%_100%,rgba(196,74,110,0.13),rgba(232,120,26,0.13)_42%,transparent_62%),linear-gradient(to_top,#0e0b12_0%,#0B0D0C_60%)]",
+    light: "bg-[radial-gradient(120%_58%_at_50%_100%,rgba(196,74,110,0.10),rgba(232,120,26,0.12)_42%,transparent_62%),linear-gradient(to_top,#eddcd8_0%,#f7f3ea_60%)]",
+  },
+  low: {
+    dark: "bg-[radial-gradient(120%_60%_at_50%_100%,rgba(232,120,26,0.16),transparent_58%),linear-gradient(to_top,#110d08_0%,#0B0D0C_58%)]",
+    light: "bg-[radial-gradient(120%_60%_at_50%_100%,rgba(232,163,23,0.15),transparent_58%),linear-gradient(to_top,#f3e2c2_0%,#f7f3ea_58%)]",
+  },
+} as const;
+
+const VIGNETTE = {
+  dark: "bg-[radial-gradient(135%_135%_at_50%_36%,transparent_50%,rgba(0,0,0,0.5)_100%)]",
+  light: "bg-[radial-gradient(135%_135%_at_50%_36%,transparent_55%,rgba(64,48,12,0.16)_100%)]",
+} as const;
 
 function useMediaQuery(query: string): boolean {
   const [matches, setMatches] = React.useState(false);
@@ -56,6 +87,10 @@ export function HeroScene({
   const enabled = tier !== "low";
   const rich = tier === "high" && pointerFine;
   const t = useT();
+  const { theme } = useTheme();
+  useScrollRecalc(); // re-measure scroll offsets after fonts/media settle the layout
+  const isLight = theme === "light";
+  const sky = (k: keyof typeof HERO_SKIES) => (isLight ? HERO_SKIES[k].light : HERO_SKIES[k].dark);
 
   /* --- Pointer / gyro parallax ---------------------------------- */
   const mx = useMotionValue(0);
@@ -174,26 +209,26 @@ export function HeroScene({
       <div ref={sceneRef} className="absolute inset-0">
         {!enabled ? (
           /* LOW TIER — static gradient + one SVG layer (the worker crew). */
-          <div className="absolute inset-0 overflow-hidden" aria-hidden="true">
-            <div className="absolute inset-0 bg-[radial-gradient(120%_60%_at_50%_100%,rgba(232,120,26,0.16),transparent_58%),linear-gradient(to_top,#110d08_0%,#0B0D0C_58%)]" />
+          <div className={`absolute inset-0 overflow-hidden ${sky("low")}`} aria-hidden="true">
+            <div className="absolute inset-0" />
             <div className="absolute inset-x-0 bottom-0 h-[42%] opacity-90">
               <WorkerCrew className="h-full w-full" />
             </div>
-            <div className="absolute inset-0 bg-[radial-gradient(130%_130%_at_50%_38%,transparent_52%,rgba(0,0,0,0.42)_100%)]" />
+            <div className={`absolute inset-0 ${isLight ? "bg-[radial-gradient(130%_130%_at_50%_38%,transparent_55%,rgba(64,48,12,0.14)_100%)]" : "bg-[radial-gradient(130%_130%_at_50%_38%,transparent_52%,rgba(0,0,0,0.42)_100%)]"}`} />
           </div>
         ) : (
           <motion.div className="absolute inset-0 overflow-hidden" aria-hidden="true" style={{ scale: sceneScale }}>
       {/* 1 — SKY: crossfading gradients tied to scroll (work-day metaphor) */}
       <motion.div
-        className="absolute inset-0 bg-[radial-gradient(120%_62%_at_50%_100%,rgba(232,120,26,0.20),transparent_58%),linear-gradient(to_top,#13100a_2%,#0B0D0C_62%)]"
+        className={`absolute inset-0 ${sky("dawn")}`}
         style={{ opacity: dawnOpacity }}
       />
       <motion.div
-        className="absolute inset-0 bg-[radial-gradient(130%_68%_at_50%_102%,rgba(240,166,26,0.30),transparent_64%),linear-gradient(to_top,#1a1206_0%,#0B0D0C_64%)]"
+        className={`absolute inset-0 ${sky("golden")}`}
         style={{ opacity: goldenOpacity }}
       />
       <motion.div
-        className="absolute inset-0 bg-[radial-gradient(120%_58%_at_50%_100%,rgba(196,74,110,0.13),rgba(232,120,26,0.13)_42%,transparent_62%),linear-gradient(to_top,#0e0b12_0%,#0B0D0C_60%)]"
+        className={`absolute inset-0 ${sky("dusk")}`}
         style={{ opacity: duskOpacity }}
       />
 
@@ -248,7 +283,7 @@ export function HeroScene({
       </div>
 
       {/* 6 — VIGNETTE */}
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(135%_135%_at_50%_36%,transparent_50%,rgba(0,0,0,0.5)_100%)]" />
+      <div className={`pointer-events-none absolute inset-0 ${isLight ? VIGNETTE.light : VIGNETTE.dark}`} />
 
       {/* DESKTOP CURSOR GLOW — a soft gold light over the scene */}
       {rich && cursorGlow && <CursorGlow />}

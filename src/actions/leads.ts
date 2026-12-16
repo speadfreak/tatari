@@ -4,7 +4,7 @@ import { prisma, safeDb, isDbConfigured } from "@/lib/db";
 import { leadSchema } from "@/lib/validation";
 import { rateLimit, clientIp } from "@/lib/rate-limit";
 import { headers } from "next/headers";
-import { emailChannel } from "@/lib/notify";
+import { emailChannel, withBrandFooter } from "@/lib/notify";
 import { audit } from "@/lib/audit";
 
 export type LeadState = { error?: string; ok?: boolean; dup?: boolean } | null;
@@ -35,7 +35,7 @@ export async function submitLeadAction(_prev: LeadState, formData: FormData): Pr
   await emailChannel.send({
     to: process.env.EMAIL_FROM ?? "admin@tatari.local",
     subject: `[Tatari ${parsed.data.type}] New lead from ${parsed.data.name}`,
-    body: parsed.data.message,
+    body: withBrandFooter(parsed.data.message),
     meta: { leadId: lead.id, email: parsed.data.email, org: parsed.data.organization },
   });
   await audit({ action: "CREATE", entity: "LeadInquiry", entityId: lead.id, after: { type: parsed.data.type }, ip });

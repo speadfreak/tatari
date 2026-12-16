@@ -7,7 +7,7 @@ import { ImageResponse } from "next/og";
  * tagline. Loads Noto Sans Ethiopic (TTF) at runtime so ታታሪ renders.
  */
 export const runtime = "nodejs";
-export const alt = "Tatari (ታታሪ) — Your skill is your strength.";
+export const alt = "Tatari (ታታሪ) — Your skill is your treasure. · ችሎታዎ ሀብትዎ ነው።";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -99,8 +99,9 @@ export default async function OgImage() {
           </div>
         </div>
         <div style={{ marginTop: 52, display: "flex", flexDirection: "column", gap: 12 }}>
-          <div style={{ fontSize: 44, fontWeight: 600, color: INK }}>Your skill is your strength.</div>
-          <div style={{ fontSize: 36, color: GOLD, fontFamily: "Ethiopic" }}>ችሎታዎ ጥንካሬዎ ነው።</div>
+          {/* Official brand tagline — EN + አማርኛ (docs/BRAND_GUIDELINES.md) */}
+          <div style={{ fontSize: 44, fontWeight: 600, color: INK }}>Your skill is your treasure.</div>
+          <div style={{ fontSize: 36, color: GOLD, fontFamily: "Ethiopic" }}>ችሎታዎ ሀብትዎ ነው።</div>
         </div>
         <div style={{ marginTop: 44, display: "flex", alignItems: "center", gap: 14 }}>
           <div style={{ width: 210, height: 8, background: GOLD }} />

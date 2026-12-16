@@ -5,16 +5,22 @@ import { getLocale } from "@/lib/i18n/server";
 import { getDictionary } from "@/lib/i18n/dict-server";
 import { Card, SectionHeading } from "@/components/ui/primitives";
 import { BadgeRow } from "@/components/site/tatari-badge";
+import { getSectionTaglines } from "@/lib/experience";
+import { TaglineBand } from "@/components/site/tagline-band";
 
-export const metadata: Metadata = {
-  title: "Trust & Safety",
-  description: "How Tatari verification works, how reviews stay honest, how to report problems, and our prohibited conduct rules.",
-  alternates: { canonical: "/trust" },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const taglines = await getSectionTaglines();
+  return {
+    title: "Trust & Safety",
+    description: `${taglines.verified.en} · ${taglines.verified.am} — How Tatari verification works, how reviews stay honest, how to report problems, and our prohibited conduct rules.`,
+    alternates: { canonical: "/trust" },
+  };
+}
 
 export default async function TrustPage() {
   const d = getDictionary(await getLocale());
   const p = d.trust;
+  const taglines = await getSectionTaglines();
 
   const sections = [
     { icon: BadgeCheck, title: p.verifyTitle, body: p.verifyBody },
@@ -31,6 +37,7 @@ export default async function TrustPage() {
         </span>
         <h1 className="mt-5 font-display text-balance text-4xl font-bold sm:text-6xl">{p.title}</h1>
         <p className="mx-auto mt-4 max-w-2xl text-lg text-muted">{p.subtitle}</p>
+        <div className="mt-1 flex justify-center"><TaglineBand tagline={taglines.verified} /></div>
       </section>
 
       <section className="mx-auto mt-16 grid max-w-6xl gap-4 sm:grid-cols-2">

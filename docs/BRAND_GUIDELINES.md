@@ -118,10 +118,49 @@ theme tokens and animate; raw SVGs are exports for external use (print, press).
 
 ## 9. Tone of voice
 
-- EN: plain, proud, concrete. "Your skill is your strength." Short sentences.
-  Never corporate filler.
-- አማማርኛ: ተመሳሳይ ኃይል — ንጹህ፣ እኩዬ፣ ተነሳሽነት ያለው። ("ችሎታዎ ጥንካሬዎ ነው።")
+- EN: plain, proud, concrete. Short sentences. Never corporate filler.
+- አማማርኛ: ተመሳሳይ ኃይል — ንጹህ፣ እኩዬ፣ ተነሳሽነት ያለው።
 - Both languages always visible together in brand moments (lockups, OG, splash).
+
+## 9b. Official brand tagline
+
+**"Your skill is your treasure." — ችሎታዎ ሀብትዎ ነው።** (effective 2026-12)
+
+The official tagline replaces "Your skill is your strength." everywhere a
+single brand line is required:
+
+- Site metadata (default title, description, OpenGraph, Twitter)
+- The generated OG image (`src/app/opengraph-image.tsx`)
+- The PWA manifest (`src/app/manifest.ts` — name + description)
+- Email footers (`withBrandFooter` in `src/lib/notify.ts`)
+- The preloader tagline (renders `common.tagline` from the i18n dictionaries)
+- The footer, always EN + አማርኛ together
+
+Rules:
+
+- Never shorten to a partial translation; the pair EN/አማርኛ ships as one unit.
+- Never add claims of guaranteed income, guaranteed hiring or guaranteed speed.
+- The hero headline remains the rotating slogan system
+  ("Your skill is your [strength / money / treasure / future / pride / freedom.]")
+  — the tagline is the fixed brand line for metadata, print and comms.
+- Slogan words and section taglines are editable in Super Admin → Settings
+  (`hero_slogans`, `section_taglines` PlatformSettings) with audit-tracked
+  change history; EN/AM parity is enforced at save time on both sides.
+
+## 9c. Section taglines (audience lines)
+
+| Audience | EN | አማርኛ |
+| --- | --- | --- |
+| Quick Jobs | Work that can't wait. | ስራ ሳይዘገይ። |
+| Workers | Free forever. Built for your hands. | ለሰራተኞች ሁልጊዜ ነፃ። |
+| Employers | The right hands, right when you need them. | ትክክለኛ ባለሙያ፣ በሚፈልጉት ጊዜ። |
+| Customers | Skilled pros, one tap away. | ባለሙያ በአንድ ንክኪ። |
+| Tatari Verified | Proof of skill. | የክህሎት ማረጋገጫ። |
+| Agents | Bring everyone in. | ሁሉንም እናስገባ። |
+| Investors & Partners | Infrastructure for skilled work in Ethiopia. | ለክህሎት ሥራ መሠረተ ልማት። |
+
+They render in each page hero (TaglineBand), page metadata descriptions and
+the relevant cards. Native review status: docs/I18N_REVIEW.md.
 
 ## 10. Icon system map
 

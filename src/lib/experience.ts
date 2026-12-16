@@ -1,4 +1,14 @@
 import { prisma, safeDb } from "@/lib/db";
+import {
+  DEFAULT_SLOGANS,
+  DEFAULT_SECTION_TAGLINES,
+  parseSlogans,
+  parseSectionTaglines,
+  SECTION_TAGLINE_KEYS,
+  type SloganItem,
+  type SectionTagline,
+  type SectionTaglineKey,
+} from "./slogans";
 
 /**
  * Experience configuration — the Super Admin "Experience settings".
@@ -98,3 +108,27 @@ export async function getExperienceConfig(): Promise<ExperienceConfig> {
     heroMedia,
   };
 }
+
+export const HERO_SLOGANS_KEY = "hero_slogans";
+export const SECTION_TAGLINES_KEY = "section_taglines";
+
+export async function getHeroSlogans(): Promise<SloganItem[]> {
+  const rows = await safeDb(() =>
+    prisma.platformSetting.findMany({ where: { key: { in: [HERO_SLOGANS_KEY, SECTION_TAGLINES_KEY] } } }),
+  );
+  const stored = new Map((rows ?? []).map((r) => [r.key, r.value]));
+  const parsed = parseSlogans(stored.get(HERO_SLOGANS_KEY));
+  return parsed ?? DEFAULT_SLOGANS;
+}
+
+export async function getSectionTaglines(): Promise<Record<SectionTaglineKey, SectionTagline>> {
+  const rows = await safeDb(() =>
+    prisma.platformSetting.findMany({ where: { key: { in: [HERO_SLOGANS_KEY, SECTION_TAGLINES_KEY] } } }),
+  );
+  const stored = new Map((rows ?? []).map((r) => [r.key, r.value]));
+  const overrides = parseSectionTaglines(stored.get(SECTION_TAGLINES_KEY));
+  return { ...DEFAULT_SECTION_TAGLINES, ...(overrides ?? {}) };
+}
+
+export { SECTION_TAGLINE_KEYS };
+export type { SectionTaglineKey };

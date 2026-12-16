@@ -101,6 +101,9 @@ export const am: DeepPartial<Dict> = {
     title1: "ችሎታዎ",
     title2: "ጥንካሬዎ ነው።",
     titleAm: "ችሎታዎ ጥንካሬዎ ነው።",
+    sloganLeadEn: "Your skill is your",
+    sloganLeadAm: "ችሎታዎ",
+    sloganTailAm: "ነው።",
     subtitle:
       "ታታሪ የኢትዮጵያን ብቁ ሠራተኞች፣ ድርጅቶችና ደንበኞች በአንድ ታማኝ ገበያ ያገናኛል። የተረጋገጠ ችሎታ። እውነተኛ ዕድሎች። ፍትሃዊ ሥራ።",
     ctaWork: "ሥራ አግኝ",
@@ -507,6 +510,18 @@ export const am: DeepPartial<Dict> = {
       "የውሸት ሥራ እንዴት አመልክታለሁ?",
     ],
     killSwitchNote: "ረዳቱ ጊዜያዊ በማይሰራ ላይ። የእገዛ ማዕከሉን ይመልከቱ ወይም ያግኙን።",
+  },
+  /* Section taglines — AM authoritative lines; EN mirrors en.ts so the
+     parity test can enforce structure. Native review pending:
+     docs/I18N_REVIEW.md. */
+  taglines: {
+    quickJobs: { en: "Work that can't wait.", am: "ስራ ሳይዘገይ።" },
+    workers: { en: "Free forever. Built for your hands.", am: "ለሰራተኞች ሁልጊዜ ነፃ።" },
+    employers: { en: "The right hands, right when you need them.", am: "ትክክለኛ ባለሙያ፣ በሚፈልጉት ጊዜ።" },
+    customers: { en: "Skilled pros, one tap away.", am: "ባለሙያ በአንድ ንክኪ።" },
+    verified: { en: "Proof of skill.", am: "የክህሎት ማረጋገጫ።" },
+    agents: { en: "Bring everyone in.", am: "ሁሉንም እናስገባ።" },
+    investors: { en: "Infrastructure for skilled work in Ethiopia.", am: "ለክህሎት ሥራ መሠረተ ልማት።" },
   },
   footer: {
     product: "ምርት",

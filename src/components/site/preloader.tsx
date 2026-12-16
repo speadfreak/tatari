@@ -4,6 +4,7 @@ import * as React from "react";
 import { motion } from "framer-motion";
 import { useT, useLocale } from "@/lib/i18n";
 import { LogoMark } from "@/components/brand/logo";
+import { useTheme } from "@/components/site/providers";
 
 /* ============================================================
    TATARI cinematic preloader.
@@ -78,6 +79,12 @@ export function Preloader({
   const t = useT();
   const { locale } = useLocale();
   const isAm = locale === "am";
+  const { theme } = useTheme();
+  /* Theme-aware curtain: the preloader is a brand moment, not a theme
+     violation — light users get the warm-paper curtain instead of a dark
+     flash (part of the site-wide "switching theme changes everything" fix). */
+  const isLight = theme === "light";
+  const curtain = isLight ? "bg-[#F7F3EA]" : "bg-[#0B0D0C]";
 
   /* State machine: mounted → in → out → gone.
      `mode` flips from null to "full"/"simple" in the parent's layout effect
@@ -195,7 +202,7 @@ export function Preloader({
     // Reduced motion: a calm 400ms branded fade — no sequence.
     return (
       <div
-        className="tatari-preloader tatari-preloader-simple fixed inset-0 z-[100] grid place-items-center bg-[#0B0D0C]"
+        className={`tatari-preloader tatari-preloader-simple fixed inset-0 z-[100] grid place-items-center ${curtain}`}
         role="dialog"
         aria-modal="true"
         aria-label={t("preloader.aria")}
@@ -220,14 +227,14 @@ export function Preloader({
     >
       {/* Curtain halves — exit: the horizon splits and slides away */}
       <motion.div
-        className="absolute inset-x-0 top-0 h-1/2 bg-[#0B0D0C]"
+        className={`absolute inset-x-0 top-0 h-1/2 ${curtain}`}
         animate={exiting ? { y: "-100%" } : { y: 0 }}
         transition={{ duration: preloaderConfig.exitMs / 1000, ease: [0.76, 0, 0.24, 1], delay: 0.12 }}
       >
         <div className="tibeb-ghost absolute inset-0" aria-hidden="true" />
       </motion.div>
       <motion.div
-        className="absolute inset-x-0 bottom-0 h-1/2 bg-[#0B0D0C]"
+        className={`absolute inset-x-0 bottom-0 h-1/2 ${curtain}`}
         animate={exiting ? { y: "100%" } : { y: 0 }}
         transition={{ duration: preloaderConfig.exitMs / 1000, ease: [0.76, 0, 0.24, 1], delay: 0.12 }}
       >

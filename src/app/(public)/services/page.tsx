@@ -5,18 +5,24 @@ import { getLocale } from "@/lib/i18n/server";
 import { getDictionary } from "@/lib/i18n/dict-server";
 import { Button, Card, SectionHeading } from "@/components/ui/primitives";
 import { CATEGORIES } from "@/lib/taxonomy";
+import { getSectionTaglines } from "@/lib/experience";
+import { TaglineBand } from "@/components/site/tagline-band";
 
-export const metadata: Metadata = {
-  title: "For Customers — book a verified pro",
-  description: "Book verified professionals in Addis Ababa: compare quotes, track your booking, confirm completion and review. Honest pricing before you commit.",
-  alternates: { canonical: "/services" },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const taglines = await getSectionTaglines();
+  return {
+    title: "For Customers — book a verified pro",
+    description: `${taglines.customers.en} · ${taglines.customers.am} — Book verified professionals in Addis Ababa: compare quotes, track your booking, confirm completion and review. Honest pricing before you commit.`,
+    alternates: { canonical: "/services" },
+  };
+}
 
 const POPULAR = ["house-cleaning", "residential-wiring", "pipe-fitting", "interior-painting", "mechanics", "childcare"];
 
 export default async function ServicesPage() {
   const d = getDictionary(await getLocale());
   const p = d.servicesPage;
+  const taglines = await getSectionTaglines();
   const stepIcons = [FileText, Handshake, CalendarCheck2, Star];
 
   return (
@@ -28,6 +34,7 @@ export default async function ServicesPage() {
           </span>
           <h1 className="font-display text-balance text-4xl font-bold sm:text-6xl">{p.title}</h1>
           <p className="max-w-2xl text-lg text-muted">{p.subtitle}</p>
+          <TaglineBand tagline={taglines.customers} />
           <div className="flex flex-wrap gap-3">
             <Link href="/browse/professionals"><Button size="lg"><Search /> {p.findCta}</Button></Link>
             <Link href="/register?role=CUSTOMER"><Button size="lg" variant="outline">{d.common.register} <ArrowRight /></Button></Link>

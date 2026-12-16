@@ -16,9 +16,13 @@ export interface EmailChannel {
   send(payload: NotificationPayload): Promise<boolean>;
 }
 
-export interface SmsChannel {
-  readonly name: string;
-  send(payload: NotificationPayload): Promise<boolean>;
+/* Official brand tagline — appended to every outbound email body so all
+   communications carry the brand line in both languages. Single source:
+   keep in sync with common.tagline in the i18n dictionaries and
+   docs/BRAND_GUIDELINES.md. */
+export const BRAND_EMAIL_TAGLINE = "Your skill is your treasure. · ችሎታዎ ሀብትዎ ነው።";
+export function withBrandFooter(body: string): string {
+  return body.trim().length > 0 ? `${body.trim()}\n\n—\nTatari (ታታሪ) · ${BRAND_EMAIL_TAGLINE}` : `Tatari (ታታሪ) · ${BRAND_EMAIL_TAGLINE}`;
 }
 
 class LogEmailChannel implements EmailChannel {
@@ -27,6 +31,11 @@ class LogEmailChannel implements EmailChannel {
     console.log("[notify:email:log]", JSON.stringify({ to: p.to, subject: p.subject, meta: p.meta }));
     return true;
   }
+}
+
+export interface SmsChannel {
+  readonly name: string;
+  send(payload: NotificationPayload): Promise<boolean>;
 }
 
 class LogSmsChannel implements SmsChannel {
