@@ -74,3 +74,34 @@
   no-show rate <15%, worker confirmed-payment rate, repeat employers ≥30%.
 - **Weekly:** review fairness distribution (no same-5-workers dominance),
   adjust weights only via config with audit note.
+
+---
+
+## Systems 2–5 launch gates (new)
+
+### Tatari Line
+- [ ] TELEGRAM_BOT_TOKEN + TELEGRAM_WEBHOOK_SECRET set; webhook registered with `setWebHook` and secret header verified by sending /start
+- [ ] `/admin/line` shows TELEGRAM enabled, other channels honestly "off"
+- [ ] UNSAFE alert reaches an admin end-to-end (test chat)
+- [ ] STOP opt-out tested; opt-out list visible in admin
+- [ ] SMS/USSD: provider contract signed BEFORE enabling; candidate providers and evaluation criteria in docs/SYSTEMS.md; never claim tested before a live delivery test passes
+- [ ] Legal-reviewed copy for "Tatari is not an emergency service" in both languages
+
+### Tools & Materials Hub
+- [ ] Fee config reviewed (defaults 0) and supplier-facing disclosure text approved
+- [ ] First supplier verification SOP (badge levels, agreement ref) documented
+- [ ] Confirm no checkout copy anywhere in EN/AM ("quote" language only)
+
+### Safety & Insurance
+- [ ] Safety course content signed off by a native Amharic safety reviewer
+- [ ] "Tatari does not provide insurance" + LEGAL REVIEW flag confirmed on /insurance, referral modal, admin console
+- [ ] Incident escalation path defined (who is paged for HIGH/CRITICAL)
+
+### Labor Insights
+- [ ] k value confirmed (default 5) and recorded in docs/DECISIONS.md
+- [ ] Consent copy reviewed; revocation tested end-to-end
+- [ ] First snapshot generated with suppressedCells > 0 verified (honest suppression works)
+
+### Cross-cutting
+- [ ] `SEED_DEMO_DATA` stays OFF in production; any sample rows visibly labeled "Sample"
+- [ ] Workers-free guarantee spot check: no fee screens in worker flows (Line, Tools, Safety)

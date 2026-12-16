@@ -180,6 +180,17 @@ model User {
   wmProjectMemberships    ProjectMember[]        @relation("WMProjectMembers")
   wmCrewMemberships       CrewMember[]           @relation("WMCrewUser")
   wmWageRates             WageRate[]             @relation("WMWageOwner")
+  lineIdentities          LineIdentity[]         @relation("LineIdentities")
+  thSupplierOwned         Supplier[]             @relation("THSupplierOwner")
+  thSupplierMemberships   SupplierMember[]       @relation("THSupplierMembers")
+  thMaterialRequests      MaterialRequest[]      @relation("THRequests")
+  thOrders                SupplierOrder[]        @relation("THOrders")
+  thRentals               RentalBooking[]        @relation("THRentals")
+  thSupplierReviews       SupplierReview[]       @relation("THReviews")
+  safetyEnrollments       SafetyEnrollment[]     @relation("SafetyEnrollments")
+  incidentReports         IncidentReport[]       @relation("IncidentReporter")
+  insuranceReferrals      InsuranceReferral[]    @relation("InsuranceReferrer")
+  insightConsents         InsightConsent[]       @relation("InsightConsents")
 
   @@index([role])
   @@index([isActive])
@@ -882,6 +893,8 @@ model Project {
   workLogs       WorkLog[]
   advances       AdvanceRecord[]        @relation("WMAdvProject")
   deductions     Deduction[]            @relation("WMDedProject")
+  materialRequests MaterialRequest[]    @relation("THMaterialRequests")
+  incidents        IncidentReport[]     @relation("Incidents")
 
   @@index([ownerId, status])
   @@index([orgId])
@@ -1218,4 +1231,513 @@ model SafetyBriefingRecord {
   project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
 
   @@index([projectId, createdAt])
+}
+
+// ============================================================
+// System 2 — Tatari Line (no-smartphone access layer)
+// Telegram real; SMS/USSD/WhatsApp honest "not connected"
+// until a provider is configured and verified.
+// ============================================================
+
+enum LineChannel {
+  TELEGRAM
+  SMS
+  USSD
+  WHATSAPP
+}
+
+model LineIdentity {
+  id          String      @id @default(cuid())
+  userId      String? // set once identity is verified via OTP or agent
+  channel     LineChannel
+  address     String // Telegram chat id / MSISDN / USSD session key
+  displayName String?
+  verified    Boolean     @default(false)
+  language    String      @default("am") // Amharic-first
+  optedOut    Boolean     @default(false)
+  linkedAt    DateTime?
+  isSample    Boolean     @default(false)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  user User? @relation("LineIdentities", fields: [userId], references: [id])
+
+  @@unique([channel, address])
+  @@index([userId])
+}
+
+model LineSession {
+  id          String   @id @default(cuid())
+  identityKey String   @unique // "channel:address"
+  state       String   @default("MENU")
+  data        String   @default("{}") // JSON scratchpad
+  expiresAt   DateTime
+  updatedAt   DateTime @updatedAt
+
+  @@index([expiresAt])
+}
+
+model LineMessageLog {
+  id              String      @id @default(cuid())
+  channel         LineChannel
+  identityKey     String
+  direction       String // IN | OUT
+  body            String
+  redacted        Boolean     @default(false) // admin view shows redacted copies
+  status          String      @default("QUEUED") // QUEUED|SENT|DELIVERED|FAILED|NO_CHANNEL|BLOCKED|OPTED_OUT
+  externalId      String?
+  costEtbEstimate Float?
+  errorNote       String?
+  createdAt       DateTime    @default(now())
+
+  @@index([channel, createdAt])
+  @@index([identityKey])
+}
+
+model LineOptOut {
+  id        String      @id @default(cuid())
+  channel   LineChannel
+  address   String
+  reason    String?
+  createdAt DateTime    @default(now())
+
+  @@unique([channel, address])
+}
+
+model LineChannelConfig {
+  id        String      @id @default(cuid())
+  channel   LineChannel @unique
+  enabled   Boolean     @default(false) // kill switch — honest default OFF
+  note      String?
+  updatedAt DateTime    @updatedAt
+}
+
+model LineMenuText {
+  id          String   @id @default(cuid())
+  menuKey     String   @unique // overrides the data-driven menu defaults
+  textAm      String
+  textEn      String
+  updatedById String?
+  updatedAt   DateTime @updatedAt
+}
+
+// ============================================================
+// System 3 — Tools & Materials Hub
+// Request-and-quote model: NO checkout, NO payments engine.
+// ============================================================
+
+enum SupplierKind {
+  TOOLS
+  MATERIALS
+  BOTH
+}
+
+model Supplier {
+  id             String       @id @default(cuid())
+  ownerId        String
+  name           String
+  kind           SupplierKind @default(BOTH)
+  city           String       @default("Addis Ababa")
+  subCities      String       @default("[]") // JSON array of served sub-cities
+  phone          String?
+  aboutNote      String?
+  status         String       @default("PENDING") // PENDING | ACTIVE | SUSPENDED
+  verifiedBadge  String       @default("NONE") // NONE | BASIC | VERIFIED (distinct from worker badges)
+  isSample       Boolean      @default(false)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  owner      User               @relation("THSupplierOwner", fields: [ownerId], references: [id])
+  members    SupplierMember[]
+  catalog    CatalogItem[]
+  quotes     SupplierQuote[]       @relation("THQuotes")
+  orders     SupplierOrder[]       @relation("THOrders")
+  rentals    RentalBooking[]       @relation("THRentalSupplier")
+  reviews    SupplierReview[]      @relation("THReviews")
+  promotions PromotionSlot[]
+
+  @@index([ownerId])
+  @@index([status])
+}
+
+model SupplierMember {
+  id        String   @id @default(cuid())
+  supplierId String
+  userId     String
+  role       String   @default("STAFF") // OWNER | MANAGER | STAFF
+  createdAt  DateTime @default(now())
+
+  supplier Supplier @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+  user     User     @relation("THSupplierMembers", fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([supplierId, userId])
+  @@index([userId])
+}
+
+model CatalogItem {
+  id             String   @id @default(cuid())
+  supplierId     String
+  kind           String // TOOL_RENTAL | MATERIAL
+  name           String
+  description    String?
+  unit           String   @default("DAY") // DAY | BAG | PCS | M2 | LITER | OTHER
+  // priceEtb is nullable ON PURPOSE: only supplier-entered prices exist.
+  // null = "price set by supplier — confirm before ordering".
+  priceEtb       Float?
+  priceUpdatedAt DateTime?
+  available      Boolean  @default(true)
+  qtyTotal       Int?
+  qtyAvailable   Int?
+  isSample       Boolean  @default(false)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  supplier Supplier        @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+  rentals  RentalBooking[]
+
+  @@index([supplierId, kind])
+  @@index([available])
+}
+
+model MaterialRequest {
+  id              String    @id @default(cuid())
+  requesterId     String
+  projectId       String?
+  title           String
+  deliverySubCity String
+  neededBy        DateTime?
+  note            String?
+  status          String    @default("DRAFT") // DRAFT|SENT|QUOTING|ORDERED|RECEIVED|CLOSED|CANCELLED
+  isSample        Boolean   @default(false)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  requester User     @relation("THRequests", fields: [requesterId], references: [id])
+  project   Project? @relation("THMaterialRequests", fields: [projectId], references: [id])
+  items     MaterialRequestItem[]
+  quotes    SupplierQuote[]
+  orders    SupplierOrder[]
+
+  @@index([requesterId, status])
+  @@index([projectId])
+}
+
+model MaterialRequestItem {
+  id        String  @id @default(cuid())
+  requestId String
+  name      String
+  qty       Float
+  unit      String  @default("PCS")
+  note      String?
+
+  request MaterialRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+
+  @@index([requestId])
+}
+
+model SupplierQuote {
+  id           String    @id @default(cuid())
+  requestId    String
+  supplierId   String
+  status       String    @default("SENT_BY_BUYER") // SENT_BY_BUYER|RECEIVED|ACCEPTED|DECLINED|EXPIRED
+  supplierNote String?
+  validUntil   DateTime?
+  submittedAt  DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  request  MaterialRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  supplier Supplier        @relation("THQuotes", fields: [supplierId], references: [id], onDelete: Cascade)
+  lines    QuoteLine[]
+  order    SupplierOrder?
+
+  @@unique([requestId, supplierId])
+  @@index([supplierId, status])
+}
+
+model QuoteLine {
+  id           String  @id @default(cuid())
+  quoteId      String
+  name         String
+  qty          Float
+  unit         String  @default("PCS")
+  unitPriceEtb Float? // supplier-entered only
+  note         String?
+
+  quote SupplierQuote @relation(fields: [quoteId], references: [id], onDelete: Cascade)
+
+  @@index([quoteId])
+}
+
+model SupplierOrder {
+  id         String   @id @default(cuid())
+  requestId  String
+  quoteId    String   @unique
+  supplierId String
+  buyerId    String
+  status     String   @default("PLACED") // PLACED|SUPPLIER_CONFIRMED|OUT_FOR_DELIVERY|DELIVERED|RECEIPT_CONFIRMED|DISPUTED|CANCELLED
+  note       String?
+  placedAt   DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  request    MaterialRequest         @relation(fields: [requestId], references: [id])
+  quote      SupplierQuote           @relation(fields: [quoteId], references: [id])
+  supplier   Supplier                @relation("THOrders", fields: [supplierId], references: [id])
+  buyer      User                    @relation("THOrders", fields: [buyerId], references: [id])
+  deliveries OrderDelivery[]
+  payments   SupplierPaymentRecord[]
+
+  @@index([supplierId, status])
+  @@index([buyerId])
+}
+
+model OrderDelivery {
+  id        String    @id @default(cuid())
+  orderId   String
+  status    String    @default("PREPARING") // PREPARING | OUT_FOR_DELIVERY | DELIVERED
+  note      String?
+  etaDate   DateTime?
+  updatedAt DateTime  @updatedAt
+
+  order SupplierOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId])
+}
+
+// Records a payment that happened OUTSIDE Tatari. Tatari does not move
+// money. Two-sided acknowledgment like payroll: buyer records, supplier
+// confirms — only then is it CONFIRMED_BY_SUPPLIER.
+model SupplierPaymentRecord {
+  id            String   @id @default(cuid())
+  orderId       String
+  amountEtb     Float
+  methodNote    String // "Bank transfer", "Cash on delivery"… free text
+  status        String   @default("RECORDED_BY_BUYER") // RECORDED_BY_BUYER | CONFIRMED_BY_SUPPLIER
+  recordedById  String
+  confirmedById String?
+  createdAt     DateTime @default(now())
+
+  order SupplierOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId])
+}
+
+model RentalBooking {
+  id           String    @id @default(cuid())
+  supplierId   String
+  itemId       String
+  renterId     String
+  startAt      DateTime
+  endAt        DateTime
+  qty          Int       @default(1)
+  status       String    @default("REQUESTED") // REQUESTED|CONFIRMED|PICKED_UP|RETURNED|DISPUTED|CANCELLED
+  // Deposit is a NOTE / status only — never a money movement.
+  depositNote  String?
+  conditionOut String? // JSON handover checklist [{item, ok, note}]
+  conditionIn  String? // JSON return checklist
+  photosOut    String? // JSON https urls
+  photosIn     String?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  supplier Supplier    @relation("THRentalSupplier", fields: [supplierId], references: [id])
+  item     CatalogItem @relation(fields: [itemId], references: [id])
+  renter   User        @relation("THRentals", fields: [renterId], references: [id])
+
+  @@index([supplierId, status])
+  @@index([renterId, status])
+}
+
+model SupplierReview {
+  id        String   @id @default(cuid())
+  supplierId String
+  authorId  String
+  orderId   String?
+  rating    Int // 1..5, validated in actions
+  comment   String?
+  createdAt DateTime @default(now())
+
+  supplier Supplier @relation("THReviews", fields: [supplierId], references: [id], onDelete: Cascade)
+  author   User     @relation("THReviews", fields: [authorId], references: [id])
+
+  @@index([supplierId])
+}
+
+// Paid visibility, always rendered with a visible "Promoted" label.
+// Fee is config-driven and shown to the supplier BEFORE activation.
+model PromotionSlot {
+  id        String   @id @default(cuid())
+  supplierId String
+  placement String   @default("SEARCH_TOP")
+  startsAt  DateTime
+  endsAt    DateTime
+  feeEtb    Float
+  status    String   @default("ACTIVE") // ACTIVE | EXPIRED
+  note      String?
+  isSample  Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  supplier Supplier @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+
+  @@index([supplierId])
+}
+
+// ============================================================
+// System 4 — Safety & Insurance
+// Training + incident records; insurance is REFERRAL-ONLY.
+// ============================================================
+
+model SafetyCourse {
+  id        String  @id @default(cuid())
+  slug      String  @unique
+  titleEn   String
+  titleAm   String
+  summaryEn String
+  summaryAm String
+  level     String  @default("BEGINNER") // BEGINNER | INTERMEDIATE | ADVANCED
+  minutes   Int     @default(20)
+  published Boolean @default(false)
+  isSample  Boolean @default(false)
+  createdAt DateTime @default(now())
+
+  lessons     SafetyLesson[]
+  enrollments SafetyEnrollment[]
+}
+
+model SafetyLesson {
+  id        String @id @default(cuid())
+  courseId  String
+  orderIdx  Int
+  titleEn   String
+  titleAm   String
+  bodyEn    String
+  bodyAm    String
+
+  course SafetyCourse @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@unique([courseId, orderIdx])
+}
+
+model SafetyEnrollment {
+  id            String    @id @default(cuid())
+  courseId      String
+  userId        String
+  status        String    @default("IN_PROGRESS") // IN_PROGRESS | COMPLETED
+  lastLessonIdx Int       @default(0)
+  completedAt   DateTime?
+  createdAt     DateTime  @default(now())
+
+  course SafetyCourse @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  user   User         @relation("SafetyEnrollments", fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([courseId, userId])
+  @@index([userId])
+}
+
+model SafetyBriefingTemplate {
+  id          String   @id @default(cuid())
+  titleEn     String
+  titleAm     String
+  items       String // JSON [{en, am}]
+  createdById String?
+  createdAt   DateTime @default(now())
+}
+
+model IncidentReport {
+  id            String   @id @default(cuid())
+  projectId     String?
+  siteNote      String // free-text place description, no exact GPS
+  occurredAt    DateTime
+  severity      String   @default("MEDIUM") // LOW | MEDIUM | HIGH | CRITICAL
+  category      String // FALL | STRUCK_BY | ELECTRICAL | EQUIPMENT | OTHER
+  description   String
+  injuredNote   String?
+  witnessesNote String?
+  photos        String? // JSON array of https urls
+  reportedById  String
+  status        String   @default("OPEN") // OPEN | UNDER_REVIEW | RESOLVED
+  resolutionNote String?
+  isSample      Boolean  @default(false)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  reporter User     @relation("IncidentReporter", fields: [reportedById], references: [id])
+  project  Project? @relation("Incidents", fields: [projectId], references: [id])
+
+  @@index([status, severity])
+  @@index([projectId])
+}
+
+// Referral directory only. Tatari does not provide, sell, underwrite or
+// quote insurance. Every surface shows the disclaimer.
+model InsurancePartner {
+  id           String  @id @default(cuid())
+  name         String
+  servicesNote String
+  areasNote    String
+  contactNote  String // public contact info the partner agreed to publish
+  active       Boolean @default(true)
+  agreementRef String? // internal reference to signed partner agreement
+  notes        String? // internal, admin-only
+  isSample     Boolean @default(false)
+  createdAt    DateTime @default(now())
+
+  referrals InsuranceReferral[]
+
+  @@index([active])
+}
+
+model InsuranceReferral {
+  id        String   @id @default(cuid())
+  partnerId String
+  userId    String? // null = anonymous referral
+  kind      String   @default("WORKER") // WORKER | EMPLOYER
+  status    String   @default("NEW") // NEW | CONTACTED | CLOSED
+  note      String?
+  consentAt DateTime // user consented to sharing minimal contact info
+  createdAt DateTime @default(now())
+
+  partner InsurancePartner @relation(fields: [partnerId], references: [id], onDelete: Cascade)
+  user    User?            @relation("InsuranceReferrer", fields: [userId], references: [id])
+
+  @@index([partnerId, status])
+}
+
+// ============================================================
+// System 5 — Labor Insights
+// Anonymized aggregates with k-anonymity. Consent-gated.
+// ============================================================
+
+model InsightConsent {
+  id        String    @id @default(cuid())
+  userId    String
+  purpose   String    @default("ANON_STATS")
+  granted   Boolean
+  grantedAt DateTime  @default(now())
+  revokedAt DateTime?
+
+  user User @relation("InsightConsents", fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, purpose])
+  @@index([userId])
+}
+
+model InsightSnapshot {
+  id              String   @id @default(cuid())
+  periodStart     DateTime @db.Date
+  periodEnd       DateTime @db.Date
+  scopeHash       String // e.g. "subCity=Bole|trade=MASON" or "ALL"
+  scope           String // JSON {subCity?, trade?}
+  metrics         String // JSON of aggregate metrics (counts, medians)
+  k               Int // k-anonymity threshold enforced at generation
+  suppressedCells Int      @default(0) // how many cells were suppressed for k
+  contributingWorkers Int // count of consented workers in scope (aggregated)
+  generatedBy     String   @default("AUTO") // AUTO | MANUAL
+  published       Boolean  @default(false)
+  publishedAt     DateTime?
+  isSample        Boolean  @default(false)
+  createdAt       DateTime @default(now())
+
+  @@unique([periodStart, periodEnd, scopeHash])
+  @@index([published])
 }

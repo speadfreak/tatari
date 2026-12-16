@@ -54,3 +54,25 @@ the full surface form.
   in `src/lib/i18n/en.ts` + `am.ts` defaults, so fresh databases inherit it.
 - After sign-off, flip the status column above to `OK (native)` with the
   reviewer's name and date.
+
+## 4. Systems 2–5 copy (this build)
+
+All new surfaces (Tatari Line, Tools & Materials Hub, Safety & Insurance,
+Labor Insights) ship with full EN/AM parity enforced by the structure of
+`src/lib/i18n/en.ts` + `src/lib/i18n/am-extra.ts`. Machine-assisted Amharic
+below needs native review before launch sign-off.
+
+| Area | Volume | Status |
+| --- | --- | --- |
+| Line menus, registration, safety replies | ~60 strings | NEEDS REVIEW — Amharic-first flows, highest priority |
+| Line USSD/SMS "not connected" states | honest-state copy | NEEDS REVIEW |
+| Tools Hub (request→quote→order, rentals, payment records) | ~120 strings | NEEDS REVIEW |
+| Safety courses (3 courses, 10 lessons, bilingual bodies) | ~2,000 words | NEEDS REVIEW (native safety-reviewer recommended) |
+| Insurance referral copy incl. "Tatari does not provide insurance" | ~40 strings | NEEDS REVIEW + LEGAL REVIEW flag |
+| Labor Insights (methodology, consent, k-anonymity) | ~45 strings | NEEDS REVIEW |
+
+Safety-critical fixed strings (do not weaken in review):
+- "Tatari is not an emergency service." — ታታሪ የድንገተን አገልግሎት አይደለም።
+- "Tatari records payments, it does not move money." — ታታሪ ክፍያ ይመዘግባል፣ ገንዘብ አያስተላልፍም።
+- "Tatari does not provide insurance." — ታታሪ የኢንሹራንስ አገልግሎት አያቀርብም።
+- "Tatari is free for workers." — ታታሪ ለሠራተኞች ነጻ ነው።

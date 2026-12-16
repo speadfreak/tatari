@@ -29,7 +29,7 @@ type Access = {
   project: { id: string; ownerId: string; name: string; orgId: string | null };
 };
 
-async function projectAccess(projectId: string, userId: string, permission: ProjectPermission): Promise<Access | null> {
+export async function projectAccess(projectId: string, userId: string, permission: ProjectPermission): Promise<Access | null> {
   const project = await safeDb(() =>
     prisma.project.findUnique({ where: { id: projectId }, select: { id: true, ownerId: true, name: true, orgId: true } }),
   );

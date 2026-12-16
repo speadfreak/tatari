@@ -17,6 +17,8 @@ export default async function BusinessAppLayout({ children }: { children: React.
     { href: "/app/business/work", label: "Work Manager", icon: "HardHat" },
     { href: "/app/business/applicants", label: "Applicants", icon: "UsersRound" },
     { href: "/browse/professionals", label: "Talent search", icon: "ClipboardList" },
+    { href: "/app/tools", label: "Materials & tools", icon: "PackageSearch" },
+    { href: "/insurance", label: "Insurance", icon: "Umbrella" },
     { href: "/app/business/settings", label: "Company", icon: "Settings" },
   ];
 

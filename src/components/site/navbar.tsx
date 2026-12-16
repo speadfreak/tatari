@@ -31,7 +31,7 @@ export function Navbar({ user }: { user: NavUser }) {
     { href: "/workers", label: t("nav.workers") },
     { href: "/business", label: t("nav.business") },
     { href: "/services", label: t("nav.services") },
-    { href: "/browse", label: t("nav.browse") },
+    { href: "/tools", label: t("tools.title") },
     { href: "/about", label: t("nav.about") },
     { href: "/pricing", label: t("nav.pricing") },
   ];

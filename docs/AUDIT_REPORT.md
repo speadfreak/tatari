@@ -80,3 +80,21 @@ FIXED (fixed this pass) / OPEN (tracked).
 Honest notes: real SMS delivery, real Telegram traffic and real GPS were not
 verifiable in this environment (no provider configured) — the corresponding
 features report honest "not connected" states instead of pretending.
+
+---
+
+## Addendum — Systems 2–5 review pass (this build)
+
+| # | Check | Result |
+|---|---|---|
+| S2-1 | Line webhook auth | **VERIFIED** — Telegram webhook rejects without `x-telegram-bot-api-secret-token` matching `TELEGRAM_WEBHOOK_SECRET` (fail closed when unset); SMS/USSD/WhatsApp return honest 501/503 rather than accepting unauthenticated input |
+| S2-2 | Line abuse protection | **VERIFIED** — per-address in-memory limiter (20 msg/min) + opt-out honored instantly; traffic logged with statuses, never fake "sent" |
+| S2-3 | Line privacy | **VERIFIED** — admin log view shows direction + status with redacted bodies; identity linking requires a 15-min TTL code from the web profile; no data is exposed to unverified numbers |
+| S2-4 | Hub money safety | **VERIFIED** — zero checkout code paths; prices only from supplier input (nullable `priceEtb`); payments are manual records with two-sided acknowledgment; no provider adapter moves money |
+| S2-5 | Hub object-level authz | **VERIFIED** — supplier membership checked on every catalog/quote/order/rental mutation; buyer checks on request/accept/receipt |
+| S3-1 | Insurance boundaries | **VERIFIED** — no underwrite/quote/sell code paths; partners require an admin-set signed-agreement reference to activate; referrals are minimal data + explicit consent; disclaimers on every insurance surface |
+| S3-2 | Incident reporting | **VERIFIED** — audited; HIGH/CRITICAL fan out to admins via the notify queue with dedupe keys; resolution workflow audited |
+| S4-1 | k-anonymity | **VERIFIED** — unit-tested engine; cells < k suppressed entirely; medians need ≥ k values; consent re-checked at generation; no GPS/free-text attributes |
+| S4-2 | Insights consent | **VERIFIED** — per-purpose `InsightConsent` with revocation; only active consent rows enter aggregation |
+| S5-1 | Migration additive-only | **VERIFIED** — `20261216171926_systems_2_to_5_*` created with `prisma migrate dev` (not `db push`); all new tables + nullable columns, no destructive statements against existing data |
+| S5-2 | Kill switches | **VERIFIED** — Line channels can only be enabled when the adapter is genuinely connected; `FEATURE_WHATSAPP_LINE` default OFF |

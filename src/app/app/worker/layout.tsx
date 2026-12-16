@@ -18,6 +18,9 @@ export default async function WorkerAppLayout({ children }: { children: React.Re
     { href: "/browse/jobs", label: "Find work", icon: "Wallet" },
     { href: "/app/worker/bookings", label: "Bookings", icon: "CalendarCheck2" },
     { href: "/app/worker/notifications", label: "Alerts", icon: "BellRing" },
+    { href: "/app/tools", label: "Materials", icon: "PackageSearch" },
+    { href: "/safety", label: "Safety", icon: "ShieldCheck" },
+    { href: "/insights", label: "Labor Insights", icon: "ChartNoAxesCombined" },
     { href: "/app/worker/settings", label: "Settings", icon: "Settings" },
   ];
 

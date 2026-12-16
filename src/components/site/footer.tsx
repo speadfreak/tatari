@@ -27,6 +27,11 @@ export function Footer() {
         { href: "/stories", label: t("nav.stories") },
         { href: "/partners", label: t("nav.partners") },
         { href: "/trust", label: t("nav.trust") },
+        { href: "/tools", label: t("tools.title") },
+        { href: "/safety", label: t("safety.title") },
+        { href: "/insurance", label: t("insurance.title") },
+        { href: "/insights", label: t("insights.title") },
+        { href: "/line", label: "Tatari Line" },
       ],
     },
     {

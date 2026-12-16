@@ -12,6 +12,7 @@ export default async function AgentAppLayout({ children }: { children: React.Rea
 
   const links: ShellLink[] = [
     { href: "/app/agent", label: "Register a worker", icon: "ClipboardList" },
+    { href: "/app/agent/line", label: "Line console", icon: "PhoneCall" },
     { href: "/browse/jobs", label: "Job board", icon: "UserCheck" },
   ];
 

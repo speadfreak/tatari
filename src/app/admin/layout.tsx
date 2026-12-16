@@ -48,6 +48,10 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     { href: "/admin/ai", label: "AI console", icon: "Gauge", perm: "ai.manage" },
     { href: "/admin/revenue", label: "Revenue", icon: "Wallet", perm: "finance.view" },
     { href: "/admin/settings", label: "Settings & fees", icon: "Settings", perm: "admin.settings" },
+    { href: "/admin/line", label: "Line ops", icon: "PhoneCall", perm: "admin.settings" },
+    { href: "/admin/tools", label: "Tools hub ops", icon: "PackageSearch", perm: "admin.verify" },
+    { href: "/admin/safety", label: "Safety & insurance", icon: "ShieldCheck", perm: "admin.moderate" },
+    { href: "/admin/insights", label: "Labor insights", icon: "ChartNoAxesCombined", perm: "admin.settings" },
     { href: "/admin/audit", label: "Audit log", icon: "FileClock", perm: "admin.audit" },
   ];
   const links = all.filter((l) => has(l.perm));

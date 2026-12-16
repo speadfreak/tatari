@@ -2,7 +2,7 @@
   "name": "tatari",
   "version": "0.1.0",
   "private": true,
-  "description": "Tatari (\u1273\u1273\u122a) \u2014 the unified skilled-workforce and services marketplace of Ethiopia. Designed & developed by Joseph James.",
+  "description": "Tatari (ታታሪ) — the unified skilled-workforce and services marketplace of Ethiopia. Designed & developed by Joseph James.",
   "engines": {
     "node": ">=20.9.0"
   },
@@ -35,6 +35,7 @@
     "lenis": "^1.3.11",
     "lucide-react": "^0.545.0",
     "next": "^16.0.7",
+    "qrcode": "^1.5.4",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "recharts": "^2.15.4",
@@ -45,6 +46,7 @@
     "@embedded-postgres/linux-x64": "^19.0.0-beta.20",
     "@tailwindcss/postcss": "^4.1.14",
     "@types/node": "^24.5.2",
+    "@types/qrcode": "^1.5.6",
     "@types/react": "^19.1.12",
     "@types/react-dom": "^19.1.9",
     "embedded-postgres": "^19.0.0-beta.20",
