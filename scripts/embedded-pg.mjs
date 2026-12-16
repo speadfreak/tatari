@@ -6,7 +6,7 @@ import EmbeddedPostgres from "embedded-postgres";
 
 const port = Number(process.env.PG_PORT ?? 5433);
 const pg = new EmbeddedPostgres({
-  databaseDir: "/home/z/my-project/db/pgdata",
+  databaseDir: process.env.PGDATA_DIR ?? "/home/z/my-project/db/pgdata",
   user: "postgres",
   password: "postgres",
   port,

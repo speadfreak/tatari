@@ -4,8 +4,8 @@ CREATE TYPE "LineChannel" AS ENUM ('TELEGRAM', 'SMS', 'USSD', 'WHATSAPP');
 -- CreateEnum
 CREATE TYPE "SupplierKind" AS ENUM ('TOOLS', 'MATERIALS', 'BOTH');
 
--- AlterTable
-ALTER TABLE "User" ADD COLUMN     "telegramChatId" TEXT;
+-- AlterTable (idempotent: telegramChatId was historically applied out-of-band)
+ALTER TABLE "User" ADD COLUMN IF NOT EXISTS "telegramChatId" TEXT;
 
 -- CreateTable
 CREATE TABLE "LineIdentity" (
