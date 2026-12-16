@@ -132,50 +132,54 @@ enum QuickJobClaimStatus {
 // ---------- Identity & access ----------
 
 model User {
-  id                String    @id @default(cuid())
-  username          String?   @unique
-  email             String?   @unique
-  phone             String?   @unique
-  telegramChatId    String?   // Telegram bot channel (opt-in; honest "not connected" without bot token)
+  id                String   @id @default(cuid())
+  username          String?  @unique
+  email             String?  @unique
+  phone             String?  @unique
+  telegramChatId    String? // Telegram bot channel (opt-in; honest "not connected" without bot token)
   passwordHash      String?
   name              String
-  role              Role      @default(WORKER)
-  verificationLevel Int       @default(0) // 0..4 Tatari verification ladder
-  language          String    @default("en")
-  isActive          Boolean   @default(true)
-  isSample          Boolean   @default(false)
-  createdAt         DateTime  @default(now())
-  updatedAt         DateTime  @updatedAt
+  role              Role     @default(WORKER)
+  verificationLevel Int      @default(0) // 0..4 Tatari verification ladder
+  language          String   @default("en")
+  isActive          Boolean  @default(true)
+  isSample          Boolean  @default(false)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
 
-  sessions              Session[]
-  workerProfile         WorkerProfile?
-  customerProfile       CustomerProfile?
-  ownedOrgs             EmployerOrganization[] @relation("OwnedOrgs")
-  orgMemberships        OrganizationMember[]
-  jobs                  Job[]                  @relation("JobPoster")
-  applications          Application[]
-  quotations            Quotation[]
-  reviewsGiven          Review[]               @relation("ReviewAuthor")
-  reviewsReceived       Review[]               @relation("ReviewTarget")
-  verificationRequests  VerificationRequest[]  @relation("VReqUser")
-  verificationsReviewed VerificationRequest[]  @relation("VReqReviewer")
-  notifications         Notification[]
-  messages              Message[]
-  serviceRequests       ServiceRequest[]
-  leads                 LeadInquiry[]
-  auditLogs             AuditLog[]
-  skillsChecks          SkillsCheck[]          @relation("SCWorker")
-  skillsChecksGiven     SkillsCheck[]          @relation("SCVerifier")
-  contactRequestsReceived ContactRequest[] @relation("CRWorker")
-  contactRequestsSent     ContactRequest[] @relation("CRRequester")
-  contactBlocksOwned      ContactBlock[]   @relation("CBOwner")
-  contactBlocksAgainst    ContactBlock[]   @relation("CBlocked")
-  quickJobsPosted         QuickJob[]       @relation("QJPoster")
-  quickJobClaims          QuickJobClaim[]  @relation("QJClaimWorker")
-  agentClaims             QuickJobClaim[]  @relation("QJClaimAgent")
+  sessions                Session[]
+  workerProfile           WorkerProfile?
+  customerProfile         CustomerProfile?
+  ownedOrgs               EmployerOrganization[] @relation("OwnedOrgs")
+  orgMemberships          OrganizationMember[]
+  jobs                    Job[]                  @relation("JobPoster")
+  applications            Application[]
+  quotations              Quotation[]
+  reviewsGiven            Review[]               @relation("ReviewAuthor")
+  reviewsReceived         Review[]               @relation("ReviewTarget")
+  verificationRequests    VerificationRequest[]  @relation("VReqUser")
+  verificationsReviewed   VerificationRequest[]  @relation("VReqReviewer")
+  notifications           Notification[]
+  messages                Message[]
+  serviceRequests         ServiceRequest[]
+  leads                   LeadInquiry[]
+  auditLogs               AuditLog[]
+  skillsChecks            SkillsCheck[]          @relation("SCWorker")
+  skillsChecksGiven       SkillsCheck[]          @relation("SCVerifier")
+  contactRequestsReceived ContactRequest[]       @relation("CRWorker")
+  contactRequestsSent     ContactRequest[]       @relation("CRRequester")
+  contactBlocksOwned      ContactBlock[]         @relation("CBOwner")
+  contactBlocksAgainst    ContactBlock[]         @relation("CBlocked")
+  quickJobsPosted         QuickJob[]             @relation("QJPoster")
+  quickJobClaims          QuickJobClaim[]        @relation("QJClaimWorker")
+  agentClaims             QuickJobClaim[]        @relation("QJClaimAgent")
   workerAvailability      WorkerAvailability?
-  quickJobPayments        QuickJobPayment[] @relation("QJPayWorker")
+  quickJobPayments        QuickJobPayment[]      @relation("QJPayWorker")
   notificationDeliveries  NotificationDelivery[]
+  wmProjectsOwned         Project[]              @relation("WMProjectOwner")
+  wmProjectMemberships    ProjectMember[]        @relation("WMProjectMembers")
+  wmCrewMemberships       CrewMember[]           @relation("WMCrewUser")
+  wmWageRates             WageRate[]             @relation("WMWageOwner")
 
   @@index([role])
   @@index([isActive])
@@ -206,16 +210,16 @@ model WorkerProfile {
   radiusKm           Int      @default(10)
   experienceYears    Int      @default(0)
   expectedDailyPay   Float?
-  availability       String?  // e.g. WEEKDAYS | WEEKENDS | FULL_TIME | PART_TIME
-  portfolio          String?  // JSON array of {title, note}
+  availability       String? // e.g. WEEKDAYS | WEEKENDS | FULL_TIME | PART_TIME
+  portfolio          String? // JSON array of {title, note}
   workPassportPublic Boolean  @default(false)
   passportSlug       String?  @unique
   contactPolicy      String   @default("NONE") // NONE | CHAT_ONLY | CALL_REQUEST | AFTER_BOOKING — worker-controlled, default OFF
   createdAt          DateTime @default(now())
   updatedAt          DateTime @updatedAt
 
-  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
-  skills       WorkerSkill[]
+  user   User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  skills WorkerSkill[]
 
   // Quick Jobs reliability + fairness ledger (real counters, computed score)
   quickJobsCompleted    Int       @default(0)
@@ -227,24 +231,25 @@ model WorkerProfile {
 }
 
 model EmployerOrganization {
-  id             String   @id @default(cuid())
-  name           String
-  ownerId        String
-  categoryId     String?
-  about          String?
-  city           String   @default("Addis Ababa")
-  subCity        String?
-  orgSize        String?
-  verified       Boolean  @default(false)
-  isSample       Boolean  @default(false)
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
+  id         String   @id @default(cuid())
+  name       String
+  ownerId    String
+  categoryId String?
+  about      String?
+  city       String   @default("Addis Ababa")
+  subCity    String?
+  orgSize    String?
+  verified   Boolean  @default(false)
+  isSample   Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
 
-  owner     User                 @relation("OwnedOrgs", fields: [ownerId], references: [id])
-  category  Category?            @relation(fields: [categoryId], references: [id])
-  members   OrganizationMember[]
-  jobs      Job[]
-  quickJobs QuickJob[]
+  owner      User                 @relation("OwnedOrgs", fields: [ownerId], references: [id])
+  category   Category?            @relation(fields: [categoryId], references: [id])
+  members    OrganizationMember[]
+  jobs       Job[]
+  quickJobs  QuickJob[]
+  wmProjects Project[]            @relation("WMProjects")
 }
 
 model OrganizationMember {
@@ -260,10 +265,10 @@ model OrganizationMember {
 }
 
 model CustomerProfile {
-  id      String   @id @default(cuid())
-  userId  String   @unique
-  city    String   @default("Addis Ababa")
-  subCity String?
+  id        String   @id @default(cuid())
+  userId    String   @unique
+  city      String   @default("Addis Ababa")
+  subCity   String?
   createdAt DateTime @default(now())
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -272,24 +277,24 @@ model CustomerProfile {
 // ---------- Taxonomy (real seed data only) ----------
 
 model Category {
-  id            String   @id @default(cuid())
-  slug          String   @unique
-  nameEn        String
-  nameAm        String
-  icon          String   @default("Wrench")
-  order         Int      @default(0)
-  active        Boolean  @default(true)
-  createdAt     DateTime @default(now())
+  id        String   @id @default(cuid())
+  slug      String   @unique
+  nameEn    String
+  nameAm    String
+  icon      String   @default("Wrench")
+  order     Int      @default(0)
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
 
-  subcategories    Subcategory[]
-  jobs             Job[]
-  serviceRequests  ServiceRequest[]
-  organizations    EmployerOrganization[]
-  quickJobs        QuickJob[]
+  subcategories   Subcategory[]
+  jobs            Job[]
+  serviceRequests ServiceRequest[]
+  organizations   EmployerOrganization[]
+  quickJobs       QuickJob[]
 }
 
 model Subcategory {
-  id         String  @id @default(cuid())
+  id         String @id @default(cuid())
   categoryId String
   slug       String
   nameEn     String
@@ -301,10 +306,10 @@ model Subcategory {
 }
 
 model Skill {
-  id      String @id @default(cuid())
-  nameEn  String
-  nameAm  String
-  slug    String @unique
+  id     String @id @default(cuid())
+  nameEn String
+  nameAm String
+  slug   String @unique
 
   workers WorkerSkill[]
 }
@@ -324,19 +329,19 @@ model WorkerSkill {
 // ---------- Employment marketplace ----------
 
 model Job {
-  id            String   @id @default(cuid())
+  id            String    @id @default(cuid())
   postedById    String
   orgId         String?
   title         String
   description   String
   categoryId    String
   subcategoryId String?
-  jobType       JobType  @default(DAILY)
+  jobType       JobType   @default(DAILY)
   payMin        Float?
   payMax        Float?
-  payPeriod     String?  // HOUR | DAY | WEEK | MONTH | CONTRACT
-  workersNeeded Int      @default(1)
-  city          String   @default("Addis Ababa")
+  payPeriod     String? // HOUR | DAY | WEEK | MONTH | CONTRACT
+  workersNeeded Int       @default(1)
+  city          String    @default("Addis Ababa")
   subCity       String?
   locationNote  String?
   startDate     DateTime?
@@ -344,14 +349,14 @@ model Job {
   requirements  String?
   safetyNotes   String?
   status        JobStatus @default(PUBLISHED)
-  isDailyBoard  Boolean  @default(false)
-  isSample      Boolean  @default(false)
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
+  isDailyBoard  Boolean   @default(false)
+  isSample      Boolean   @default(false)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
 
-  postedBy     User                 @relation("JobPoster", fields: [postedById], references: [id])
+  postedBy     User                  @relation("JobPoster", fields: [postedById], references: [id])
   org          EmployerOrganization? @relation(fields: [orgId], references: [id])
-  category     Category             @relation(fields: [categoryId], references: [id])
+  category     Category              @relation(fields: [categoryId], references: [id])
   applications Application[]
   threads      Thread[]
 
@@ -368,7 +373,7 @@ model Application {
   message      String?
   status       ApplicationStatus @default(APPLIED)
   matchScore   Float?
-  matchReasons String?           // JSON array of human-readable reasons
+  matchReasons String? // JSON array of human-readable reasons
   createdAt    DateTime          @default(now())
   updatedAt    DateTime          @updatedAt
 
@@ -397,10 +402,10 @@ model ServiceRequest {
   createdAt           DateTime      @default(now())
   updatedAt           DateTime      @updatedAt
 
-  customer    User        @relation(fields: [customerId], references: [id])
-  category    Category    @relation(fields: [categoryId], references: [id])
-  quotations  Quotation[]
-  booking     Booking?
+  customer   User        @relation(fields: [customerId], references: [id])
+  category   Category    @relation(fields: [categoryId], references: [id])
+  quotations Quotation[]
+  booking    Booking?
 }
 
 model Quotation {
@@ -458,7 +463,7 @@ model Review {
 }
 
 model VerificationRequest {
-  id          String            @id @default(cuid())
+  id          String             @id @default(cuid())
   userId      String
   type        VerificationType
   status      VerificationStatus @default(PENDING)
@@ -466,7 +471,7 @@ model VerificationRequest {
   notes       String?
   reviewerId  String?
   reviewedAt  DateTime?
-  createdAt   DateTime          @default(now())
+  createdAt   DateTime           @default(now())
 
   user     User  @relation("VReqUser", fields: [userId], references: [id], onDelete: Cascade)
   reviewer User? @relation("VReqReviewer", fields: [reviewerId], references: [id])
@@ -477,8 +482,8 @@ model VerificationRequest {
 model SkillsCheck {
   id          String   @id @default(cuid())
   workerId    String
-  method      String   // TRIAL | QUIZ | REVIEW
-  result      String   // PASS | FAIL | PENDING
+  method      String // TRIAL | QUIZ | REVIEW
+  result      String // PASS | FAIL | PENDING
   score       Float?
   trade       String?
   notes       String?
@@ -494,7 +499,7 @@ model SkillsCheck {
 model Report {
   id         String       @id @default(cuid())
   reporterId String?
-  targetType String       // JOB | USER | MESSAGE | REVIEW | CONTACT
+  targetType String // JOB | USER | MESSAGE | REVIEW | CONTACT
   targetId   String
   reason     String
   details    String?
@@ -509,8 +514,8 @@ model Report {
 
 model ContactRequest {
   id          String    @id @default(cuid())
-  workerId    String    // worker User.id
-  requesterId String    // signed-in requester User.id
+  workerId    String // worker User.id
+  requesterId String // signed-in requester User.id
   kind        String    @default("CALL") // CALL | MESSAGE
   message     String?
   status      String    @default("PENDING") // PENDING | SHARED | DECLINED
@@ -526,8 +531,8 @@ model ContactRequest {
 
 model ContactBlock {
   id            String   @id @default(cuid())
-  ownerId       String   // worker User.id who blocked
-  blockedUserId String   // blocked User.id
+  ownerId       String // worker User.id who blocked
+  blockedUserId String // blocked User.id
   reason        String?
   createdAt     DateTime @default(now())
 
@@ -561,7 +566,7 @@ model Thread {
   jobId     String?
   createdAt DateTime @default(now())
 
-  job      Job?            @relation(fields: [jobId], references: [id])
+  job      Job?      @relation(fields: [jobId], references: [id])
   messages Message[]
 }
 
@@ -593,7 +598,7 @@ model LeadInquiry {
   isSample     Boolean  @default(false)
   createdAt    DateTime @default(now())
 
-  user User? @relation(fields: [userId], references: [id])
+  user   User?   @relation(fields: [userId], references: [id])
   userId String?
 
   @@index([type, status])
@@ -614,13 +619,13 @@ model HelpArticle {
 }
 
 model Faq {
-  id         String   @id @default(cuid())
+  id         String  @id @default(cuid())
   questionEn String
   questionAm String
   answerEn   String
   answerAm   String
-  order      Int      @default(0)
-  published  Boolean  @default(true)
+  order      Int     @default(0)
+  published  Boolean @default(true)
 }
 
 model Story {
@@ -646,42 +651,44 @@ model Story {
 // addresses are only revealed to the confirmed counterparty.
 
 model QuickJob {
-  id                  String          @id @default(cuid())
-  postedById          String
-  orgId               String?
-  categoryId          String
-  note                String?         // short free-text context
-  workersNeeded       Int             @default(1)
-  payAmount           Float
-  payPeriod           String          @default("HOUR") // HOUR | DAY | FIXED
-  durationHours       Float?
-  startOption         String          @default("NOW")  // NOW | IN_1H | TODAY | TOMORROW
-  startAt             DateTime?
-  city                String          @default("Addis Ababa")
-  subCity             String?
-  woreda              String?
-  approxLat           Float?          // rounded ~0.01deg (~1km cell), never exact
-  approxLng           Float?
-  radiusKm            Int             @default(5)
+  id                   String         @id @default(cuid())
+  postedById           String
+  orgId                String?
+  categoryId           String
+  note                 String? // short free-text context
+  workersNeeded        Int            @default(1)
+  payAmount            Float
+  payPeriod            String         @default("HOUR") // HOUR | DAY | FIXED
+  durationHours        Float?
+  startOption          String         @default("NOW") // NOW | IN_1H | TODAY | TOMORROW
+  startAt              DateTime?
+  city                 String         @default("Addis Ababa")
+  subCity              String?
+  woreda               String?
+  approxLat            Float? // rounded ~0.01deg (~1km cell), never exact
+  approxLng            Float?
+  radiusKm             Int            @default(5)
   requiredVerification Int            @default(1)
-  toolsProvided       Boolean         @default(false)
-  safetyNotes         String?
-  status              QuickJobStatus  @default(OPEN)
-  claimWindowMin      Int             @default(10)
-  claimingUntil       DateTime?
-  autoExtendCount     Int             @default(0)
-  autoConfirm         Boolean         @default(false)
-  feeEtb              Float           @default(0)     // urgency fee snapshot (config-driven)
-  filledSlots         Int             @default(0)
-  isSample            Boolean         @default(false)
-  createdAt           DateTime        @default(now())
-  updatedAt           DateTime        @updatedAt
+  toolsProvided        Boolean        @default(false)
+  safetyNotes          String?
+  status               QuickJobStatus @default(OPEN)
+  claimWindowMin       Int            @default(10)
+  claimingUntil        DateTime?
+  autoExtendCount      Int            @default(0)
+  autoConfirm          Boolean        @default(false)
+  feeEtb               Float          @default(0) // urgency fee snapshot (config-driven)
+  filledSlots          Int            @default(0)
+  wmProjectId          String? // Work Manager project this job was requested from (prefill)
+  isSample             Boolean        @default(false)
+  createdAt            DateTime       @default(now())
+  updatedAt            DateTime       @updatedAt
 
   postedBy  User                  @relation("QJPoster", fields: [postedById], references: [id])
   org       EmployerOrganization? @relation(fields: [orgId], references: [id])
   category  Category              @relation(fields: [categoryId], references: [id])
   claims    QuickJobClaim[]
   payments  QuickJobPayment[]
+  wmProject Project?              @relation("WMQuickJobs", fields: [wmProjectId], references: [id])
 
   @@index([status, claimingUntil])
   @@index([categoryId, status])
@@ -692,13 +699,13 @@ model QuickJob {
 model QuickJobClaim {
   id                 String              @id @default(cuid())
   jobId              String
-  workerId           String              // the worker the claim is for
-  onBehalfOfId       String?             // set when a Tatari Agent claims for a worker
+  workerId           String // the worker the claim is for
+  onBehalfOfId       String? // set when a Tatari Agent claims for a worker
   agentConsentLogged Boolean             @default(false)
   status             QuickJobClaimStatus @default(CLAIMED)
   distanceKm         Float?
   matchScore         Float
-  matchReasons       String?             // JSON array of human-readable reasons
+  matchReasons       String? // JSON array of human-readable reasons
   arrivedAt          DateTime?
   completedAt        DateTime?
   createdAt          DateTime            @default(now())
@@ -717,7 +724,7 @@ model WorkerAvailability {
   id             String    @id @default(cuid())
   workerId       String    @unique
   availableUntil DateTime? // "available now" auto-expires
-  schedule       String?   // JSON {days:[0..6], from:"08:00", to:"18:00"}
+  schedule       String? // JSON {days:[0..6], from:"08:00", to:"18:00"}
   updatedAt      DateTime  @updatedAt
 
   worker User @relation(fields: [workerId], references: [id], onDelete: Cascade)
@@ -727,17 +734,17 @@ model WorkerAvailability {
 // manually — employer marks paid, worker confirms received. Two-sided
 // confirmation or it stays unconfirmed. Never presented as automatic.
 model QuickJobPayment {
-  id                 String    @id @default(cuid())
-  jobId              String
-  claimId            String?   @unique // one payment per filled slot
-  workerId           String
-  amountEtb          Float
-  feeEtb             Float     @default(0)
-  method             String    @default("MANUAL") // MANUAL | PROVIDER
-  status             String    @default("RECORDED") // RECORDED | CONFIRMED
+  id                  String    @id @default(cuid())
+  jobId               String
+  claimId             String?   @unique // one payment per filled slot
+  workerId            String
+  amountEtb           Float
+  feeEtb              Float     @default(0)
+  method              String    @default("MANUAL") // MANUAL | PROVIDER
+  status              String    @default("RECORDED") // RECORDED | CONFIRMED
   employerConfirmedAt DateTime?
-  workerConfirmedAt  DateTime?
-  createdAt          DateTime  @default(now())
+  workerConfirmedAt   DateTime?
+  createdAt           DateTime  @default(now())
 
   job    QuickJob @relation(fields: [jobId], references: [id], onDelete: Cascade)
   worker User     @relation("QJPayWorker", fields: [workerId], references: [id])
@@ -750,17 +757,17 @@ model QuickJobPayment {
 // ---------- Notification fan-out (queue with retries + dedupe) ----------
 
 model NotificationDelivery {
-  id         String    @id @default(cuid())
-  userId     String?
-  channel    String    // IN_APP | TELEGRAM | SMS | EMAIL | PUSH
-  event      String    // QUICK_JOB_ALERT | CLAIM_CONFIRMED | ARRIVAL_CHECKIN | ...
-  dedupeKey  String    @unique
-  payload    String    // JSON
-  status     String    @default("QUEUED") // QUEUED | SENT | FAILED | SKIPPED_QUIET_HOURS | SKIPPED_RATE_LIMIT | NO_CHANNEL
-  attempts   Int       @default(0)
-  lastError  String?
-  sentAt     DateTime?
-  createdAt  DateTime  @default(now())
+  id        String    @id @default(cuid())
+  userId    String?
+  channel   String // IN_APP | TELEGRAM | SMS | EMAIL | PUSH
+  event     String // QUICK_JOB_ALERT | CLAIM_CONFIRMED | ARRIVAL_CHECKIN | ...
+  dedupeKey String    @unique
+  payload   String // JSON
+  status    String    @default("QUEUED") // QUEUED | SENT | FAILED | SKIPPED_QUIET_HOURS | SKIPPED_RATE_LIMIT | NO_CHANNEL
+  attempts  Int       @default(0)
+  lastError String?
+  sentAt    DateTime?
+  createdAt DateTime  @default(now())
 
   user User? @relation(fields: [userId], references: [id])
 
@@ -773,7 +780,7 @@ model NotificationDelivery {
 model AiUsage {
   id          String   @id @default(cuid())
   feature     String
-  provider    String   // "rule-based" | provider name
+  provider    String // "rule-based" | provider name
   userId      String?
   inputChars  Int      @default(0)
   outputChars Int      @default(0)
@@ -800,14 +807,14 @@ model RateLimitWindow {
 // ---------- Operations ----------
 
 model AuditLog {
-  id       String   @id @default(cuid())
-  actorId  String?
-  action   String   // LOGIN | CREATE | UPDATE | DELETE | APPROVE | REJECT | SUSPEND | IMPLICATE | CONFIG
-  entity   String
-  entityId String?
-  before   String?  // JSON snapshot
-  after    String?  // JSON snapshot
-  ip       String?
+  id        String   @id @default(cuid())
+  actorId   String?
+  action    String // LOGIN | CREATE | UPDATE | DELETE | APPROVE | REJECT | SUSPEND | IMPLICATE | CONFIG
+  entity    String
+  entityId  String?
+  before    String? // JSON snapshot
+  after     String? // JSON snapshot
+  ip        String?
   createdAt DateTime @default(now())
 
   actor User? @relation(fields: [actorId], references: [id])
@@ -819,7 +826,7 @@ model AuditLog {
 model PlatformSetting {
   id          String   @id @default(cuid())
   key         String   @unique
-  value       String   // JSON-encoded
+  value       String // JSON-encoded
   description String?
   updatedById String?
   updatedAt   DateTime @updatedAt
@@ -830,4 +837,385 @@ model FeatureFlag {
   key         String  @unique
   enabled     Boolean @default(false)
   description String?
+}
+
+// =====================================================================
+// SYSTEM 1 — TATARI WORK MANAGER
+// Records and calculations only. Tatari never moves money: every
+// payroll amount is a record until both sides acknowledge it.
+// All models are additive; cross-org access is denied at the action
+// layer via ProjectMember roles (see src/lib/work-manager/access.ts
+// and docs/RBAC_MATRIX.md).
+// =====================================================================
+
+model Project {
+  id          String    @id @default(cuid())
+  orgId       String?
+  ownerId     String
+  name        String
+  client      String?
+  city        String    @default("Addis Ababa")
+  subCity     String?
+  addressNote String? // free-text direction note, never exact GPS
+  status      String    @default("ACTIVE") // PLANNING | ACTIVE | PAUSED | DONE
+  startDate   DateTime?
+  endDate     DateTime?
+  budgetNotes String? // employer's private budget notes (never shown to workers)
+  isSample    Boolean   @default(false)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  owner          User                   @relation("WMProjectOwner", fields: [ownerId], references: [id])
+  org            EmployerOrganization?  @relation("WMProjects", fields: [orgId], references: [id])
+  members        ProjectMember[]
+  sites          ProjectSite[]
+  crews          Crew[]
+  shifts         Shift[]
+  tasks          Task[]
+  issues         SiteIssue[]
+  dailyReports   DailyReport[]
+  photos         ProjectPhoto[]
+  documents      ProjectDocument[]
+  briefings      SafetyBriefingRecord[]
+  payrollPeriods PayrollPeriod[]
+  quickJobs      QuickJob[]             @relation("WMQuickJobs")
+  workLogs       WorkLog[]
+  advances       AdvanceRecord[]        @relation("WMAdvProject")
+  deductions     Deduction[]            @relation("WMDedProject")
+
+  @@index([ownerId, status])
+  @@index([orgId])
+}
+
+model ProjectMember {
+  id          String   @id @default(cuid())
+  projectId   String
+  userId      String
+  projectRole String   @default("VIEWER") // OWNER | SITE_MANAGER | FOREMAN | ACCOUNTANT | VIEWER
+  createdAt   DateTime @default(now())
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  user    User    @relation("WMProjectMembers", fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([projectId, userId])
+  @@index([userId])
+}
+
+model ProjectSite {
+  id          String   @id @default(cuid())
+  projectId   String
+  name        String
+  subCity     String?
+  addressNote String?
+  // Approximate check-in cell only, set from a consented device fix,
+  // rounded to ~0.01deg (~1km) like QuickJob — never exact location.
+  approxLat   Float?
+  approxLng   Float?
+  radiusM     Int      @default(150)
+  createdAt   DateTime @default(now())
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([projectId])
+}
+
+model Crew {
+  id        String   @id @default(cuid())
+  projectId String
+  name      String
+  foremanId String? // User who marks attendance for members without phones
+  createdAt DateTime @default(now())
+
+  project Project      @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  members CrewMember[]
+  shifts  Shift[]
+
+  @@index([projectId])
+}
+
+model CrewMember {
+  id       String   @id @default(cuid())
+  crewId   String
+  userId   String
+  trade    String?
+  role     String   @default("WORKER") // WORKER | FOREMAN
+  active   Boolean  @default(true)
+  joinedAt DateTime @default(now())
+
+  crew           Crew               @relation(fields: [crewId], references: [id], onDelete: Cascade)
+  user           User               @relation("WMCrewUser", fields: [userId], references: [id], onDelete: Cascade)
+  attendance     AttendanceRecord[]
+  assignments    TaskAssignment[]
+  workLogs       WorkLog[]
+  payrollEntries PayrollEntry[]     @relation("PMPayrollMember")
+  advances       AdvanceRecord[]    @relation("WMAdvMember")
+  deductions     Deduction[]        @relation("WMDedMember")
+
+  @@unique([crewId, userId])
+  @@index([userId, active])
+}
+
+model Shift {
+  id           String   @id @default(cuid())
+  projectId    String
+  crewId       String?
+  siteId       String?
+  date         DateTime @db.Date
+  plannedStart String? // "08:00"
+  plannedEnd   String?
+  createdAt    DateTime @default(now())
+
+  project    Project            @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  crew       Crew?              @relation(fields: [crewId], references: [id])
+  attendance AttendanceRecord[]
+
+  @@unique([projectId, crewId, date])
+  @@index([projectId, date])
+}
+
+model AttendanceRecord {
+  id           String    @id @default(cuid())
+  shiftId      String
+  crewMemberId String
+  status       String    @default("PRESENT") // PRESENT | LATE | HALF_DAY | ABSENT
+  checkInAt    DateTime?
+  checkOutAt   DateTime?
+  method       String    @default("SELF_PHONE") // SELF_PHONE | TELEGRAM | LINE_CODE | FOREMAN_MARKED
+  markedById   String? // foreman when FOREMAN_MARKED
+  geoConsent   Boolean   @default(false) // explicit, per-check-in
+  approxLat    Float? // rounded ~0.01deg, only when geoConsent
+  approxLng    Float?
+  lateMinutes  Int?
+  editedById   String? // every edit requires a reason and is audited
+  editReason   String?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  shift      Shift      @relation(fields: [shiftId], references: [id], onDelete: Cascade)
+  crewMember CrewMember @relation(fields: [crewMemberId], references: [id], onDelete: Cascade)
+
+  @@unique([shiftId, crewMemberId])
+  @@index([crewMemberId])
+}
+
+model Task {
+  id          String    @id @default(cuid())
+  projectId   String
+  title       String
+  unit        String? // m2 | bag | hour | piece | ...
+  targetQty   Float?
+  progressPct Int       @default(0) // 0..100
+  status      String    @default("OPEN") // OPEN | IN_PROGRESS | DONE | BLOCKED
+  flagged     Boolean   @default(false) // issue flag
+  dueDate     DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  project     Project          @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  assignments TaskAssignment[]
+  workLogs    WorkLog[]
+
+  @@index([projectId, status])
+}
+
+model TaskAssignment {
+  id           String   @id @default(cuid())
+  taskId       String
+  crewMemberId String
+  createdAt    DateTime @default(now())
+
+  task       Task       @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  crewMember CrewMember @relation(fields: [crewMemberId], references: [id], onDelete: Cascade)
+
+  @@unique([taskId, crewMemberId])
+}
+
+model WorkLog {
+  id           String   @id @default(cuid())
+  projectId    String
+  taskId       String?
+  crewMemberId String
+  date         DateTime @db.Date
+  hours        Float?
+  quantity     Float?
+  note         String?
+  issueFlag    Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  project    Project    @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  task       Task?      @relation(fields: [taskId], references: [id])
+  crewMember CrewMember @relation(fields: [crewMemberId], references: [id], onDelete: Cascade)
+
+  @@index([projectId, date])
+  @@index([crewMemberId, date])
+}
+
+model WageRate {
+  id           String   @id @default(cuid())
+  orgId        String?
+  ownerId      String
+  name         String // e.g. "Mason — daily"
+  wageType     String // HOURLY | DAILY | PIECE | FIXED
+  amount       Float // as configured by the employer — never invented
+  currency     String   @default("ETB")
+  otMultiplier Float    @default(1.5) // employer-configured overtime rule
+  otAfterHours Float    @default(8)
+  active       Boolean  @default(true)
+  createdAt    DateTime @default(now())
+
+  owner User @relation("WMWageOwner", fields: [ownerId], references: [id])
+
+  @@index([ownerId, active])
+}
+
+model PayrollPeriod {
+  id          String   @id @default(cuid())
+  projectId   String
+  name        String
+  start       DateTime @db.Date
+  end         DateTime @db.Date
+  status      String   @default("DRAFT") // DRAFT | APPROVED
+  createdById String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  project Project        @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  entries PayrollEntry[]
+
+  @@unique([projectId, name])
+}
+
+model PayrollEntry {
+  id                  String    @id @default(cuid())
+  periodId            String
+  crewMemberId        String
+  wageRateId          String?
+  wageType            String // HOURLY | DAILY | PIECE | FIXED (snapshot)
+  baseHours           Float     @default(0)
+  overtimeHours       Float     @default(0)
+  daysWorked          Float     @default(0)
+  piecesDone          Float     @default(0)
+  grossEtb            Float     @default(0) // CALCULATED — never a payment promise
+  deductionsEtb       Float     @default(0)
+  advancesEtb         Float     @default(0)
+  netEtb              Float     @default(0) // CALCULATED
+  status              String    @default("DRAFT") // DRAFT | APPROVED | PAID_RECORDED
+  employerConfirmedAt DateTime?
+  workerConfirmedAt   DateTime? // two-sided acknowledgment — only then PAID_RECORDED
+  disputeStatus       String? // DISPUTED | RESOLVED
+  disputeNote         String?
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+
+  period     PayrollPeriod @relation(fields: [periodId], references: [id], onDelete: Cascade)
+  crewMember CrewMember    @relation("PMPayrollMember", fields: [crewMemberId], references: [id], onDelete: Cascade)
+
+  @@unique([periodId, crewMemberId])
+  @@index([crewMemberId])
+}
+
+model AdvanceRecord {
+  id                   String   @id @default(cuid())
+  projectId            String
+  crewMemberId         String
+  amountEtb            Float
+  date                 DateTime @db.Date
+  note                 String?
+  acknowledgedByWorker Boolean  @default(false)
+  createdById          String
+  createdAt            DateTime @default(now())
+
+  project    Project    @relation("WMAdvProject", fields: [projectId], references: [id], onDelete: Cascade)
+  crewMember CrewMember @relation("WMAdvMember", fields: [crewMemberId], references: [id], onDelete: Cascade)
+
+  @@index([crewMemberId])
+}
+
+model Deduction {
+  id           String   @id @default(cuid())
+  projectId    String
+  crewMemberId String
+  amountEtb    Float
+  reason       String
+  date         DateTime @db.Date
+  createdById  String
+  createdAt    DateTime @default(now())
+
+  project    Project    @relation("WMDedProject", fields: [projectId], references: [id], onDelete: Cascade)
+  crewMember CrewMember @relation("WMDedMember", fields: [crewMemberId], references: [id], onDelete: Cascade)
+
+  @@index([crewMemberId])
+}
+
+model SiteIssue {
+  id             String   @id @default(cuid())
+  projectId      String
+  title          String
+  severity       String   @default("MEDIUM") // LOW | MEDIUM | HIGH
+  status         String   @default("OPEN") // OPEN | RESOLVED
+  reportedById   String
+  resolutionNote String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([projectId, status])
+}
+
+model DailyReport {
+  id          String   @id @default(cuid())
+  projectId   String
+  date        DateTime @db.Date
+  content     String // JSON {headcount, attendanceRate, hours, tasks[], issues[], notes}
+  generatedBy String   @default("MANUAL") // MANUAL | AI_DRAFT (AI drafts are labeled + confirmed)
+  createdById String?
+  createdAt   DateTime @default(now())
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@unique([projectId, date])
+}
+
+model ProjectPhoto {
+  id           String   @id @default(cuid())
+  projectId    String
+  entityType   String // TASK | WORK_LOG | SITE_ISSUE | ATTENDANCE
+  entityId     String?
+  url          String // validated https URL — serverless has no disk storage
+  note         String?
+  uploadedById String
+  createdAt    DateTime @default(now())
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([projectId, entityType])
+}
+
+model ProjectDocument {
+  id           String   @id @default(cuid())
+  projectId    String
+  title        String
+  url          String // validated https URL
+  kind         String   @default("OTHER") // CONTRACT | PERMIT | OTHER
+  uploadedById String
+  createdAt    DateTime @default(now())
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([projectId])
+}
+
+model SafetyBriefingRecord {
+  id            String   @id @default(cuid())
+  projectId     String
+  shiftId       String?
+  checklist     String // JSON array of {item, done}
+  conductedById String
+  createdAt     DateTime @default(now())
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([projectId, createdAt])
 }

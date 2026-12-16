@@ -11,6 +11,7 @@ const ROUTES = [
   "/browse/jobs",
   "/browse/professionals",
   "/about",
+  "/work-manager",
   "/pricing",
   "/trust",
   "/partners",

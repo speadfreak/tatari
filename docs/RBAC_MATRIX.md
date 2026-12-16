@@ -67,3 +67,29 @@ Footnotes:
 2. **Vitest ownership tests:** cross-tenant attempts (worker A editing worker B's profile) are denied.
 3. **Playwright E2E:** WORKER hitting `/admin` is redirected without data leak; MODERATOR cannot open `/admin/settings`; crafted requests cannot call verification actions.
 4. **Regression guard:** CI fails if a server action lacks a `requireRole`/`assertPermission` call.
+
+## 3. Work Manager — per-project roles (System 1)
+
+Project roles live on `ProjectMember.projectRole` (not on `User.role`).
+The project owner is implicitly OWNER. Source of truth:
+`src/lib/work-manager/access.ts` — every Work Manager action re-checks
+membership server-side (IDOR-safe). Tests: `src/lib/__tests__/work-manager.test.ts`.
+
+| Capability | OWNER | SITE_MANAGER | FOREMAN | ACCOUNTANT | VIEWER |
+|---|---|---|---|---|---|
+| View project | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Edit project / status | ✅ | ✅ | ❌ | ❌ | ❌ |
+| Manage members | ✅ | ❌ | ❌ | ❌ | ❌ |
+| Manage crews | ✅ | ✅ | ✅ | ❌ | ❌ |
+| Mark attendance | ✅ | ✅ | ✅ | ❌ | ❌ |
+| Edit attendance (reason + audit) | ✅ | ✅ | ✅ | ❌ | ❌ |
+| Manage tasks | ✅ | ✅ | ✅ | ❌ | ❌ |
+| Create work logs | ✅ | ✅ | ✅ | ❌ | ❌ |
+| Manage issues | ✅ | ✅ | ✅ | ❌ | ❌ |
+| View payroll | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Manage payroll (periods, entries, advances, deductions) | ✅ | ❌ | ❌ | ✅ | ❌ |
+| Approve payroll entries | ✅ | ❌ | ❌ | ✅ | ❌ |
+
+Worker-side access (check-in, statements, disputes) is granted by active
+`CrewMember` membership — a worker can only ever see and act on their own
+records. Budget notes are owner-private and never sent to worker views.

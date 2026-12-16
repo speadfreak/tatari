@@ -27,6 +27,7 @@ export const SECTION_TAGLINE_KEYS = [
   "verified",
   "agents",
   "investors",
+  "workManager",
 ] as const;
 export type SectionTaglineKey = (typeof SECTION_TAGLINE_KEYS)[number];
 
@@ -50,6 +51,8 @@ export const DEFAULT_SECTION_TAGLINES: Record<SectionTaglineKey, SectionTagline>
   verified: { en: "Proof of skill.", am: "የክህሎት ማረጋገጫ።" },
   agents: { en: "Bring everyone in.", am: "ሁሉንም እናስገባ።" },
   investors: { en: "Infrastructure for skilled work in Ethiopia.", am: "ለክህሎት ሥራ መሠረተ ልማት።" },
+  /* Work Manager — draft Amharic, needs native review (docs/I18N_REVIEW.md). */
+  workManager: { en: "Run every site, every day.", am: "ሁሉንም ሥራ በአንድ ቦታ።" },
 };
 
 /** Rotation cadence — brief specifies ~2.2s per word. */

@@ -1,0 +1,62 @@
+name: CI
+
+# Phase 0 hardening: every push runs type-check, tests, a production build
+# without env vars, and a secret scan. Lighthouse CI runs separately.
+# Note: an eslint gate is tracked in docs/TECH_DEBT.md (Next 16 flat-config
+# migration) — type-check + tests + build + secret scan are the gate today.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions: {}
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # Full history so the secret scan covers past commits too.
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Generate Prisma client
+        run: npx prisma generate
+
+      - name: Type-check
+        run: npm run type-check
+
+      - name: Tests
+        run: npm test
+
+      - name: Production build (no env vars — CI mode)
+        env:
+          # Deliberately no DATABASE_URL: the build must succeed without
+          # secrets, and migrate-if-db.mjs must skip honestly.
+          DATABASE_URL:
+        run: npm run build
+
+      - name: Secret scan (git history)
+        run: |
+          # Look for high-confidence credential patterns in all history.
+          if git log --all -p | grep -qEin "(ghp_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}|sk-[A-Za-z0-9]{30,}|AKIA[0-9A-Z]{16}|-----BEGIN (RSA|EC|OPENSSH) PRIVATE KEY-----)"; then
+            echo "::error::Potential secret found in git history"
+            exit 1
+          else
+            echo "No secrets found in history."
+          fi

@@ -59,3 +59,24 @@ verifiable in-sandbox is marked plainly.
 2. **Employer no-show ledger** — no employer reliability profile exists yet;
    employer no-shows are tracked via reports + admin review (honest gap, T5).
 3. **zod upgrade** deferred out of this drop to keep the mega-change reviewable.
+
+---
+
+# Phase 0 mini-audit — Work Manager build-out (2026-12-17)
+
+Pre-build verification before Systems 1–5. Statuses: VERIFIED (checked, OK) /
+FIXED (fixed this pass) / OPEN (tracked).
+
+| # | Check | Result |
+|---|---|---|
+| P0-1 | Object-level authorization on existing records | **VERIFIED** — Quick Jobs actions re-check `postedById` / role server-side on every mutation; applications, contacts and bookings carry the same guards from the previous audit (S11) |
+| P0-2 | Rate limiting works on serverless (shared store) | **VERIFIED** — `dbRateLimit` (Postgres `RateLimitWindow`, atomic upsert) on auth/AI/leads/contact; Work Manager check-ins now rate-limited through the same shared store |
+| P0-3 | Migrations in place and applied by the build | **VERIFIED** — baseline `00000000000000_init` + `20261217000000_work_manager`; `npm run build` runs `migrate-if-db.mjs` (skips honestly in CI without a DB, fails loudly with a DB) |
+| P0-4 | Notification queue with retries and dedupe | **VERIFIED** — `NotificationDelivery`: unique dedupeKey, attempts<3 retry via cron, honest statuses, quiet hours in Addis TZ; queue health on /api/health |
+| P0-5 | CI gates | **FIXED** — no workflow ran type-check/tests/build/secret-scan; new `.github/workflows/ci.yml` runs all four on every push (lint gate tracked as TECH_DEBT: eslint flat-config migration) |
+| P0-6 | No secrets in git history | **VERIFIED** — pattern scan over full history (`ghp_`, `github_pat_`, `sk-`, AKIA, private-key blocks): zero hits; `.env` git-ignored; the CI secret scan keeps enforcing this |
+| P0-7 | Work Manager migration is additive-only | **VERIFIED** — `prisma migrate diff` old→new schema: 20 new tables + 1 nullable column + FKs/indexes; zero DROP/DELETE/UPDATE — safe against the deployment still serving during build |
+
+Honest notes: real SMS delivery, real Telegram traffic and real GPS were not
+verifiable in this environment (no provider configured) — the corresponding
+features report honest "not connected" states instead of pretending.
