@@ -1,4 +1,6 @@
 import { spawnSync } from "node:child_process";
+import { existsSync } from "node:fs";
+import path from "node:path";
 
 /**
  * Build-time migration gate.
@@ -10,13 +12,14 @@ import { spawnSync } from "node:child_process";
  * there is nothing to migrate against — while still failing loudly when a
  * real database is configured and migrations cannot be applied.
  *
- * Self-healing: a migration that fails mid-apply leaves a failed record in
- * `_prisma_migrations`, which blocks every later deploy with "There is a
- * failed migration applied to the database". Once the failed migration has
- * been fixed in the repo, the honest remediation Prisma recommends is
- * `migrate resolve --rolled-back <name>` followed by a clean re-apply.
- * We do exactly that — only when `migrate status` explicitly reports
- * failed migrations — and log every step loudly so the fix is always
+ * Self-healing (P3009): when a migration fails mid-apply, Postgres rolls
+ * the transaction back cleanly (no partial DDL) but Prisma leaves a FAILED
+ * record in `_prisma_migrations`, and every later deploy refuses to apply
+ * new migrations while that record exists. Once the migration is fixed in
+ * the repo (or renamed), the remediation Prisma documents is
+ * `migrate resolve --rolled-back <name>` followed by a re-apply. The gate
+ * detects P3009 via `migrate status`, resolves the failed records, and
+ * retries deploy ONCE. Everything is logged loudly so the fix is always
  * visible in build logs.
  */
 
@@ -44,41 +47,86 @@ function run(args) {
   });
 }
 
-console.log("[build] Checking migration status…");
-const status = run(["prisma", "migrate", "status"]);
-const statusOut = `${status.stdout ?? ""}\n${status.stderr ?? ""}`;
-console.log(statusOut.trim());
+function resolveFailedRecords(context) {
+  const status = run(["prisma", "migrate", "status"]);
+  const out = `${status.stdout ?? ""}\n${status.stderr ?? ""}`;
+  console.log(`[build] migrate status (${context}):`);
+  console.log(out.trim());
 
-if (/migration failed|have failed|failed_at/i.test(statusOut)) {
-  // Extract migration names only from the "failed" section of the status output.
-  const failedIdx = statusOut.search(/migration failed|have failed|failed_at/i);
-  const failedSection = statusOut.slice(failedIdx);
-  const names = [...failedSection.matchAll(/\d{14}_\w+/g)]
-    .map((m) => m[0])
-    .filter((v, i, a) => a.indexOf(v) === i);
+  // Failed records look like:  "The `<name>` migration started at ... failed"
+  // or appear under a failed section / "not found locally" list.
+  const tokens = [...out.matchAll(/\d{14}_\w+/g)].map((m) => m[0]);
+  const failedNames = [
+    ...new Set(
+      tokens.filter((name) => {
+        // Only resolve records that no longer match a healthy local folder
+        // (renamed/removed) or are explicitly reported as failed.
+        const hasFolder = existsSync(path.join("prisma", "migrations", name));
+        const explicitlyFailed = new RegExp(
+          `\`${name}\`[^\\n]*failed`,
+        ).test(out);
+        return !hasFolder || explicitlyFailed;
+      }),
+    ),
+  ];
 
-  if (names.length > 0) {
-    console.log(
-      `[build] Failed migration record(s) detected: ${names.join(", ")}`,
-    );
-    console.log(
-      "[build] These migrations have been fixed in the repo — resolving as rolled back so deploy can re-apply them cleanly.",
-    );
-    for (const name of names) {
-      console.log(`[build] prisma migrate resolve --rolled-back ${name}`);
-      const res = run(["prisma", "migrate", "resolve", "--rolled-back", name]);
-      if (res.status !== 0) {
-        console.log(`[build] resolve failed for ${name}:`);
-        console.log(`${res.stdout ?? ""}\n${res.stderr ?? ""}`);
+  if (failedNames.length === 0) {
+    console.log("[build] No resolvable failed-migration records found.");
+    return false;
+  }
+
+  let resolved = false;
+  for (const name of failedNames) {
+    console.log(`[build] Attempting: prisma migrate resolve --rolled-back ${name}`);
+    const res = run(["prisma", "migrate", "resolve", "--rolled-back", name]);
+    const resOut = `${res.stdout ?? ""}\n${res.stderr ?? ""}`;
+    console.log(resOut.trim());
+    if (res.status === 0) {
+      resolved = true;
+    } else {
+      // Non-fatal for records that were never marked failed — Prisma tells us so.
+      if (/not marked as failed|P3018|not found/i.test(resOut)) {
+        console.log(`[build] ${name} is not a failed record — skipping.`);
+      } else {
+        console.log(`[build] resolve failed for ${name} — aborting.`);
         process.exit(res.status ?? 1);
       }
     }
   }
+  return resolved;
+}
+
+// First pass: detect an existing failed record BEFORE deploying, otherwise
+// deploy would refuse with P3009.
+const preStatus = run(["prisma", "migrate", "status"]);
+const preOut = `${preStatus.stdout ?? ""}\n${preStatus.stderr ?? ""}`;
+if (/P3009|failed migration|migration started[^\n]*failed|not found locally/i.test(preOut)) {
+  console.log("[build] Failed migration record detected before deploy — resolving…");
+  resolveFailedRecords("pre-deploy");
 }
 
 console.log("[build] Applying pending migrations…");
-const res = spawnSync("npx", ["prisma", "migrate", "deploy"], {
-  stdio: "inherit",
-  shell: process.platform === "win32",
-});
-process.exit(res.status ?? 1);
+const first = run(["prisma", "migrate", "deploy"]);
+const firstOut = `${first.stdout ?? ""}\n${first.stderr ?? ""}`;
+console.log(firstOut.trim());
+
+if (first.status === 0) {
+  console.log("[build] Migrations applied.");
+  process.exit(0);
+}
+
+if (/P3009|failed/i.test(firstOut)) {
+  console.log("[build] Deploy reported failed-migration records (P3009) — resolving and retrying once…");
+  const resolved = resolveFailedRecords("post-deploy");
+  if (!resolved) {
+    console.log("[build] Nothing could be resolved — failing loudly.");
+    process.exit(first.status ?? 1);
+  }
+  console.log("[build] Retrying migration deploy…");
+  const second = run(["prisma", "migrate", "deploy"]);
+  console.log(`${second.stdout ?? ""}\n${second.stderr ?? ""}`.trim());
+  process.exit(second.status ?? 1);
+}
+
+console.log("[build] Migration deploy failed for a non-P3009 reason — failing loudly.");
+process.exit(first.status ?? 1);
