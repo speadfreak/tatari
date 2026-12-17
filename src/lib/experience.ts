@@ -46,6 +46,8 @@ export type HeroMedia = {
   blur?: string;
   /** Optional provenance link (source page of the asset). */
   sourceUrl?: string;
+  /** Optional original filename for device uploads (admin display). */
+  sourceName?: string;
 };
 
 export type ExperienceConfig = {
@@ -87,6 +89,7 @@ export function parseHeroMedia(raw: unknown): HeroMedia | null {
       portraitUrl: s(v.portraitUrl),
       blur: s(v.blur),
       sourceUrl: s(v.sourceUrl),
+      sourceName: s(v.sourceName),
     };
   } catch {
     return null;

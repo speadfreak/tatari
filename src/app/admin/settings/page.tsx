@@ -1,4 +1,5 @@
 import { prisma, safeDb, isDbConfigured } from "@/lib/db";
+import { getSessionUser } from "@/lib/auth";
 import {
   getHeroSlogans,
   getSectionTaglines,
@@ -14,6 +15,7 @@ import { FeesForm } from "@/components/admin/fees-form";
 import { SlogansEditor } from "@/components/admin/slogans-editor";
 import { SectionTaglinesForm } from "@/components/admin/section-taglines-form";
 import { HeroMediaFields } from "@/components/admin/hero-media-fields";
+import { HeroMediaUploader } from "@/components/admin/hero-media-uploader";
 import { formatDate } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
@@ -31,6 +33,7 @@ async function SectionTaglinesWrapper() {
 
 export default async function AdminSettingsPage() {
   const fees = await getFees();
+  const sessionUser = isDbConfigured() ? await getSessionUser() : null;
   const flags = (await safeDb(() => prisma.featureFlag.findMany({ orderBy: { key: "asc" } }))) ?? [];
   const settingRows = (await safeDb(() =>
     prisma.platformSetting.findMany({ where: { key: { in: ["hero_mode", "hero_media", "motion_quality"] } } }),
@@ -133,10 +136,23 @@ export default async function AdminSettingsPage() {
                   {storedMedia ? "custom media override active" : "bundled licensed pack active"}
                 </Badge>
                 <span className="text-xs text-muted">
-                  current: {storedMedia ? storedMedia.url : BUNDLED_HERO_MEDIA.url}
+                  current: {storedMedia?.sourceName ? `${storedMedia.sourceName} (uploaded)` : storedMedia ? storedMedia.url : BUNDLED_HERO_MEDIA.url}
                 </span>
               </div>
             </form>
+
+            {/* Upload from device — own form (server actions cannot nest). */}
+            <div className="mt-2 rounded-2xl border border-line p-4">
+              <p className="text-sm font-semibold">Upload a hero / background image from your device</p>
+              <p className="mb-4 mt-1 text-xs leading-relaxed text-muted">
+                One photo in — a full responsive pack out: AVIF + WebP at 1920 and 1080 for desktop, a 9:16
+                phone crop, and a blur placeholder, all generated for you and served from this site. Applying
+                it switches the hero to photo mode immediately. Credit and license stay required — record the
+                rights when the upload applies (also list them in /docs/MEDIA_CREDITS.md).
+              </p>
+              <HeroMediaUploader uploaderName={sessionUser?.name ?? "Super Admin"} />
+            </div>
+
             {storedMedia && (
               <form action={resetHeroMediaAction} className="mt-3">
                 <button className="h-9 rounded-full border border-line px-4 text-xs text-muted hover:border-red hover:text-red">

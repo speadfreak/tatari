@@ -202,6 +202,73 @@ export async function resetHeroMediaAction(): Promise<void> {
   revalidatePath("/");
 }
 
+/**
+ * Apply an uploaded media pack (device upload via
+ * /api/admin/media-upload) as the live hero background. The bytes are
+ * already stored (MediaVariant rows); this writes the hero_media
+ * PlatformSetting pointing at /api/media/<packId>/… URLs with the
+ * required honesty fields — credit and license are mandatory, and the
+ * hero mode flips to "photo" (an uploaded pack nobody can see would be
+ * a dead button). History-tracked.
+ */
+export async function setHeroMediaPackAction(formData: FormData): Promise<void> {
+  const g = await guard("admin.settings");
+  if (!g) return;
+
+  const packId = String(formData.get("pack_id") ?? "").trim();
+  const credit = String(formData.get("pack_credit") ?? "").trim().slice(0, 160);
+  const license = String(formData.get("pack_license") ?? "").trim().slice(0, 160);
+  const sourceName = String(formData.get("pack_source_name") ?? "").trim().slice(0, 200);
+  const blur = String(formData.get("pack_blur") ?? "").trim();
+
+  if (!packId || !credit || !license) return;
+  if (!/^m[0-9a-z]{6,20}$/.test(packId)) return;
+  if (!/^data:image\/(webp|png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(blur) || blur.length > 12_000) return;
+
+  // Only apply packs that really exist in storage — never a dead link.
+  const variantCount = await safeDb(() =>
+    prisma.mediaVariant.count({ where: { packId, kind: "hero" } }),
+  );
+  if (!variantCount || variantCount < 4) return;
+
+  const { packUrls } = await import("@/lib/media-upload");
+  const media = {
+    ...packUrls(packId),
+    blur,
+    poster: "",
+    credit,
+    license,
+    sourceUrl: "",
+    sourceName,
+  };
+
+  await safeDb(() =>
+    prisma.platformSetting.upsert({
+      where: { key: "hero_media" },
+      update: { value: JSON.stringify(media) },
+      create: { key: "hero_media", value: JSON.stringify(media), description: "Experience setting — editable in Super Admin, history-tracked" },
+    }),
+  );
+  await safeDb(() =>
+    prisma.platformSetting.upsert({
+      where: { key: "hero_mode" },
+      update: { value: "photo" },
+      create: { key: "hero_mode", value: "photo", description: "Experience setting — editable in Super Admin, history-tracked" },
+    }),
+  );
+
+  await audit({
+    action: "CONFIG",
+    entity: "PlatformSetting",
+    entityId: "hero_media",
+    actorId: g.user.id,
+    after: { applied: "uploaded pack", packId, credit, license, heroMode: "photo", sourceName },
+    ip: g.ip,
+  });
+  revalidatePath("/admin/settings");
+  revalidatePath("/");
+}
+
 /* ---------- Hero slogans (Super Admin → Experience) ---------- */
 
 /**

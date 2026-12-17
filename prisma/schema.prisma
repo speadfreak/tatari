@@ -843,6 +843,29 @@ model PlatformSetting {
   updatedAt   DateTime @updatedAt
 }
 
+/// Uploaded media bytes (hero background pack). One pack = several
+/// variants (landscape AVIF/WebP at 1920/1080, phone crop, blur) served
+/// from /api/media/[packId]/[variant]-[format] with immutable caching.
+/// Bytes live in Postgres so the feature needs no external blob service;
+/// packs are content-addressed by cuid and never mutated after upload.
+model MediaVariant {
+  id           String   @id @default(cuid())
+  packId       String
+  kind         String   @default("hero")
+  variant      String // landscape-1920 | landscape-1080 | portrait-828
+  format       String // avif | webp
+  contentType  String
+  width        Int
+  height       Int
+  bytes        Bytes
+  size         Int
+  sourceName   String?
+  uploadedById String?
+  createdAt    DateTime @default(now())
+
+  @@index([packId])
+}
+
 model FeatureFlag {
   id          String  @id @default(cuid())
   key         String  @unique
