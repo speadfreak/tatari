@@ -367,6 +367,7 @@ export function HeroMediaLayer({
   onFail: () => void;
 }) {
   const [ready, setReady] = React.useState(false);
+  const videoRef = React.useRef<HTMLVideoElement | null>(null);
 
   // Save-Data or very slow links: fall back to the code-generated scene.
   React.useEffect(() => {
@@ -375,9 +376,20 @@ export function HeroMediaLayer({
     if (conn?.saveData || /(^|\-)2g$/.test(conn?.effectiveType ?? "")) onFail();
   }, [onFail]);
 
+  // `canplay` can fire before hydration attaches the handler (poster or
+  // cached bytes arrive early) — recover the lost event on mount, and
+  // fall back honestly when the element already carries a media error.
+  React.useEffect(() => {
+    const el = videoRef.current;
+    if (!el) return;
+    if (el.readyState >= 3) setReady(true);
+    if (el.error) onFail();
+  }, [onFail]);
+
   return (
     <div className="absolute inset-0 overflow-hidden" aria-hidden="true">
       <video
+        ref={videoRef}
         className={`cover-fade size-full object-cover transition-opacity duration-700 ${ready ? "opacity-80" : "opacity-0"}`}
         autoPlay
         muted

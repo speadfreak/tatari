@@ -38,6 +38,7 @@ export function HeroMedia({
   onFail: () => void;
 }) {
   const [ready, setReady] = React.useState(false);
+  const imgRef = React.useRef<HTMLImageElement | null>(null);
 
   // Save-Data or a very slow link: hand the hero back to the code scene.
   React.useEffect(() => {
@@ -49,6 +50,20 @@ export function HeroMedia({
     if (conn?.saveData || /(^|\-)2g$/.test(conn?.effectiveType ?? "")) {
       onFail();
     }
+  }, [onFail]);
+
+  // The photo ships in the SSR HTML with fetchpriority=high and is far
+  // smaller than the JS bundle — on phone networks it can finish BEFORE
+  // hydration attaches React's onLoad. The `load` event is then lost, and
+  // the photo would sit at opacity-0 forever (reported as "uploaded pic
+  // not applying to the background"). Recover the state on mount: an
+  // image that is complete with pixels is ready; complete without pixels
+  // means it failed — fall back to the scene honestly.
+  React.useEffect(() => {
+    const el = imgRef.current;
+    if (!el?.complete) return;
+    if (el.naturalWidth > 0) setReady(true);
+    else onFail();
   }, [onFail]);
 
   const hasPortrait = Boolean(media.portraitAvif || media.portraitWebp || media.portraitUrl);
@@ -80,6 +95,7 @@ export function HeroMedia({
           {media.avif ? <source type="image/avif" srcSet={media.avif} sizes="100vw" /> : null}
           {media.webp ? <source type="image/webp" srcSet={media.webp} sizes="100vw" /> : null}
           <img
+            ref={imgRef}
             src={media.url}
             alt=""
             fetchPriority="high"

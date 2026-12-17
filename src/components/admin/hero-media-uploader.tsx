@@ -1,9 +1,10 @@
 "use client";
 
 import * as React from "react";
+import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
-import { CloudUpload, Loader2, XCircle } from "lucide-react";
-import { setHeroMediaPackAction } from "@/actions/admin";
+import { CheckCircle2, CloudUpload, Loader2, XCircle } from "lucide-react";
+import { setHeroMediaPackAction, type AdminState } from "@/actions/admin";
 import { cn } from "@/lib/utils";
 
 /**
@@ -43,6 +44,10 @@ export function HeroMediaUploader({ uploaderName }: { uploaderName: string }) {
   const [result, setResult] = React.useState<UploadResult | null>(null);
   const [previewUrl, setPreviewUrl] = React.useState<string | null>(null);
   const [dragOver, setDragOver] = React.useState(false);
+  // The apply step is a server action — its honest outcome (applied, or
+  // exactly why not) is rendered under the form. No silent failures: the
+  // admin must never be left guessing whether the hero changed.
+  const [applyState, applyAction] = useActionState<AdminState, FormData>(setHeroMediaPackAction, null);
   const inputRef = React.useRef<HTMLInputElement>(null);
   const objectUrl = React.useRef<string | null>(null);
 
@@ -203,7 +208,7 @@ export function HeroMediaUploader({ uploaderName }: { uploaderName: string }) {
             ))}
           </ul>
 
-          <form action={setHeroMediaPackAction} className="grid gap-3 sm:grid-cols-2">
+          <form action={applyAction} className="grid gap-3 sm:grid-cols-2">
             <input type="hidden" name="pack_id" value={result.packId} />
             <input type="hidden" name="pack_blur" value={result.blur} />
             <input type="hidden" name="pack_source_name" value={result.sourceName} />
@@ -232,6 +237,20 @@ export function HeroMediaUploader({ uploaderName }: { uploaderName: string }) {
                 switch the hero to photo mode automatically · history-tracked · removes any link override
               </span>
             </div>
+            {applyState?.ok && (
+              <p className="flex items-start gap-2 rounded-xl border border-green/40 bg-green-soft px-4 py-3 text-sm text-green sm:col-span-2">
+                <CheckCircle2 className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                <span>
+                  Applied — the live hero now shows this photo. Open the homepage to confirm (a hard
+                  refresh beats any stale tab).
+                </span>
+              </p>
+            )}
+            {applyState?.error && (
+              <p className="flex items-start gap-2 rounded-xl border border-red/40 bg-red-soft px-4 py-3 text-sm text-red sm:col-span-2">
+                <XCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" /> {applyState.error}
+              </p>
+            )}
           </form>
         </div>
       )}

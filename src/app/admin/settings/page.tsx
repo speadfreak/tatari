@@ -8,7 +8,7 @@ import {
   SECTION_TAGLINES_KEY,
 } from "@/lib/experience";
 import { BUNDLED_HERO_MEDIA } from "@/lib/hero-bundle";
-import { toggleFeatureFlagAction, setExperienceSettingsAction, resetHeroMediaAction } from "@/actions/admin";
+import { toggleFeatureFlagAction, resetHeroMediaAction } from "@/actions/admin";
 import { getFees } from "@/lib/fees";
 import { Badge, Card, EmptyState } from "@/components/ui/primitives";
 import { FeesForm } from "@/components/admin/fees-form";
@@ -16,6 +16,7 @@ import { SlogansEditor } from "@/components/admin/slogans-editor";
 import { SectionTaglinesForm } from "@/components/admin/section-taglines-form";
 import { HeroMediaFields } from "@/components/admin/hero-media-fields";
 import { HeroMediaUploader } from "@/components/admin/hero-media-uploader";
+import { ExperienceForm, ExperienceSubmit } from "@/components/admin/experience-form";
 import { formatDate } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
@@ -109,7 +110,7 @@ export default async function AdminSettingsPage() {
           <EmptyState title="Database not connected" body="Experience settings require a live database." />
         ) : (
           <>
-            <form action={setExperienceSettingsAction} className="mt-4 grid gap-4 sm:grid-cols-2">
+            <ExperienceForm>
               <label className="block text-sm">
                 <span className="mb-1.5 block font-medium">Hero mode</span>
                 <select name="hero_mode" defaultValue={settings.get("hero_mode") ?? "photo"} className="h-11 w-full rounded-xl border border-line bg-surface px-4 text-sm">
@@ -129,9 +130,7 @@ export default async function AdminSettingsPage() {
               </label>
               <HeroMediaFields stored={storedMedia} />
               <div className="flex flex-wrap items-center gap-3 sm:col-span-2">
-                <button className="h-11 rounded-full bg-gold px-6 text-sm font-medium text-[#171105] hover:bg-gold-deep">
-                  Save experience settings
-                </button>
+                <ExperienceSubmit />
                 <Badge tone={storedMedia ? "green" : "muted"}>
                   {storedMedia ? "custom media override active" : "bundled licensed pack active"}
                 </Badge>
@@ -139,7 +138,7 @@ export default async function AdminSettingsPage() {
                   current: {storedMedia?.sourceName ? `${storedMedia.sourceName} (uploaded)` : storedMedia ? storedMedia.url : BUNDLED_HERO_MEDIA.url}
                 </span>
               </div>
-            </form>
+            </ExperienceForm>
 
             {/* Upload from device — own form (server actions cannot nest). */}
             <div className="mt-2 rounded-2xl border border-line p-4">

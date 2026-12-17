@@ -137,9 +137,12 @@ export async function toggleFeatureFlagAction(formData: FormData): Promise<void>
 const HERO_MODES = new Set(["scene", "photo", "video"]);
 const MOTION_QUALITIES = new Set(["auto", "high", "medium", "low"]);
 
-export async function setExperienceSettingsAction(formData: FormData): Promise<void> {
+export async function setExperienceSettingsAction(
+  _prev: AdminState,
+  formData: FormData,
+): Promise<AdminState> {
   const g = await guard("admin.settings");
-  if (!g) return;
+  if (!g) return { error: "Not authorized — Super Admin settings permission required." };
 
   const updates: { key: string; value: string }[] = [];
 
@@ -154,6 +157,12 @@ export async function setExperienceSettingsAction(formData: FormData): Promise<v
   const mediaPoster = String(formData.get("hero_media_poster") ?? "").trim();
   const mediaCredit = String(formData.get("hero_media_credit") ?? "").trim();
   const mediaLicense = String(formData.get("hero_media_license") ?? "").trim();
+  if (mediaUrl && !mediaCredit) {
+    return { error: "A media URL is set but the credit is missing — the hero never shows unattributed media. Fill in the credit (or clear the URL) and save again." };
+  }
+  if (mediaUrl && !mediaLicense) {
+    return { error: "A media URL is set but the license is missing — record the rights (or clear the URL) and save again." };
+  }
   if (mediaUrl && mediaCredit && mediaLicense) {
     // Optional responsive variants — when provided they upgrade the media
     // slot to AVIF/WebP srcsets + a separate phone crop + blur placeholder.
@@ -174,18 +183,25 @@ export async function setExperienceSettingsAction(formData: FormData): Promise<v
     });
   }
 
+  if (updates.length === 0) return { error: "Nothing to save — the values did not change." };
+
+  let saved = true;
   for (const u of updates) {
-    await safeDb(() =>
+    const done = await safeDb(() =>
       prisma.platformSetting.upsert({
         where: { key: u.key },
         update: { value: u.value },
         create: { key: u.key, value: u.value, description: "Experience setting — editable in Super Admin, history-tracked" },
       }),
     );
+    if (!done) saved = false;
   }
+  if (!saved) return { error: "Database not connected — the experience settings were not saved. Try again." };
+
   await audit({ action: "CONFIG", entity: "PlatformSetting", entityId: "experience", actorId: g.user.id, after: Object.fromEntries(updates.map((u) => [u.key, u.value])), ip: g.ip });
   revalidatePath("/admin/settings");
   revalidatePath("/");
+  return { ok: true };
 }
 
 /**
@@ -211,9 +227,12 @@ export async function resetHeroMediaAction(): Promise<void> {
  * hero mode flips to "photo" (an uploaded pack nobody can see would be
  * a dead button). History-tracked.
  */
-export async function setHeroMediaPackAction(formData: FormData): Promise<void> {
+export async function setHeroMediaPackAction(
+  _prev: AdminState,
+  formData: FormData,
+): Promise<AdminState> {
   const g = await guard("admin.settings");
-  if (!g) return;
+  if (!g) return { error: "Not authorized — Super Admin settings permission required." };
 
   const packId = String(formData.get("pack_id") ?? "").trim();
   const credit = String(formData.get("pack_credit") ?? "").trim().slice(0, 160);
@@ -221,15 +240,26 @@ export async function setHeroMediaPackAction(formData: FormData): Promise<void> 
   const sourceName = String(formData.get("pack_source_name") ?? "").trim().slice(0, 200);
   const blur = String(formData.get("pack_blur") ?? "").trim();
 
-  if (!packId || !credit || !license) return;
-  if (!/^m[0-9a-z]{6,20}$/.test(packId)) return;
-  if (!/^data:image\/(webp|png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(blur) || blur.length > 12_000) return;
+  if (!packId || !credit || !license) {
+    return { error: "Credit and license are both required — the hero never shows unattributed media. Fill them in and apply again." };
+  }
+  if (!/^m[0-9a-z]{6,20}$/.test(packId)) {
+    return { error: "The upload pack reference is invalid — upload the image again and apply the fresh pack." };
+  }
+  if (!/^data:image\/(webp|png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(blur) || blur.length > 12_000) {
+    return { error: "The blur placeholder data is invalid — upload the image again and apply the fresh pack." };
+  }
 
   // Only apply packs that really exist in storage — never a dead link.
   const variantCount = await safeDb(() =>
     prisma.mediaVariant.count({ where: { packId, kind: "hero" } }),
   );
-  if (!variantCount || variantCount < 4) return;
+  if (!variantCount) {
+    return { error: "This upload is no longer in storage — upload the image again, then apply the fresh pack." };
+  }
+  if (variantCount < 4) {
+    return { error: `This pack is incomplete (${variantCount} variants stored) — upload the image again, then apply the fresh pack.` };
+  }
 
   const { packUrls } = await import("@/lib/media-upload");
   const media = {
@@ -242,20 +272,23 @@ export async function setHeroMediaPackAction(formData: FormData): Promise<void> 
     sourceName,
   };
 
-  await safeDb(() =>
+  const mediaSaved = await safeDb(() =>
     prisma.platformSetting.upsert({
       where: { key: "hero_media" },
       update: { value: JSON.stringify(media) },
       create: { key: "hero_media", value: JSON.stringify(media), description: "Experience setting — editable in Super Admin, history-tracked" },
     }),
   );
-  await safeDb(() =>
+  const modeSaved = await safeDb(() =>
     prisma.platformSetting.upsert({
       where: { key: "hero_mode" },
       update: { value: "photo" },
       create: { key: "hero_mode", value: "photo", description: "Experience setting — editable in Super Admin, history-tracked" },
     }),
   );
+  if (!mediaSaved || !modeSaved) {
+    return { error: "Could not write the setting — database unavailable. The hero was NOT changed; try again." };
+  }
 
   await audit({
     action: "CONFIG",
@@ -267,6 +300,7 @@ export async function setHeroMediaPackAction(formData: FormData): Promise<void> 
   });
   revalidatePath("/admin/settings");
   revalidatePath("/");
+  return { ok: true };
 }
 
 /* ---------- Hero slogans (Super Admin → Experience) ---------- */
