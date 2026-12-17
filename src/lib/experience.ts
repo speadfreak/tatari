@@ -1,4 +1,5 @@
 import { prisma, safeDb } from "@/lib/db";
+import { BUNDLED_HERO_MEDIA } from "./hero-bundle";
 import {
   DEFAULT_SLOGANS,
   DEFAULT_SECTION_TAGLINES,
@@ -27,10 +28,24 @@ export type HeroMode = "scene" | "photo" | "video";
 export type MotionQuality = "auto" | "high" | "medium" | "low";
 
 export type HeroMedia = {
+  /** Universal raster fallback (webp/jpg) — the <img> inside <picture>. */
   url: string;
+  /** Video mode only — poster image URL. */
   poster: string;
+  /** Required honesty fields — media never renders without them. */
   credit: string;
   license: string;
+  /** Optional AVIF/WebP srcsets for the landscape band ("a 1920w, b 1080w"). */
+  avif?: string;
+  webp?: string;
+  /** Optional separate phone crop (portrait band). */
+  portraitAvif?: string;
+  portraitWebp?: string;
+  portraitUrl?: string;
+  /** Optional tiny blur placeholder as a data URI (LCP background). */
+  blur?: string;
+  /** Optional provenance link (source page of the asset). */
+  sourceUrl?: string;
 };
 
 export type ExperienceConfig = {
@@ -52,14 +67,27 @@ const EXPERIENCE_FLAGS = [
   "cursor_glow",
 ] as const;
 
-function parseHeroMedia(raw: unknown): HeroMedia | null {
+export function parseHeroMedia(raw: unknown): HeroMedia | null {
   if (typeof raw !== "string" || raw.trim() === "") return null;
   try {
     const v = JSON.parse(raw) as Partial<HeroMedia>;
     // A media slot is only usable when the license/credit is recorded —
     // never show media we cannot attribute.
     if (!v?.url || !v?.license || !v?.credit) return null;
-    return { url: v.url, poster: v.poster ?? "", credit: v.credit, license: v.license };
+    const s = (x: unknown) => (typeof x === "string" && x.trim() !== "" ? x : undefined);
+    return {
+      url: v.url,
+      poster: v.poster ?? "",
+      credit: v.credit,
+      license: v.license,
+      avif: s(v.avif),
+      webp: s(v.webp),
+      portraitAvif: s(v.portraitAvif),
+      portraitWebp: s(v.portraitWebp),
+      portraitUrl: s(v.portraitUrl),
+      blur: s(v.blur),
+      sourceUrl: s(v.sourceUrl),
+    };
   } catch {
     return null;
   }
@@ -81,9 +109,12 @@ export async function getExperienceConfig(): Promise<ExperienceConfig> {
 
   const setting = (key: string) => settingMap.get(key);
 
+  // Default is "photo" — the site ships with the bundled licensed pack
+  // (src/lib/hero-bundle.ts, CC BY-SA 4.0, registered in
+  // docs/MEDIA_CREDITS.md). Admins can switch to "scene" or "video".
   const heroModeRaw = setting("hero_mode");
   const heroMode: HeroMode =
-    heroModeRaw === "photo" || heroModeRaw === "video" ? heroModeRaw : "scene";
+    heroModeRaw === "scene" || heroModeRaw === "video" ? heroModeRaw : "photo";
 
   const motionQualityRaw = setting("motion_quality");
   const motionQuality: MotionQuality =
@@ -91,11 +122,18 @@ export async function getExperienceConfig(): Promise<ExperienceConfig> {
       ? motionQualityRaw
       : "auto";
 
-  const heroMedia = parseHeroMedia(setting("hero_media"));
+  // Admin override (the "bg pics link" setting) wins; without one the
+  // bundled licensed pack is used. An override that is missing credit or
+  // license is refused (falls back to the bundled pack) — media is never
+  // shown unattributed.
+  const heroMedia = parseHeroMedia(setting("hero_media")) ?? BUNDLED_HERO_MEDIA;
 
-  // Photo/video modes are only honoured when properly licensed media is
-  // configured; otherwise the code-generated cinematic scene is used.
-  const effectiveHeroMode: HeroMode = heroMedia ? heroMode : "scene";
+  // Video mode is only honoured when a real video URL is configured —
+  // the bundled pack is photo-only, so video without an override falls
+  // back to photo instead of promising a video that does not exist.
+  const hasOverride = Boolean(setting("hero_media"));
+  const effectiveHeroMode: HeroMode =
+    heroMode === "video" && !hasOverride ? "photo" : heroMode;
 
   return {
     preloader: flag("preloader_enabled", true),

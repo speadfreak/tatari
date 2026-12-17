@@ -24,6 +24,7 @@ import { Preloader, resolvePreloaderMode, type PreloaderMode } from "@/component
 import { HeroHeadline } from "@/components/site/hero-headline";
 import { resolveTier, type MotionTier } from "@/components/hero/quality";
 import { HeroScene, HeroMediaLayer } from "@/components/hero/hero-scene";
+import { HeroMedia } from "@/components/hero/hero-media";
 import { DaySequence } from "@/components/hero/day-sequence";
 import { SplitWords, MagneticLink, CountUp, TibebDivider } from "@/components/hero/motion-bits";
 import { formatMoney } from "@/lib/utils";
@@ -224,7 +225,20 @@ export function HomeClient({
         className="relative flex min-h-[100svh] flex-col items-center justify-center overflow-hidden px-4 pt-24 text-center sm:px-6"
       >
         {exp.cinematicHero ? (
-          <HeroScene tier={tier} cursorGlow={exp.cursorGlow} />
+          <>
+            {/* Photo mode — the licensed photo renders BEHIND the drawn
+                scene (worker crew, dust, embers above it). If it fails to
+                load or Save-Data/2g is on, mediaFailed flips and the full
+                code-generated scene takes over seamlessly. */}
+            {exp.heroMode === "photo" && exp.heroMedia && !mediaFailed && (
+              <HeroMedia media={exp.heroMedia} onFail={() => setMediaFailed(true)} />
+            )}
+            <HeroScene
+              tier={tier}
+              cursorGlow={exp.cursorGlow}
+              photoBackdrop={exp.heroMode === "photo" && !mediaFailed}
+            />
+          </>
         ) : (
           <Dust />
         )}
@@ -238,9 +252,11 @@ export function HomeClient({
           aria-hidden="true"
         />
 
-        {/* Option B upgrade slot — licensed photo/video, falls back to scene */}
-        {!exp.cinematicHero || exp.heroMode === "scene" || !exp.heroMedia || mediaFailed ? null : (
-          <HeroMediaLayer media={exp.heroMedia} mode={exp.heroMode} onFail={() => setMediaFailed(true)} />
+        {/* Option B video slot — replaces the scene above; photos are
+            handled behind the scene via <HeroMedia />. */}
+        {!exp.cinematicHero || exp.heroMode !== "video" || !exp.heroMedia || mediaFailed
+          ? null : (
+          <HeroMediaLayer media={exp.heroMedia} onFail={() => setMediaFailed(true)} />
         )}
 
         <div className="relative z-10 flex max-w-4xl flex-col items-center gap-6">

@@ -18,6 +18,14 @@ const SHIPPED_CONCEPT: LogoConcept = 4;
 
 export function Logo({ compact = false }: { compact?: boolean }) {
   return (
-    <LogoFull size={compact ? 30 : 34} concept={SHIPPED_CONCEPT} />
+    /* Navbar lockup: the mark was 34/30px — too small to read the girder
+       detail at a glance (and invisible over a photo backdrop). 44/38 with
+       a soft shadow keeps it crisp on any hero, photo or scene. */
+    <LogoFull
+      size={compact ? 38 : 44}
+      concept={SHIPPED_CONCEPT}
+      wordmarkClassName="text-[1.2rem] sm:text-[1.35rem]"
+      className="drop-shadow-[0_2px_10px_rgba(0,0,0,0.35)]"
+    />
   );
 }

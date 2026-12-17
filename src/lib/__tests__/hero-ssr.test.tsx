@@ -67,13 +67,21 @@ describe("hero headline — server HTML fallback", () => {
     // = 2 renderings); the real text is ONE sr-only sibling — so the h1
     // reads cleanly and copy-paste never triples the word.
     expect((html.match(/sr-only/g) ?? []).length).toBe(2); // EN word + AM line
-    expect((html.match(/>strength</g) ?? []).length).toBe(3); // sizer + animated + sr-only
   });
 
-  it("reserved-width sizer keeps the longest word in the HTML (zero CLS by construction)", () => {
+  it("keeps the bare word in the invisible reserved-width sizer (zero CLS by construction)", () => {
     const html = render();
     const longest = DEFAULT_SLOGANS.reduce((a, b) => (b.en.length > a.en.length ? b : a)).en;
-    expect(html).toContain(longest); // invisible sizer span
+    expect(html).toContain(`>${longest}</span>`); // invisible sizer span
+  });
+
+  it("hugs the sentence period to the rotating word — never a stray dot (reserved-width fix)", () => {
+    const html = render();
+    // The period is rendered INSIDE the animated word span, so it sits
+    // right after the current word ("future.") and slides with it.
+    expect((html.match(/>strength\.<\/span>/g) ?? []).length).toBe(2); // animated + sr-only
+    // There is no period-only span floating after the reserved-width box.
+    expect(html).not.toContain("<span>.</span>");
   });
 
   it("dict fallback headline equals the first enabled slogan composition", () => {

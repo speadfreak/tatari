@@ -108,20 +108,24 @@ export function Navbar({ user }: { user: NavUser }) {
             </button>
 
             {user ? (
+              /* Single dashboard button — the old outline + filled pair
+                  both read "My dashboard", which looked broken. */
               <Link href={dashboardHref} className="hidden lg:block">
-                <Button variant="outline" size="sm">
+                <Button size="sm">
                   <UserRound className="size-4" aria-hidden="true" />
                   {t("nav.dashboard")}
                 </Button>
               </Link>
             ) : (
-              <Link href="/login" className="hidden lg:block">
-                <Button variant="ghost" size="sm">{t("nav.login")}</Button>
-              </Link>
+              <>
+                <Link href="/login" className="hidden lg:block">
+                  <Button variant="ghost" size="sm">{t("nav.login")}</Button>
+                </Link>
+                <Link href="/register" className="hidden lg:block">
+                  <Button size="sm">{t("nav.register")}</Button>
+                </Link>
+              </>
             )}
-            <Link href={user ? dashboardHref : "/register"} className="hidden lg:block">
-              <Button size="sm">{user ? t("nav.dashboard") : t("nav.register")}</Button>
-            </Link>
 
             {/* Mobile menu */}
             <button onClick={() => setOpen(true)} aria-label="Menu" className="pressable grid size-11 place-items-center rounded-full border border-line text-ink lg:hidden">

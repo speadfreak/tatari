@@ -2,15 +2,18 @@ import { prisma, safeDb, isDbConfigured } from "@/lib/db";
 import {
   getHeroSlogans,
   getSectionTaglines,
+  parseHeroMedia,
   HERO_SLOGANS_KEY,
   SECTION_TAGLINES_KEY,
 } from "@/lib/experience";
-import { toggleFeatureFlagAction, setExperienceSettingsAction } from "@/actions/admin";
+import { BUNDLED_HERO_MEDIA } from "@/lib/hero-bundle";
+import { toggleFeatureFlagAction, setExperienceSettingsAction, resetHeroMediaAction } from "@/actions/admin";
 import { getFees } from "@/lib/fees";
 import { Badge, Card, EmptyState } from "@/components/ui/primitives";
 import { FeesForm } from "@/components/admin/fees-form";
 import { SlogansEditor } from "@/components/admin/slogans-editor";
 import { SectionTaglinesForm } from "@/components/admin/section-taglines-form";
+import { HeroMediaFields } from "@/components/admin/hero-media-fields";
 import { formatDate } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
@@ -33,6 +36,7 @@ export default async function AdminSettingsPage() {
     prisma.platformSetting.findMany({ where: { key: { in: ["hero_mode", "hero_media", "motion_quality"] } } }),
   )) ?? [];
   const settings = new Map(settingRows.map((s) => [s.key, s.value]));
+  const storedMedia = parseHeroMedia(settings.get("hero_media"));
   const history = (await safeDb(() =>
     prisma.auditLog.findMany({ where: { entity: { in: ["PlatformSetting", "FeatureFlag"] } }, orderBy: { createdAt: "desc" }, take: 10 }),
   )) ?? [];
@@ -91,56 +95,56 @@ export default async function AdminSettingsPage() {
         <p className="text-sm font-semibold">Experience (cinematic homepage)</p>
         <p className="mt-1 text-xs leading-relaxed text-muted">
           Controls the preloader, hero mode and motion quality. Toggles live in the feature flags above
-          (preloader_enabled, cinematic_hero, day_sequence, category_marquee, cursor_glow). photo/video hero modes
-          require licensed media with credit + license recorded — without them the code-generated scene is shown and
-          nothing fake is promised. License details must also be recorded in /docs/MEDIA_CREDITS.md.
+          (preloader_enabled, cinematic_hero, day_sequence, category_marquee, cursor_glow). The default hero
+          mode is <strong>photo</strong>: the bundled licensed pack (photographer Iwad22, CC BY-SA 4.0, Addis
+          Ababa construction — AVIF/WebP at 1920/1080, a phone crop and a blur placeholder) sits behind the
+          drawn scene, and the scene falls back automatically on Save-Data / 2g / load errors. A custom
+          media URL below overrides the bundled pack; media without credit + license is refused. License
+          details must also be recorded in /docs/MEDIA_CREDITS.md.
         </p>
         {!isDbConfigured() ? (
           <EmptyState title="Database not connected" body="Experience settings require a live database." />
         ) : (
-          <form action={setExperienceSettingsAction} className="mt-4 grid gap-4 sm:grid-cols-2">
-            <label className="block text-sm">
-              <span className="mb-1.5 block font-medium">Hero mode</span>
-              <select name="hero_mode" defaultValue={settings.get("hero_mode") ?? "scene"} className="h-11 w-full rounded-xl border border-line bg-surface px-4 text-sm">
-                <option value="scene">scene — code-generated cinematic scene (default)</option>
-                <option value="photo">photo — licensed photo with Ken Burns zoom</option>
-                <option value="video">video — licensed 8–12s seamless loop</option>
-              </select>
-            </label>
-            <label className="block text-sm">
-              <span className="mb-1.5 block font-medium">Motion quality</span>
-              <select name="motion_quality" defaultValue={settings.get("motion_quality") ?? "auto"} className="h-11 w-full rounded-xl border border-line bg-surface px-4 text-sm">
-                <option value="auto">auto — detected per device</option>
-                <option value="high">high — full layers, canvas atmosphere, cursor glow</option>
-                <option value="medium">medium — reduced particles</option>
-                <option value="low">low — static gradient + one SVG layer</option>
-              </select>
-            </label>
-            <label className="block text-sm sm:col-span-2">
-              <span className="mb-1.5 block font-medium">Hero media URL (only for photo/video modes)</span>
-              <input name="hero_media_url" type="url" placeholder="https://…" className="h-11 w-full rounded-xl border border-line bg-surface px-4 text-sm" />
-            </label>
-            <label className="block text-sm">
-              <span className="mb-1.5 block font-medium">Poster image URL (video mode)</span>
-              <input name="hero_media_poster" type="url" placeholder="https://…" className="h-11 w-full rounded-xl border border-line bg-surface px-4 text-sm" />
-            </label>
-            <label className="block text-sm">
-              <span className="mb-1.5 block font-medium">Credit (required for any media)</span>
-              <input name="hero_media_credit" placeholder="Photographer / videographer" className="h-11 w-full rounded-xl border border-line bg-surface px-4 text-sm" />
-            </label>
-            <label className="block text-sm">
-              <span className="mb-1.5 block font-medium">License (required for any media)</span>
-              <input name="hero_media_license" placeholder="e.g. Pexels License / CC0 / own footage" className="h-11 w-full rounded-xl border border-line bg-surface px-4 text-sm" />
-            </label>
-            <div className="flex items-end sm:col-span-2">
-              <button className="h-11 rounded-full bg-gold px-6 text-sm font-medium text-[#171105] hover:bg-gold-deep">
-                Save experience settings
-              </button>
-              {settings.get("hero_media") && (
-                <Badge tone="green" className="ms-3">media configured</Badge>
-              )}
-            </div>
-          </form>
+          <>
+            <form action={setExperienceSettingsAction} className="mt-4 grid gap-4 sm:grid-cols-2">
+              <label className="block text-sm">
+                <span className="mb-1.5 block font-medium">Hero mode</span>
+                <select name="hero_mode" defaultValue={settings.get("hero_mode") ?? "photo"} className="h-11 w-full rounded-xl border border-line bg-surface px-4 text-sm">
+                  <option value="photo">photo — licensed photo behind the cinematic scene (default)</option>
+                  <option value="scene">scene — code-generated cinematic scene only</option>
+                  <option value="video">video — licensed 8–12s seamless loop (requires a video URL below)</option>
+                </select>
+              </label>
+              <label className="block text-sm">
+                <span className="mb-1.5 block font-medium">Motion quality</span>
+                <select name="motion_quality" defaultValue={settings.get("motion_quality") ?? "auto"} className="h-11 w-full rounded-xl border border-line bg-surface px-4 text-sm">
+                  <option value="auto">auto — detected per device</option>
+                  <option value="high">high — full layers, canvas atmosphere, cursor glow</option>
+                  <option value="medium">medium — reduced particles</option>
+                  <option value="low">low — static gradient + one SVG layer</option>
+                </select>
+              </label>
+              <HeroMediaFields stored={storedMedia} />
+              <div className="flex flex-wrap items-center gap-3 sm:col-span-2">
+                <button className="h-11 rounded-full bg-gold px-6 text-sm font-medium text-[#171105] hover:bg-gold-deep">
+                  Save experience settings
+                </button>
+                <Badge tone={storedMedia ? "green" : "muted"}>
+                  {storedMedia ? "custom media override active" : "bundled licensed pack active"}
+                </Badge>
+                <span className="text-xs text-muted">
+                  current: {storedMedia ? storedMedia.url : BUNDLED_HERO_MEDIA.url}
+                </span>
+              </div>
+            </form>
+            {storedMedia && (
+              <form action={resetHeroMediaAction} className="mt-3">
+                <button className="h-9 rounded-full border border-line px-4 text-xs text-muted hover:border-red hover:text-red">
+                  Remove override — back to the bundled licensed pack
+                </button>
+              </form>
+            )}
+          </>
         )}
       </Card>
 

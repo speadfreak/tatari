@@ -79,9 +79,18 @@ const LazyAtmosphere = React.lazy(() => import("@/components/hero/atmosphere"));
 export function HeroScene({
   tier,
   cursorGlow,
+  photoBackdrop = false,
 }: {
   tier: MotionTier;
   cursorGlow: boolean;
+  /** Photo mode: a licensed <HeroMedia /> photo renders BEHIND the scene
+      (parent renders it first), so the sky gradients, drawn sun, skyline
+      and cranes would fight the photograph — they are skipped here, while
+      the SVG worker crew, canvas dust/embers, tibeb ring, god-rays and
+      vignette stay alive ABOVE the photo. Falls back to the full drawn
+      scene automatically when the parent unmounts the photo (Save-Data,
+      load error). */
+  photoBackdrop?: boolean;
 }) {
   const pointerFine = useMediaQuery(POINTER_FINE);
   const enabled = tier !== "low";
@@ -208,8 +217,13 @@ export function HeroScene({
     <>
       <div ref={sceneRef} className="absolute inset-0">
         {!enabled ? (
-          /* LOW TIER — static gradient + one SVG layer (the worker crew). */
-          <div className={`absolute inset-0 overflow-hidden ${sky("low")}`} aria-hidden="true">
+          /* LOW TIER — static layer + one SVG layer (the worker crew).
+             In photo mode the background is the licensed photo, so the
+             drawn sky gradient is skipped. */
+          <div
+            className={`absolute inset-0 overflow-hidden ${photoBackdrop ? "" : sky("low")}`}
+            aria-hidden="true"
+          >
             <div className="absolute inset-0" />
             <div className="absolute inset-x-0 bottom-0 h-[42%] opacity-90">
               <WorkerCrew className="h-full w-full" />
@@ -218,55 +232,65 @@ export function HeroScene({
           </div>
         ) : (
           <motion.div className="absolute inset-0 overflow-hidden" aria-hidden="true" style={{ scale: sceneScale }}>
-      {/* 1 — SKY: crossfading gradients tied to scroll (work-day metaphor) */}
-      <motion.div
-        className={`absolute inset-0 ${sky("dawn")}`}
-        style={{ opacity: dawnOpacity }}
-      />
-      <motion.div
-        className={`absolute inset-0 ${sky("golden")}`}
-        style={{ opacity: goldenOpacity }}
-      />
-      <motion.div
-        className={`absolute inset-0 ${sky("dusk")}`}
-        style={{ opacity: duskOpacity }}
-      />
+      {/* 1 — SKY: crossfading gradients tied to scroll (work-day metaphor).
+          Skipped in photo mode — the licensed photo IS the sky; only the
+          living layers (crew, dust, embers, ring, rays, vignette) draw. */}
+      {!photoBackdrop && (
+        <>
+          <motion.div
+            className={`absolute inset-0 ${sky("dawn")}`}
+            style={{ opacity: dawnOpacity }}
+          />
+          <motion.div
+            className={`absolute inset-0 ${sky("golden")}`}
+            style={{ opacity: goldenOpacity }}
+          />
+          <motion.div
+            className={`absolute inset-0 ${sky("dusk")}`}
+            style={{ opacity: duskOpacity }}
+          />
 
-      {/* SUN — rises as you scroll (idle float on the inner disc) */}
-      <motion.div
-        className="absolute bottom-[16%] left-[16%] size-[24vmin]"
-        style={{ y: sunY, opacity: sunGlow }}
-      >
-        <div className="sun-idle absolute inset-0 rounded-full bg-[radial-gradient(50%_50%_at_50%_50%,rgba(244,196,48,0.95),rgba(232,140,23,0.35)_55%,transparent_72%)] blur-[6px]" />
-        <div className="absolute inset-[26%] rounded-full bg-[radial-gradient(50%_50%_at_50%_50%,rgba(252,214,110,0.9),rgba(232,163,23,0.25)_70%,transparent_78%)] blur-md" />
-      </motion.div>
+          {/* SUN — rises as you scroll (idle float on the inner disc) */}
+          <motion.div
+            className="absolute bottom-[16%] left-[16%] size-[24vmin]"
+            style={{ y: sunY, opacity: sunGlow }}
+          >
+            <div className="sun-idle absolute inset-0 rounded-full bg-[radial-gradient(50%_50%_at_50%_50%,rgba(244,196,48,0.95),rgba(232,140,23,0.35)_55%,transparent_72%)] blur-[6px]" />
+            <div className="absolute inset-[26%] rounded-full bg-[radial-gradient(50%_50%_at_50%_50%,rgba(252,214,110,0.9),rgba(232,163,23,0.25)_70%,transparent_78%)] blur-md" />
+          </motion.div>
+        </>
+      )}
 
       {/* GOD RAYS + atmosphere fog/embers canvas */}
-      <div className="god-rays absolute inset-0" aria-hidden="true" />
+      <div className={`god-rays absolute inset-0 ${photoBackdrop ? "opacity-40" : ""}`} aria-hidden="true" />
       {atmoOn && (
         <React.Suspense fallback={null}>
           <LazyAtmosphere tier={tier === "high" ? "high" : "medium"} />
         </React.Suspense>
       )}
 
-      {/* 2 — FAR: Addis skyline + Entoto hills (slow drift + lag) */}
-      <motion.div className="absolute inset-x-0 bottom-0 h-[44vh]" style={{ y: farLag }}>
-        <motion.div
-          className="absolute inset-x-[-3%] bottom-0 h-full opacity-70 will-change-transform"
-          style={{ x: farX }}
-        >
-          <div className="skyline-drift h-full w-full">
-            <AddisSkyline className="h-full w-full" />
-          </div>
-        </motion.div>
-      </motion.div>
+      {/* 2+3 — FAR/MID: Addis skyline + cranes (drawn scene only — they
+          would fight the real photograph in photo mode). */}
+      {!photoBackdrop && (
+        <>
+          <motion.div className="absolute inset-x-0 bottom-0 h-[44vh]" style={{ y: farLag }}>
+            <motion.div
+              className="absolute inset-x-[-3%] bottom-0 h-full opacity-70 will-change-transform"
+              style={{ x: farX }}
+            >
+              <div className="skyline-drift h-full w-full">
+                <AddisSkyline className="h-full w-full" />
+              </div>
+            </motion.div>
+          </motion.div>
 
-      {/* 3 — MID: cranes + scaffolding (swinging arms, pulsing lights) */}
-      <motion.div className="absolute inset-x-0 bottom-0 h-[52vh]" style={{ y: midLag }}>
-        <motion.div className="absolute inset-x-[-2%] bottom-0 h-full opacity-90 will-change-transform" style={{ x: midX }}>
-          <CranesMid className="h-full w-full" />
-        </motion.div>
-      </motion.div>
+          <motion.div className="absolute inset-x-0 bottom-0 h-[52vh]" style={{ y: midLag }}>
+            <motion.div className="absolute inset-x-[-2%] bottom-0 h-full opacity-90 will-change-transform" style={{ x: midX }}>
+              <CranesMid className="h-full w-full" />
+            </motion.div>
+          </motion.div>
+        </>
+      )}
 
       {/* 4 — NEAR: worker silhouettes (idle breathing + lag) */}
       <motion.div className="absolute inset-x-0 bottom-0 h-[46vh]" style={{ y: nearLag }}>
@@ -331,15 +355,15 @@ function CursorGlow() {
   );
 }
 
-/* ---------- Option B upgrade slot: licensed photo/video hero ---------- */
+/* ---------- Option B upgrade slot: licensed video hero ----------
+   Photo mode is handled by <HeroMedia /> (src/components/hero/hero-media.tsx),
+   which renders BEHIND the drawn scene; video replaces the scene outright. */
 
 export function HeroMediaLayer({
   media,
-  mode,
   onFail,
 }: {
   media: HeroMedia;
-  mode: "photo" | "video";
   onFail: () => void;
 }) {
   const [ready, setReady] = React.useState(false);
@@ -353,31 +377,19 @@ export function HeroMediaLayer({
 
   return (
     <div className="absolute inset-0 overflow-hidden" aria-hidden="true">
-      {mode === "video" ? (
-        <video
-          className={`cover-fade size-full object-cover transition-opacity duration-700 ${ready ? "opacity-80" : "opacity-0"}`}
-          autoPlay
-          muted
-          loop
-          playsInline
-          preload="metadata"
-          poster={media.poster || undefined}
-          onCanPlay={() => setReady(true)}
-          onError={onFail}
-        >
-          <source src={media.url} />
-        </video>
-      ) : (
-        <img
-          src={media.url}
-          alt=""
-          className={`ken-burns cover-fade size-full object-cover transition-opacity duration-700 ${ready ? "opacity-80" : "opacity-0"}`}
-          loading="eager"
-          decoding="async"
-          onLoad={() => setReady(true)}
-          onError={onFail}
-        />
-      )}
+      <video
+        className={`cover-fade size-full object-cover transition-opacity duration-700 ${ready ? "opacity-80" : "opacity-0"}`}
+        autoPlay
+        muted
+        loop
+        playsInline
+        preload="metadata"
+        poster={media.poster || undefined}
+        onCanPlay={() => setReady(true)}
+        onError={onFail}
+      >
+        <source src={media.url} />
+      </video>
       {/* readability + brand cohesion over media (theme-aware fade) */}
       <div
         className="absolute inset-0"

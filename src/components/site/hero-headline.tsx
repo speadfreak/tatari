@@ -101,27 +101,33 @@ export function HeroHeadline({
         {isAm ? (
           <>
             <span>{leadAm}</span>{" "}
-            <RotatingWord word={current.am} sizer={longestAm} intro={intro} reduced={reduced} />
-            <span> {tailAm}</span>
+            <RotatingWord
+              word={current.am}
+              sizer={longestAm}
+              tail={" " + tailAm}
+              intro={intro}
+              reduced={reduced}
+            />
           </>
         ) : (
           <>
             <SplitLead text={leadEn} intro={intro} />
-            <RotatingWord word={current.en} sizer={longestEn} intro={intro} reduced={reduced} />
-            <span>.</span>
+            <RotatingWord word={current.en} sizer={longestEn} tail={"."} intro={intro} reduced={reduced} />
           </>
         )}
       </h1>
 
       {/* Amharic line — rotates in sync with the headline. Hidden in the
           Amharic locale where the h1 itself is already the Amharic sentence
-          (avoids the old duplicate). */}
+          (avoids the old duplicate). Breathing room above (mt) keeps it off
+          the headline's descenders and gives the gold underline air so it
+          never touches the text above it. */}
       {!isAm && (
         <motion.p
           initial={false}
           animate={intro ? { opacity: 1 } : { opacity: 0 }}
           transition={{ duration: 0.7, delay: 0.7 }}
-          className="flex flex-col items-center gap-2"
+          className="mt-6 flex flex-col items-center gap-3.5 sm:mt-8"
           lang="am"
         >
           <span className="font-ethiopic text-xl text-gold/90">
@@ -179,19 +185,31 @@ function SplitLead({ text, intro }: { text: string; intro: boolean }) {
 function RotatingWord({
   word,
   sizer,
+  tail = "",
   intro,
   reduced,
   subtle = false,
 }: {
   word: string;
   sizer: string;
+  /** Trailing punctuation / sentence tail rendered INSIDE the word box,
+      hugging the current word — the reserved-width sizer only reserves
+      space for the longest word itself, so a period or Amharic tail
+      placed outside would float far right of short words (the "stray
+      dot" bug). Inside, it slides with the word and always sits tight. */
+  tail?: string;
   intro: boolean;
   reduced: boolean;
   subtle?: boolean;
 }) {
   if (reduced) {
     // Reduced motion: the first word, static — identical to SSR HTML.
-    return <span className={subtle ? "" : "inline-block align-bottom"}>{word}</span>;
+    return (
+      <span className={subtle ? "" : "inline-block align-bottom"}>
+        {word}
+        {tail}
+      </span>
+    );
   }
   return (
     <>
@@ -220,13 +238,17 @@ function RotatingWord({
             transition={{ duration: 0.55, ease: EASE }}
           >
             {word}
+            {tail}
           </motion.span>
         </AnimatePresence>
       </motion.span>
       {/* The single real text node — what screen readers read and what the
           reduced-motion build shows; never duplicated inside the swap layer,
           so copy-paste of the headline stays clean. */}
-      <span aria-live="off" className={reduced ? "" : "sr-only"}>{word}</span>
+      <span aria-live="off" className={reduced ? "" : "sr-only"}>
+        {word}
+        {tail}
+      </span>
     </>
   );
 }

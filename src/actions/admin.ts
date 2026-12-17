@@ -155,9 +155,22 @@ export async function setExperienceSettingsAction(formData: FormData): Promise<v
   const mediaCredit = String(formData.get("hero_media_credit") ?? "").trim();
   const mediaLicense = String(formData.get("hero_media_license") ?? "").trim();
   if (mediaUrl && mediaCredit && mediaLicense) {
+    // Optional responsive variants — when provided they upgrade the media
+    // slot to AVIF/WebP srcsets + a separate phone crop + blur placeholder.
+    // All optional: a single URL works and object-cover handles phones.
+    const s = (k: string) => String(formData.get(k) ?? "").trim();
     updates.push({
       key: "hero_media",
-      value: JSON.stringify({ url: mediaUrl, poster: mediaPoster, credit: mediaCredit, license: mediaLicense }),
+      value: JSON.stringify({
+        url: mediaUrl,
+        poster: mediaPoster,
+        credit: mediaCredit,
+        license: mediaLicense,
+        avif: s("hero_media_avif") || undefined,
+        webp: s("hero_media_webp") || undefined,
+        portraitUrl: s("hero_media_portrait") || undefined,
+        sourceUrl: s("hero_media_source") || undefined,
+      }),
     });
   }
 
@@ -171,6 +184,20 @@ export async function setExperienceSettingsAction(formData: FormData): Promise<v
     );
   }
   await audit({ action: "CONFIG", entity: "PlatformSetting", entityId: "experience", actorId: g.user.id, after: Object.fromEntries(updates.map((u) => [u.key, u.value])), ip: g.ip });
+  revalidatePath("/admin/settings");
+  revalidatePath("/");
+}
+
+/**
+ * Remove the hero media override — the bundled licensed photo pack
+ * (src/lib/hero-bundle.ts, CC BY-SA 4.0, docs/MEDIA_CREDITS.md) takes
+ * over again. History-tracked like every experience change.
+ */
+export async function resetHeroMediaAction(): Promise<void> {
+  const g = await guard("admin.settings");
+  if (!g) return;
+  await safeDb(() => prisma.platformSetting.deleteMany({ where: { key: "hero_media" } }));
+  await audit({ action: "CONFIG", entity: "PlatformSetting", entityId: "hero_media", actorId: g.user.id, after: { reset: "bundled licensed pack" }, ip: g.ip });
   revalidatePath("/admin/settings");
   revalidatePath("/");
 }
