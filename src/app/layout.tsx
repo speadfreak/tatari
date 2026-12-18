@@ -20,11 +20,11 @@ const APP_URL = process.env.APP_URL ?? "http://localhost:3000";
 export const metadata: Metadata = {
   metadataBase: new URL(APP_URL),
   title: {
-    default: "Tatari (ታታሪ) — Your skill is your treasure.",
+    default: "Tatari (ታታሪ) — Your skill is your strength.",
     template: "%s | Tatari",
   },
   description:
-    "Your skill is your treasure. Tatari connects Ethiopia's skilled workers, businesses and customers in one trusted marketplace. Verified skills, real opportunities, fair work — launching in Addis Ababa.",
+    "Your skill is your strength. Tatari connects Ethiopia's skilled workers, businesses and customers in one trusted marketplace. Verified skills, real opportunities, fair work — launching in Addis Ababa.",
   keywords: ["Tatari", "ታታሪ", "Ethiopia jobs", "Addis Ababa workers", "skilled workforce", "hire workers Ethiopia", "book professionals Addis Ababa"],
   authors: [{ name: "Joseph James", url: APP_URL }],
   creator: "Joseph James",
@@ -35,13 +35,13 @@ export const metadata: Metadata = {
     alternateLocale: "am_ET",
     url: APP_URL,
     siteName: "Tatari (ታታሪ)",
-    title: "Tatari (ታታሪ) — Your skill is your treasure.",
-    description: "Your skill is your treasure · ችሎታዎ ሀብትዎ ነው። — the unified skilled-workforce and services marketplace of Ethiopia. Launching in Addis Ababa.",
+    title: "Tatari (ታታሪ) — Your skill is your strength.",
+    description: "Your skill is your strength · ችሎታዎ ጥንካሬዎ ነው። — the unified skilled-workforce and services marketplace of Ethiopia. Launching in Addis Ababa.",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Tatari (ታታሪ) — Your skill is your treasure.",
-    description: "Your skill is your treasure · ችሎታዎ ሀብትዎ ነው። — Ethiopia's unified skilled-workforce & services marketplace.",
+    title: "Tatari (ታታሪ) — Your skill is your strength.",
+    description: "Your skill is your strength · ችሎታዎ ጥንካሬዎ ነው። — Ethiopia's unified skilled-workforce & services marketplace.",
   },
   icons: {
     icon: [
@@ -49,7 +49,7 @@ export const metadata: Metadata = {
       { url: "/icon.svg", type: "image/svg+xml" },
     ],
     apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
-    other: [{ rel: "mask-icon", url: "/safari-pinned-tab.svg", color: "#E8A317" }],
+    other: [{ rel: "mask-icon", url: "/safari-pinned-tab.svg", color: "#D9A321" }],
   },
   manifest: "/manifest.webmanifest",
   robots: { index: true, follow: true },

@@ -2,9 +2,9 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Tatari ታታሪ — Your skill is your treasure.",
+    name: "Tatari ታታሪ — Your skill is your strength.",
     short_name: "Tatari",
-    description: "Your skill is your treasure · ችሎታዎ ሀብትዎ ነው። — the unified skilled-workforce and services marketplace of Ethiopia.",
+    description: "Your skill is your strength · ችሎታዎ ጥንካሬዎ ነው። — the unified skilled-workforce and services marketplace of Ethiopia.",
     start_url: "/",
     scope: "/",
     display: "standalone",

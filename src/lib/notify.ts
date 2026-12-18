@@ -20,7 +20,7 @@ export interface EmailChannel {
    communications carry the brand line in both languages. Single source:
    keep in sync with common.tagline in the i18n dictionaries and
    docs/BRAND_GUIDELINES.md. */
-export const BRAND_EMAIL_TAGLINE = "Your skill is your treasure. · ችሎታዎ ሀብትዎ ነው።";
+export const BRAND_EMAIL_TAGLINE = "Your skill is your strength. · ችሎታዎ ጥንካሬዎ ነው።";
 export function withBrandFooter(body: string): string {
   return body.trim().length > 0 ? `${body.trim()}\n\n—\nTatari (ታታሪ) · ${BRAND_EMAIL_TAGLINE}` : `Tatari (ታታሪ) · ${BRAND_EMAIL_TAGLINE}`;
 }

@@ -5,7 +5,7 @@ import { HomeClient, type FeaturedJob, type FeaturedWorker } from "@/components/
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Tatari (ታታሪ) — Your skill is your treasure. | ችሎታዎ ሀብትዎ ነው።",
+  title: "Tatari (ታታሪ) — Your skill is your strength. | ችሎታዎ ጥንካሬዎ ነው።",
   description:
     "The unified skilled-workforce and services marketplace of Ethiopia. Workers register free, employers hire verified talent, customers book trusted pros. Launching in Addis Ababa.",
   alternates: { canonical: "/" },

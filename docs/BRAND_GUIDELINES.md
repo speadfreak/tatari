@@ -7,94 +7,106 @@
 
 ## 1. The story of the mark
 
-**Concept 4 — "Girder Sunrise" (shipped default, v2 refinement, 2026-12)**
+**v3 — "Solar Orbit" (official identity, 2026-12)**
 
-A bold, geometric **T** for Tatari, drawn as a **real steel girder**: the
-crossbar is a beam with **chamfered ends**, the stem is a bolder web, and the
-stem lands on a **chamfered base flange** — a foundation plate. The sun is a
-**stepped half-disc** (two tiers, a Lalibela-step profile) rising from behind
-the beam, crowned by **five short rays** that stay legible at 16 px. Under
-the base runs a thin **green/gold/red foundation stripe** — the only flag
-reference, quiet by design.
+A custom, geometrically constructed **T monogram**: a monumental chamfered
+crossbar (the horizon beam) over a bold architectural stem. A **rising sun** —
+a half-disc sitting exactly on that beam, crowned by **five geometric rays** —
+carries opportunity, hope and new beginnings. A refined **orbital ring** wraps
+the stem and carries a single **Lalibela-diamond node**: workers, businesses
+and customers orbiting one connected marketplace. It is deliberately
+subordinate to the monogram. Under the base, three **tibeb ticks** —
+green/gold/red, the Ethiopian weaving border motif — root the identity without
+ever becoming a flag.
 
-One mark, three readings, in order:
+One mark, four readings, in order:
 
-1. **Effort and craft** — a girder on its flange: something built, something carried.
-2. **Rising opportunity** — a sunrise over the horizon of a workday.
-3. **Ethiopian roots** — the stepped sun and the foundation stripe, never a flag explosion.
+1. **The hardworking one** — ታታሪ: a monumental T, architectural and premium.
+2. **Rising opportunity** — the sun on the horizon of hard work.
+3. **The connected ecosystem** — one orbit, one marketplace, one node that is *you*.
+4. **Ethiopian roots** — the tibeb base, quiet by design.
 
-**ታታሪ** means "the hardworking one". The mark says the same thing without a word.
-
-*(v1 "Rising Beam" is kept as concept 1 for comparison; "ታ Sun-Hand",
-"Diamond Gate" and the v2 alternates "Crested Girder" / "Twin Flange" remain
-available — see `/brand-preview`. Switching the entire site to another
-concept is a one-line change in `src/components/site/logo.tsx`.)*
+The wordmark is real vector lettering extracted from the self-hosted fonts —
+Space Grotesk 700 for **TATARI**, Noto Sans Ethiopic 700 for **ታታሪ**
+(`scripts/build-wordmark.py` → `src/components/brand/wordmark-paths.ts`) — so
+the lockup never depends on a font being installed and stays crisp at every
+resolution.
 
 ## 2. Construction
 
 - Canvas: **64 × 64 units**, 0.5-unit snapping (strict grid).
-- Chamfers: **3 units** on the crossbar, **2.5** on the base flange — steel
-  end-cuts, never rounded pills.
-- Stepped sun: lower tier x 22→42 at y 18→22, dome r = 7 centred at (32, 18);
-  apex at y = 11. Rays: 5 rects, 3 × 4 units, fanned ±60° about the sun centre.
-- Thinnest element: the **foundation stripe** (2 units) — it sits directly on
-  the grid and survives 16 px.
-- No gradients inside the mark. No drop shadows. No strokes thinner than 2.
+- Crossbar (horizon beam): x 11→53 at y 20.5→27, chamfered bottom corners
+  (2.4 units); sharp top corners — the horizon is exact.
+- Stem: 7 units wide, y 27→49, monumental proportions (beam : stem = 6 : 1).
+- Sun: half-disc r = 6.5 centred at (32, 20.5), flat side on the beam.
+- Rays: 5 rects (3 × 3.8), fanned 0° / ±34° / ±68° about the sun centre.
+- Orbital ring: ellipse rx 14 / ry 4.8 centred on the stem (32, 38), tilted
+  −14°, stroke 1.5; the back half passes *behind* the monogram, the front half
+  wraps *in front* of it. One diamond node (1.9 units) rides the ring.
+- Tibeb base: three 3.2 × 2.6 ticks (green/gold/red) centred under the stem.
+- No gradients inside the mark. No drop shadows. Flat, one-color readable.
 
 ## 3. Color
 
 | Token | Hex | Use |
 | --- | --- | --- |
-| Gold (hero) | `#E8A317` | the sun + rays, primary accents |
-| Ethiopian green | `#1E9E5A` | foundation stripe, left segment only |
-| Warm red | `#D64A2F` | foundation stripe, right segment only |
-| Off-white ink | `#F4F1EA` | the girder on dark |
-| Charcoal | `#0B0D0C` | the girder on light / backgrounds |
+| Imperial Gold | `#D9A321` | the sun + rays + orbit; site `--gold` (dark theme) |
+| Deep imperial gold | `#B9830F` | gold on light surfaces (AA on paper) |
+| Ethiopian Green | `#087A49` | tibeb base, left tick |
+| Tibeb red | `#C23F27` | tibeb base, right tick |
+| Ivory | `#F4F1EA` | the monogram on dark |
+| Obsidian | `#101114` | the monogram on light; icon tiles |
 
-- **Full color:** ink girder + gold stepped sun + green/gold/red stripe (the
-  stripe is thin — accents only).
-- **Mono:** everything one color (white / black / gold / on-gold). The sun is
-  never rendered in a second color in mono use.
-- Light theme tokens swap gold for `#B9830F` (AA contrast on paper).
+- **Full color:** ivory (or obsidian) monogram + gold sun/orbit + tibeb ticks.
+- **Mono:** everything one color (white / black / gold / on-gold). The tibeb
+  ticks render in the same single color.
+- Site tokens keep their semantic `--green`/`--red` for UI states; the tibeb
+  accents above are brand constants of the mark itself.
 
 ## 4. Clear space & minimum sizes
 
-- Clear space: keep **¼ of the mark's width** (≥ 8 units at 32 px) free of any
-  element on all sides.
-- Minimum sizes: mark **16 px**, full lockup **96 px wide**, stacked lockup **64 px**.
-- Below 48 px use the **bold small-size variant** (thicker girder, rays
-  removed) — this is what `src/app/icon.svg` and the favicon ship.
+- Clear space: keep the **height of the sun disc** (≥ 13 units) free on all
+  sides.
+- Minimum sizes: mark **16 px**, full lockup **96 px wide**, stacked lockup
+  **64 px**.
+- Below 48 px use the **bold small-size variant** (rays + orbit dropped; sun +
+  beam + stem + tibeb base survive) — this is what `src/app/icon.svg` and the
+  favicon ship. The orbit is a large-size detail by design.
 
 ## 5. Variants (all in `public/brand/` and as React components)
 
 | File / component | Use |
 | --- | --- |
-| `tatari-mark.svg` · `<LogoMark />` | icon-only, color |
-| `tatari-mark-on-light.svg` | icon-only on paper backgrounds |
+| `tatari-mark.svg` · `<LogoMark />` | standalone emblem, color |
+| `tatari-mark-on-light.svg` | emblem on paper backgrounds |
 | `tatari-mark-mono-white/black/gold.svg` | one-color contexts |
 | `tatari-mark-on-gold.svg` | reversed on gold surfaces |
-| `<LogoFull />` | horizontal lockup: mark + TATARI + ታታሪ |
+| `tatari-logo-horizontal.svg` (+`-on-light`) | press/print horizontal lockup |
+| `tatari-logo-stacked.svg` | press/print stacked lockup |
+| `tatari-profile-icon.svg` | social media profile icon (square, obsidian) |
+| `<LogoFull />` | horizontal lockup: emblem + TATARI + ታታሪ |
 | `<LogoStacked />` | stacked lockup for splash / hero moments |
 | `<Wordmark />` | wordmark only |
-| `<LogoMark animated />` | draw-in animation (preloader, hero) |
+| `<LogoMark animated />` | reveal animation (preloader, hero) |
 | `<VerifiedBadge />` | diamond-frame trust mark (Lalibela lattice + check) |
 | `<TatariBadge level={n} />` | verification ladder in the forged-metal tile |
 
-Lockups are **code-first** (`src/components/brand/logo.tsx`) so they inherit
-theme tokens and animate; raw SVGs are exports for external use (print, press).
+Lockups are **code-first** (`src/components/brand/logo.tsx` + generated
+`wordmark-paths.ts`) so they inherit theme tokens and animate; raw SVGs are
+exports for external use (print, press, social).
 
 ## 6. Animated logo
 
-- **Draw-in** (`animated` prop): sun rises → rays fan out staggered → beam
-  draws in → stem grows down → flange lands → foundation stripe wipes
-  green/gold/red. Used in the preloader and splash moments. Runs on
-  transform/opacity only; fully disabled under `prefers-reduced-motion`.
-- **Navbar hover:** the sun lifts 1.5 px — calm, no bounce.
+- **Reveal** (`animated` prop): the sun rises onto the beam → rays stagger in
+  → the monogram settles → the tibeb base wipes green/gold/red → the orbit
+  draws itself around the stem → the node pops → the wordmark fades into
+  position. Runs once, transform/opacity only, fully disabled under
+  `prefers-reduced-motion`. No continuous animation anywhere.
 
 ## 6b. Tatari Verified — the diamond-frame badge
 
 - Nested **double lozenge** (the Lalibela lattice motif) framing a bold
-  verification check — original geometry on the same 64-unit grid.
+  verification check — the same diamond that rides the orbit of the mark.
 - Ships inside the forged-metal tile (`<TatariBadge />`, levels 0-4) and as
   a standalone inline mark (`<VerifiedBadge />`) next to names.
 - Level 0 renders a dashed lozenge with no check — honest absence.
@@ -103,15 +115,17 @@ theme tokens and animate; raw SVGs are exports for external use (print, press).
 
 - ✅ Use mono when the mark sits on photography or busy scenes.
 - ✅ Use the bold small-size variant below 48 px.
+- ✅ Keep the orbit thin — it must never overpower the monogram.
 - ❌ Never recolor the mark outside the token palette.
 - ❌ Never outline the mark, add bevels, shadows or glows.
 - ❌ Never rotate, skew or stretch; never add a flag color explosion.
 - ❌ Never rebuild the mark in a different grid — it is code-first for a reason.
+- ❌ Never render the wordmark as live text — use the vector paths.
 
 ## 8. Typography pairing
 
-- **Display / wordmark:** Space Grotesk (700, tracking +0.14em for the
-  wordmark) — engineered, geometric, reads "built".
+- **Display / wordmark source:** Space Grotesk (700; the vector wordmark bakes
+  in a fixed 3-unit tracking) — engineered, geometric, reads "built".
 - **Body:** Inter.
 - **Ethiopic:** Noto Sans Ethiopic — ታታሪ line and all Amharic text; line-height
   ≥ 1.7 for Ethiopic passages (see `globals.css`).
@@ -119,15 +133,15 @@ theme tokens and animate; raw SVGs are exports for external use (print, press).
 ## 9. Tone of voice
 
 - EN: plain, proud, concrete. Short sentences. Never corporate filler.
-- አማማርኛ: ተመሳሳይ ኃይል — ንጹህ፣ እኩዬ፣ ተነሳሽነት ያለው።
+- አማርኛ: ተመሳሳይ ኃይል — ንጹህ፣ እኩዬ፣ ተነሳሽነት ያለው።
 - Both languages always visible together in brand moments (lockups, OG, splash).
 
 ## 9b. Official brand tagline
 
-**"Your skill is your treasure." — ችሎታዎ ሀብትዎ ነው።** (effective 2026-12)
+**"Your skill is your strength." — ችሎታዎ ጥንካሬዎ ነው።** (locked; restored by the
+v3 identity brief, 2026-12)
 
-The official tagline replaces "Your skill is your strength." everywhere a
-single brand line is required:
+The official tagline ships everywhere a single brand line is required:
 
 - Site metadata (default title, description, OpenGraph, Twitter)
 - The generated OG image (`src/app/opengraph-image.tsx`)
@@ -135,6 +149,8 @@ single brand line is required:
 - Email footers (`withBrandFooter` in `src/lib/notify.ts`)
 - The preloader tagline (renders `common.tagline` from the i18n dictionaries)
 - The footer, always EN + አማርኛ together
+
+Secondary brand statement (print/press/OG eyebrow only): **WORK. GROW. ACHIEVE.**
 
 Rules:
 
@@ -173,7 +189,9 @@ the relevant cards. Native review status: docs/I18N_REVIEW.md.
 - `public/icons/maskable-512.png` — mark inside 80% safe zone
 - `public/icons/mstile-144.png` — Windows tile
 - `public/safari-pinned-tab.svg` — monochrome mask icon
-- `public/splash/*.png` — iOS startup images
+- `public/splash/*.png` — iOS startup images (emblem + TATARI + ታታሪ + tibeb)
 
-Regenerate: `npm run icons:generate`. Every asset is generated from one SVG —
+Static lockups: `node scripts/static-brand-svgs.mjs`.
+Wordmark regeneration: `python3 scripts/build-wordmark.py`.
+Icons: `npm run icons:generate`. Every asset is generated from one geometry —
 the brand never forks.

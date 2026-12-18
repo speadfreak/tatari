@@ -102,7 +102,7 @@ docs/                     # this documentation set
 
 - **i18n:** custom lightweight provider (React context + locale cookie), dictionaries in `src/lib/i18n/en.ts` and `am.ts`; switcher in the navbar; admin UI English-first with key Amharic labels.
 - **Motion:** Framer Motion for transitions, Lenis for smooth scrolling; both disable themselves under `prefers-reduced-motion` and `Save-Data`.
-- **Design:** dark smoky theme (bg `#0B0D0C`, gold `#E8A317`) plus light paper theme (`#FAF7F0`) with a toggle; tibeb-inspired SVG dividers; self-hosted Space Grotesk, Inter, Noto Sans Ethiopic.
+- **Design:** dark smoky theme (bg `#0B0D0C`, gold `#D9A321`) plus light paper theme (`#FAF7F0`) with a toggle; tibeb-inspired SVG dividers; self-hosted Space Grotesk, Inter, Noto Sans Ethiopic.
 
 ## 6. Data layer
 

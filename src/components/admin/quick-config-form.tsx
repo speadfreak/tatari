@@ -57,7 +57,7 @@ export function UrgencyFeeForm({ initial, canManage }: { initial: UrgencyFeeConf
   return (
     <form action={formAction} className="mt-4 grid gap-3 sm:grid-cols-3">
       <label className="flex items-center gap-2 text-sm sm:col-span-3">
-        <input type="checkbox" name="enabled" defaultChecked={initial.enabled} disabled={!canManage} className="accent-[#E8A317]" />
+        <input type="checkbox" name="enabled" defaultChecked={initial.enabled} disabled={!canManage} className="accent-[#D9A321]" />
         Enabled (employer pays; workers never pay)
       </label>
       <Field name="flatEtb" label="Flat fee (ETB)" value={String(initial.flatEtb)} disabled={!canManage} />

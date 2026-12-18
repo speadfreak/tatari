@@ -7,11 +7,11 @@ export const en = {
   common: {
     brand: "Tatari",
     brandEthiopic: "ታታሪ",
-    /* Official brand tagline — "Your skill is your treasure" (EN) and
-       ችሎታዎ ሀብትዎ ነው። (AM). Used in the footer, metadata, OG image, PWA
+    /* Official brand tagline — "Your skill is your strength" (EN) and
+       ችሎታዎ ጥንካሬዎ ነው። (AM). Used in the footer, metadata, OG image, PWA
        manifest, emails, preloader and docs/BRAND_GUIDELINES.md. */
-    tagline: "Your skill is your treasure.",
-    taglineAm: "ችሎታዎ ሀብትዎ ነው።",
+    tagline: "Your skill is your strength.",
+    taglineAm: "ችሎታዎ ጥንካሬዎ ነው።",
     search: "Search",
     apply: "Apply now",
     applied: "Applied",
@@ -736,7 +736,7 @@ export const en = {
     navServices: "Services",
     navChat: "Chat",
     navMenu: "Menu",
-    menuTagline: "Your skill is your treasure.",
+    menuTagline: "Your skill is your strength.",
     liteTitle: "Lite mode",
     liteDesc: "Turns off smoke, particles and heavy effects — faster on slow networks.",
     oneHandTitle: "One-handed mode",

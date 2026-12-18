@@ -1,0 +1,167 @@
+#!/usr/bin/env python3
+"""
+TATARI v3 wordmark extractor.
+
+Builds the path-based wordmarks for the Solar Orbit brand system from the
+same fonts the site self-hosts (so the logo and the UI share one voice):
+
+  - "TATARI"  from Space Grotesk wght=700 (site --font-display)
+  - "ታታሪ"    from Noto Sans Ethiopic wght=700 (site --font-ethiopic)
+
+Outputs:
+  scripts/brand-wordmark.json      — consumed by scripts/static-brand-svgs.mjs
+                                     and scripts/generate-icons.mjs (node)
+  src/components/brand/wordmark-paths.ts — consumed by the React logo kit
+
+Letterforms are converted to pure SVG paths (quadratic curves preserved),
+normalized to a cap height of 20 units (Latin) / 13 units (Ethiopic) on a
+matching baseline, with fixed tracking so the mark never depends on a
+font being installed.
+
+Run: python3 scripts/build-wordmark.py
+"""
+import json
+import os
+import urllib.request
+
+from fontTools.pens.boundsPen import BoundsPen
+from fontTools.pens.svgPathPen import SVGPathPen
+from fontTools.pens.transformPen import TransformPen
+from fontTools.misc.transform import Transform
+from fontTools.ttLib import TTFont
+from fontTools.varLib.instancer import instantiateVariableFont
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+CACHE = os.path.join(HERE, ".font-cache")
+os.makedirs(CACHE, exist_ok=True)
+
+LATIN_URL = (
+    "https://fonts.gstatic.com/s/spacegrotesk/v21/"
+    "V8mDoQDjQSkFtoMM3T6r8E7mPbF4Cw.woff2"
+)
+ETHIOPIC_URL = (
+    "https://fonts.gstatic.com/s/notosansethiopic/v50/"
+    "7cHAv50vjIepfJVOZZgcpQ5B9FBTH9KGNfhSTgtoow1KVnIv4gckut2Q.woff2"
+)
+
+LATIN_CAP = 20.0   # Latin wordmark cap height in brand units
+AMH_HEIGHT = 13.0  # Ethiopic wordmark height in brand units
+TRACKING = 3.0     # fixed letter gap in brand units (≈0.15 em at cap 20)
+
+
+def fetch(url: str, name: str) -> str:
+    dest = os.path.join(CACHE, name)
+    if not os.path.exists(dest) or os.path.getsize(dest) < 1000:
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+        with urllib.request.urlopen(req, timeout=30) as r:
+            data = r.read()
+        if len(data) < 1000:
+            raise RuntimeError(f"download too small: {name}")
+        with open(dest, "wb") as f:
+            f.write(data)
+        print(f"downloaded {name} ({len(data)//1024} KB)")
+    return dest
+
+
+def load_bold(url: str, name: str, axes: dict) -> TTFont:
+    path = fetch(url, name)
+    font = TTFont(path)
+    if "fvar" in font:
+        font = instantiateVariableFont(font, axes, inplace=False)
+    return font
+
+
+def num(v: float) -> str:
+    r = round(v, 2)
+    if r == int(r):
+        return str(int(r))
+    return f"{r:g}"
+
+
+def extract(font: TTFont, text: str, target: float, tracking: float,
+            mode: str) -> dict:
+    """mode 'cap' scales by cap height; 'height' scales by ink height.
+
+    Glyphs are flipped to SVG's y-down space AND translated so the ink
+    occupies exactly 0..target — browsers clip SVG content to the viewBox,
+    so the baseline must sit at y = target, not y = 0.
+    """
+    cmap = font.getBestCmap()
+    glyphset = font.getGlyphSet()
+    hmtx = font["hmtx"]
+
+    names = []
+    for ch in text:
+        cp = ord(ch)
+        if cp not in cmap:
+            raise RuntimeError(f"glyph missing for U+{cp:04X} {ch!r}")
+        names.append(cmap[cp])
+
+    y_max = None
+    if mode == "cap":
+        os2 = font["OS/2"]
+        cap = getattr(os2, "sCapHeight", 0) or 700
+        scale = target / cap
+        ty = target  # baseline lands at y = target, cap top at y = 0
+    else:
+        ymin, ymax = 1e9, -1e9
+        for n in names:
+            bp = BoundsPen(glyphset)
+            glyphset[n].draw(bp)
+            if bp.bounds is None:
+                continue
+            ymin = min(ymin, bp.bounds[1])
+            ymax = max(ymax, bp.bounds[3])
+        scale = target / (ymax - ymin)
+        ty = ymax * scale  # ink top lands at y = 0
+        y_max = ymax
+
+    x = 0.0
+    paths = []
+    for n in names:
+        pen = SVGPathPen(glyphset, ntos=num)
+        tpen = TransformPen(pen, Transform(scale, 0, 0, -scale, x, ty))
+        glyphset[n].draw(tpen)
+        d = pen.getCommands()
+        if d:
+            paths.append(d)
+        x += hmtx[n][0] * scale + tracking
+    width = round(x - tracking, 2)
+    return {"d": " ".join(paths), "w": width, "h": target}
+
+
+def main() -> None:
+    latin = load_bold(LATIN_URL, "space-grotesk.woff2", {"wght": 700})
+    am = load_bold(ETHIOPIC_URL, "noto-ethiopic.woff2", {"wght": 700})
+
+    lat = extract(latin, "TATARI", LATIN_CAP, TRACKING, "cap")
+    # Ethiopic line: no tracking gap between syllables except a small one
+    amh = extract(am, "\u126b\u126b\u122a", AMH_HEIGHT, 0.6, "height")
+
+    data = {"latin": lat, "amharic": amh}
+    with open(os.path.join(HERE, "brand-wordmark.json"), "w") as f:
+        json.dump(data, f, ensure_ascii=False, indent=1)
+
+    ts = (
+        '/* AUTO-GENERATED by scripts/build-wordmark.py — do not edit.\n'
+        ' *\n'
+        ' * Path-based TATARI wordmarks for the Solar Orbit brand system,\n'
+        ' * extracted from the self-hosted fonts (Space Grotesk 700 for the\n'
+        ' * Latin wordmark, Noto Sans Ethiopic 700 for ታታሪ) so the logo never\n'
+        ' * depends on a font being installed and stays crisp at every size.\n'
+        ' *\n'
+        ' * Designed & developed by Joseph James.\n'
+        ' */\n\n'
+        f'export const TATARI_WORDMARK = {json.dumps(lat, ensure_ascii=False)} as const;\n\n'
+        f'export const TATARI_WORDMARK_AM = {json.dumps(amh, ensure_ascii=False)} as const;\n'
+    )
+    ts_path = os.path.join(HERE, "..", "src", "components", "brand", "wordmark-paths.ts")
+    with open(ts_path, "w") as f:
+        f.write(ts)
+    print(f"latin w={lat['w']} h={lat['h']}")
+    print(f"amharic w={amh['w']} h={amh['h']}")
+    print("✓ wrote scripts/brand-wordmark.json + src/components/brand/wordmark-paths.ts")
+
+
+if __name__ == "__main__":
+    main()

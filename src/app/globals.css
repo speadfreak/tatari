@@ -16,9 +16,9 @@
   --ink-strong: #ffffff;
   --muted: #a9b0ab;
   --line: rgba(244, 241, 234, 0.09);
-  --gold: #e8a317;
+  --gold: #d9a321;
   --gold-deep: #b9830f;
-  --gold-soft: rgba(232, 163, 23, 0.12);
+  --gold-soft: rgba(217, 163, 33, 0.12);
   --green: #1e9e5a;
   --green-soft: rgba(30, 158, 90, 0.14);
   --red: #d64a2f;
@@ -79,9 +79,9 @@
   --ink-strong: #ffffff;
   --muted: #a9b0ab;
   --line: rgba(244, 241, 234, 0.09);
-  --gold: #e8a317;
+  --gold: #d9a321;
   --gold-deep: #b9830f;
-  --gold-soft: rgba(232, 163, 23, 0.12);
+  --gold-soft: rgba(217, 163, 33, 0.12);
   --green: #1e9e5a;
   --green-soft: rgba(30, 158, 90, 0.14);
   --red: #d64a2f;
@@ -252,18 +252,18 @@ body {
   height: 56px;
   pointer-events: none;
   opacity: 0.14;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='none' stroke='%23E8A317' stroke-width='1.4'%3E%3Cpath d='M28 0v56M0 28h56M14 14l28 28M42 14L14 42'/%3E%3Ccircle cx='28' cy='28' r='7'/%3E%3C/g%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='none' stroke='%23D9A321' stroke-width='1.4'%3E%3Cpath d='M28 0v56M0 28h56M14 14l28 28M42 14L14 42'/%3E%3Ccircle cx='28' cy='28' r='7'/%3E%3C/g%3E%3C/svg%3E");
 }
 
 /* Embossed Tatari badge (forged-metal look) */
 .badge-metal {
   background:
-    radial-gradient(120% 90% at 50% 0%, rgba(232, 163, 23, 0.28), transparent 55%),
+    radial-gradient(120% 90% at 50% 0%, rgba(217, 163, 33, 0.28), transparent 55%),
     linear-gradient(160deg, #23281f, #10130f);
   box-shadow:
     inset 0 1px 0 rgba(244, 241, 234, 0.14),
     inset 0 -2px 6px rgba(0, 0, 0, 0.5),
-    0 8px 24px -10px rgba(232, 163, 23, 0.25);
+    0 8px 24px -10px rgba(217, 163, 33, 0.25);
 }
 
 .text-balance {
@@ -334,7 +334,7 @@ html.preloader-lock body {
 
 /* Faint tibeb weave inside the preloader curtains (4% opacity) */
 .tibeb-ghost {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23E8A317' stroke-width='1.2'%3E%3Cpath d='M0 30h120M0 60h120M0 90h120M30 0v120M60 0v120M90 0v120'/%3E%3Cpath d='M15 15l30 30M75 15l30 30M15 75l30 30M75 75l30 30'/%3E%3Ccircle cx='60' cy='30' r='6'/%3E%3Ccircle cx='30' cy='60' r='6'/%3E%3Ccircle cx='90' cy='60' r='6'/%3E%3Ccircle cx='60' cy='90' r='6'/%3E%3C/g%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23D9A321' stroke-width='1.2'%3E%3Cpath d='M0 30h120M0 60h120M0 90h120M30 0v120M60 0v120M90 0v120'/%3E%3Cpath d='M15 15l30 30M75 15l30 30M15 75l30 30M75 75l30 30'/%3E%3Ccircle cx='60' cy='30' r='6'/%3E%3Ccircle cx='30' cy='60' r='6'/%3E%3Ccircle cx='90' cy='60' r='6'/%3E%3Ccircle cx='60' cy='90' r='6'/%3E%3C/g%3E%3C/svg%3E");
   background-size: 120px 120px;
   opacity: 0.05;
 }
@@ -353,9 +353,9 @@ html.preloader-lock body {
 }
 .god-rays {
   background:
-    linear-gradient(115deg, transparent 42%, rgba(232, 163, 23, 0.10) 48%, transparent 52%),
-    linear-gradient(100deg, transparent 58%, rgba(232, 163, 23, 0.08) 63%, transparent 67%),
-    linear-gradient(128deg, transparent 24%, rgba(232, 163, 23, 0.07) 30%, transparent 34%);
+    linear-gradient(115deg, transparent 42%, rgba(217, 163, 33, 0.10) 48%, transparent 52%),
+    linear-gradient(100deg, transparent 58%, rgba(217, 163, 33, 0.08) 63%, transparent 67%),
+    linear-gradient(128deg, transparent 24%, rgba(217, 163, 33, 0.07) 30%, transparent 34%);
   mix-blend-mode: screen;
   animation: god-ray-shift 11s ease-in-out infinite;
   will-change: transform, opacity;
@@ -524,7 +524,7 @@ html.preloader-lock body {
 
 .light body {
   background:
-    radial-gradient(1100px 560px at 88% -8%, rgba(232, 163, 23, 0.13), transparent 62%),
+    radial-gradient(1100px 560px at 88% -8%, rgba(217, 163, 33, 0.13), transparent 62%),
     radial-gradient(900px 520px at -12% 26%, rgba(30, 158, 90, 0.07), transparent 56%),
     radial-gradient(1100px 700px at 50% 118%, rgba(214, 74, 47, 0.06), transparent 62%),
     linear-gradient(180deg, #f9f5ec 0%, #f4efe3 52%, #efe8d8 100%);
@@ -714,8 +714,8 @@ body {
   inset: -20%;
   pointer-events: none;
   background:
-    radial-gradient(42% 34% at 22% 30%, rgba(232, 163, 23, 0.13), transparent 70%),
-    radial-gradient(48% 40% at 78% 62%, rgba(232, 163, 23, 0.09), transparent 72%),
+    radial-gradient(42% 34% at 22% 30%, rgba(217, 163, 33, 0.13), transparent 70%),
+    radial-gradient(48% 40% at 78% 62%, rgba(217, 163, 33, 0.09), transparent 72%),
     radial-gradient(55% 45% at 50% 105%, rgba(30, 158, 90, 0.06), transparent 75%);
   filter: blur(30px);
   animation: menu-fog-drift 14s ease-in-out infinite alternate;

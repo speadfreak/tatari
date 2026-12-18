@@ -1,10 +1,4 @@
-<!-- Tatari mark — "Girder Sunrise" v2, mono gold. Designed by Joseph James. -->
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
-  <path d="M22 22V18H25A7 7 0 0 1 39 18H42V22Z" fill="#E8A317"/>
-  <rect x="27" y="24" width="10" height="25" fill="#E8A317"/>
-  <path d="M10 22H54L57 25V31H10L7 28V25Z" fill="#E8A317"/>
-  <path d="M21.5 49H42.5L45 51.5V53.5L42.5 56H21.5L19 53.5V51.5Z" fill="#E8A317"/>
-  <rect x="10" y="59" width="14.5" height="2" fill="#E8A317"/>
-  <rect x="24.5" y="59" width="15" height="2" fill="#E8A317"/>
-  <rect x="39.5" y="59" width="14.5" height="2" fill="#E8A317"/>
-</svg>
+<!-- Tatari — mark, mono gold. Original geometry, hand-authored on a 64-unit grid.
+     Wordmark letterforms: Space Grotesk 700 / Noto Sans Ethiopic 700.
+     Designed & developed by Joseph James. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64"><g transform="rotate(-14 32 38)"><ellipse cx="32" cy="38" rx="14" ry="4.8" fill="none" stroke="#D9A321" stroke-width="1.5" stroke-opacity="0.45"/></g><path d="M25.5 20.5A6.5 6.5 0 0 1 38.5 20.5Z" fill="#D9A321"/><rect x="30.5" y="7.4" width="3" height="3.8" fill="#D9A321"/><rect x="30.5" y="7.4" width="3" height="3.8" fill="#D9A321" transform="rotate(-34 32 20.5)"/><rect x="30.5" y="7.4" width="3" height="3.8" fill="#D9A321" transform="rotate(34 32 20.5)"/><rect x="30.5" y="7.4" width="3" height="3.8" fill="#D9A321" transform="rotate(-68 32 20.5)"/><rect x="30.5" y="7.4" width="3" height="3.8" fill="#D9A321" transform="rotate(68 32 20.5)"/><path d="M11 20.5H53V24.6L50.6 27H13.4L11 24.6Z" fill="#D9A321"/><rect x="28.5" y="27" width="7" height="22" fill="#D9A321"/><rect x="26.3" y="51" width="3.2" height="2.6" fill="#D9A321"/><rect x="30.4" y="51" width="3.2" height="2.6" fill="#D9A321"/><rect x="34.5" y="51" width="3.2" height="2.6" fill="#D9A321"/><g transform="rotate(-14 32 38)"><path d="M18 38A14 4.8 0 0 0 46 38" fill="none" stroke="#D9A321" stroke-width="1.5" stroke-opacity="0.95"/></g><path d="M41.95 37.3L43.85 39.2L41.95 41.1L40.05 39.2Z" fill="#D9A321"/></svg>

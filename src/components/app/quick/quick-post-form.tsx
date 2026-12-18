@@ -153,7 +153,7 @@ export function QuickPostForm({ categories, feePreview }: { categories: Category
           <p className="mt-1 text-[11px] leading-relaxed text-muted">{t("quickJobs.form.locationPrivacy")}</p>
           <div className="mt-2 flex items-center gap-3">
             <label className="flex items-center gap-2 text-xs">
-              <input type="checkbox" name="locationConsent" value="on" className="accent-[#E8A317]" />
+              <input type="checkbox" name="locationConsent" value="on" className="accent-[#D9A321]" />
               {t("quickJobs.form.useGps")}
             </label>
             <button type="button" onClick={useMyLocation} className="text-xs font-medium text-gold hover:underline">
@@ -176,11 +176,11 @@ export function QuickPostForm({ categories, feePreview }: { categories: Category
 
         <div className="flex flex-wrap items-center gap-4 text-xs">
           <label className="flex items-center gap-2">
-            <input type="checkbox" name="toolsProvided" className="accent-[#E8A317]" />
+            <input type="checkbox" name="toolsProvided" className="accent-[#D9A321]" />
             {t("quickJobs.form.toolsProvided")}
           </label>
           <label className="flex items-center gap-2">
-            <input type="checkbox" name="autoConfirm" className="accent-[#E8A317]" />
+            <input type="checkbox" name="autoConfirm" className="accent-[#D9A321]" />
             {t("quickJobs.form.autoConfirm")}
           </label>
         </div>

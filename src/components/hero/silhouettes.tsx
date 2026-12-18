@@ -15,7 +15,7 @@
 
 import * as React from "react";
 
-const GOLD = "#E8A317";
+const GOLD = "#D9A321";
 
 /* ---------- FAR LAYER — Addis Ababa skyline with Entoto hills ---------- */
 
@@ -337,7 +337,7 @@ export function WorkerCrew({ className }: { className?: string }) {
         </g>
       ))}
       {/* ground shadow line */}
-      <line x1={80} y1={252} x2={1520} y2={252} stroke="#E8A317" strokeOpacity={0.14} strokeWidth={2} />
+      <line x1={80} y1={252} x2={1520} y2={252} stroke="#D9A321" strokeOpacity={0.14} strokeWidth={2} />
     </svg>
   );
 }
@@ -397,7 +397,7 @@ export function VignetteDawn({ className }: { className?: string }) {
       <circle cx={96} cy={196} r={54} fill={GOLD} opacity={0.22} />
       <circle cx={96} cy={196} r={38} fill={GOLD} opacity={0.28} />
       {/* road perspective */}
-      <g stroke="#E8A317" strokeOpacity={0.25} strokeWidth={2}>
+      <g stroke="#D9A321" strokeOpacity={0.25} strokeWidth={2}>
         <line x1={150} y1={252} x2={470} y2={212} />
         <line x1={150} y1={252} x2={470} y2={252} />
       </g>
@@ -426,8 +426,8 @@ export function VignetteMorning({ className }: { className?: string }) {
       <g>
         <rect x={196} y={34} width={128} height={78} rx={10} fill="none" stroke={GOLD} strokeOpacity={0.65} strokeWidth={2} />
         <rect x={208} y={48} width={64} height={7} rx={3.5} fill={GOLD} fillOpacity={0.55} />
-        <rect x={208} y={62} width={100} height={4} rx={2} fill="#E8A317" fillOpacity={0.25} />
-        <rect x={208} y={72} width={86} height={4} rx={2} fill="#E8A317" fillOpacity={0.25} />
+        <rect x={208} y={62} width={100} height={4} rx={2} fill="#D9A321" fillOpacity={0.25} />
+        <rect x={208} y={72} width={86} height={4} rx={2} fill="#D9A321" fillOpacity={0.25} />
         <circle cx={322} cy={106} r={13} fill={GOLD} fillOpacity={0.85} />
         <path d="M316 106 L321 111 L330 100" stroke="#0B0D0C" strokeWidth={2.6} fill="none" strokeLinecap="round" />
       </g>
@@ -497,7 +497,7 @@ export function VignetteEvening({ className }: { className?: string }) {
           [212, 60, 88], [212, 76, 70], [212, 92, 82],
         ].map(([x, y, w], i) => (
           <g key={i}>
-            <rect x={x} y={y} width={w} height={4} rx={2} fill="#E8A317" fillOpacity={0.3} />
+            <rect x={x} y={y} width={w} height={4} rx={2} fill="#D9A321" fillOpacity={0.3} />
             <path d={`M${x + w + 6} ${y + 2} l4 4 l8 -9`} stroke={GOLD} strokeWidth={2.4} fill="none" strokeLinecap="round" />
           </g>
         ))}
