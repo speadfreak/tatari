@@ -59,6 +59,12 @@ export const HERO_SKIES = {
 const VIGNETTE = {
   dark: "bg-[radial-gradient(135%_135%_at_50%_36%,transparent_50%,rgba(0,0,0,0.5)_100%)]",
   light: "bg-[radial-gradient(135%_135%_at_50%_36%,transparent_55%,rgba(64,48,12,0.16)_100%)]",
+  /* Photo mode: the photograph supplies its own depth — a 50% black edge
+     wash on top of the scrim crushed it ("uploaded pic not applying").
+     Half the strength keeps the composed smoky edge without hiding the
+     skyline. */
+  photoDark: "bg-[radial-gradient(135%_135%_at_50%_36%,transparent_55%,rgba(0,0,0,0.26)_100%)]",
+  photoLight: "bg-[radial-gradient(135%_135%_at_50%_36%,transparent_58%,rgba(64,48,12,0.10)_100%)]",
 } as const;
 
 function useMediaQuery(query: string): boolean {
@@ -306,8 +312,18 @@ export function HeroScene({
         </div>
       </div>
 
-      {/* 6 — VIGNETTE */}
-      <div className={`pointer-events-none absolute inset-0 ${isLight ? VIGNETTE.light : VIGNETTE.dark}`} />
+      {/* 6 — VIGNETTE (half-strength in photo mode — see VIGNETTE.photo*) */}
+      <div
+        className={`pointer-events-none absolute inset-0 ${
+          photoBackdrop
+            ? isLight
+              ? VIGNETTE.photoLight
+              : VIGNETTE.photoDark
+            : isLight
+              ? VIGNETTE.light
+              : VIGNETTE.dark
+        }`}
+      />
 
       {/* DESKTOP CURSOR GLOW — a soft gold light over the scene */}
       {rich && cursorGlow && <CursorGlow />}

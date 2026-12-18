@@ -21,9 +21,13 @@ import type { HeroMedia } from "@/lib/experience";
  *    the image so the LCP paint is never a blank box; the real photo
  *    fades in over it.
  *  - fetchpriority="high" + loading="eager" — the hero photo IS the LCP.
- *  - Dark smoky scrim: charcoal 75% at the top → 90% at the bottom
- *    (theme-aware via --hero-scrim-* vars so light mode keeps AA with
- *    its dark ink), plus a warm amber glow at the horizon and film grain.
+ *  - Dark smoky scrim: charcoal 45% at the top → 72% at the bottom
+ *    (theme-aware via --hero-scrim-* vars) — deliberately NOT a 75→90%
+ *    wash anymore: that crushed dark photographs (an Addis night skyline
+ *    reads as a black screen) into invisibility. AA for the copy is kept
+ *    by the localized reading patch behind the text column plus the
+ *    .hero-copy-shield text halo on the hero copy itself.
+ *  - Warm amber glow at the horizon and film grain stay on top.
  *  - Text contrast: scrim guarantees AA for hero copy in every theme.
  *  - Save-Data / slow 2g: the layer reports failure and the parent falls
  *    back to the code-generated scene; `prefers-reduced-data: reduce`
@@ -104,16 +108,31 @@ export function HeroMedia({
             draggable={false}
             onLoad={() => setReady(true)}
             onError={onFail}
-            className={`size-full object-cover transition-opacity duration-700 ${ready ? "opacity-100" : "opacity-0"}`}
+            className={`size-full object-cover brightness-110 saturate-110 transition-opacity duration-700 ${ready ? "opacity-100" : "opacity-0"}`}
           />
         </picture>
       </div>
 
-      {/* Dark smoky scrim — charcoal 75% top → 90% bottom (theme-aware). */}
+      {/* Dark smoky scrim — charcoal 45% top → 72% bottom (theme-aware).
+          Light enough that the photograph actually shows; the copy keeps
+          AA via the reading patch + text halo below. */}
       <div
         className="absolute inset-0"
         style={{
           background: "linear-gradient(to bottom, var(--hero-scrim-top) 0%, var(--hero-scrim-mid) 52%, var(--hero-scrim-bottom) 100%)",
+        }}
+      />
+
+      {/* Reading patch — a soft, borderless charcoal veil ONLY behind the
+          text column (head-to-subtitle zone), so worst-case bright spots
+          of the photo behind a glyph still clear AA. The rest of the photo
+          stays untouched and visible. Theme-aware: light mode patches with
+          warm paper so its dark ink keeps contrast. */}
+      <div
+        className="absolute inset-0"
+        style={{
+          background:
+            "radial-gradient(58% 46% at 50% 44%, var(--hero-patch) 0%, transparent 78%)",
         }}
       />
 
@@ -133,7 +152,7 @@ export function HeroMedia({
 
       {/* Honest attribution — required for the license, mirrored in
           docs/MEDIA_CREDITS.md. */}
-      <p className="absolute bottom-3 right-4 z-10 text-[10px] leading-tight text-ink/55" title={media.sourceUrl}>
+      <p className="absolute bottom-3 right-4 z-10 text-[10px] leading-tight text-ink/70 [text-shadow:0_1px_2px_rgba(0,0,0,0.4)]" title={media.sourceUrl}>
         {media.credit} · {media.license}
       </p>
     </div>

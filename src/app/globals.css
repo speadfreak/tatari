@@ -473,17 +473,38 @@ html.preloader-lock body {
   opacity: 0.07;
 }
 
-/* Hero photo scrim — charcoal 75% top → 90% bottom. Light mode swaps to
-   its warm-paper scrim so the dark hero ink keeps AA contrast too. */
+/* Hero photo scrim — the photo must stay VISIBLE, not crushed. A 75→90%
+   wash turned any dark photograph (e.g. a night skyline of Addis) into a
+   black screen, so the wash now sits at 45→72% and AA for the copy is
+   guaranteed by the localized reading patch (--hero-patch) + the
+   .hero-copy-shield text halo instead of smothering the whole image.
+   Light mode swaps to its warm-paper scrim so the dark hero ink keeps
+   AA contrast too. */
 :root {
-  --hero-scrim-top: rgba(17, 19, 17, 0.75);
-  --hero-scrim-mid: rgba(14, 16, 14, 0.82);
-  --hero-scrim-bottom: rgba(10, 12, 10, 0.90);
+  --hero-scrim-top: rgba(17, 19, 17, 0.45);
+  --hero-scrim-mid: rgba(14, 16, 14, 0.55);
+  --hero-scrim-bottom: rgba(10, 12, 10, 0.72);
+  --hero-patch: rgba(11, 13, 11, 0.46);
 }
 .light {
-  --hero-scrim-top: rgba(247, 243, 234, 0.62);
-  --hero-scrim-mid: rgba(243, 238, 226, 0.74);
-  --hero-scrim-bottom: rgba(238, 232, 217, 0.87);
+  --hero-scrim-top: rgba(247, 243, 234, 0.40);
+  --hero-scrim-mid: rgba(243, 238, 226, 0.50);
+  --hero-scrim-bottom: rgba(238, 232, 217, 0.62);
+  --hero-patch: rgba(247, 243, 234, 0.50);
+}
+
+/* Text halo for hero copy over a live photograph — a tight dark edge plus
+   a wide soft shadow that follows the glyphs, lifting worst-case contrast
+   (bright spot of the photo right behind a glyph) without a visible box. */
+.hero-copy-shield {
+  text-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.55),
+    0 3px 22px rgba(0, 0, 0, 0.45);
+}
+.light .hero-copy-shield {
+  text-shadow:
+    0 1px 2px rgba(255, 252, 244, 0.85),
+    0 3px 22px rgba(255, 250, 238, 0.75);
 }
 
 /* Data-saver browsers (Chromium prefers-reduced-data) get the drawn

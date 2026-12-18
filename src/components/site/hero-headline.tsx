@@ -130,7 +130,7 @@ export function HeroHeadline({
           className="mt-6 flex flex-col items-center gap-3.5 sm:mt-8"
           lang="am"
         >
-          <span className="font-ethiopic text-xl text-gold/90">
+          <span className="hero-copy-shield font-ethiopic text-xl text-gold/90">
             {leadAm}{" "}
             <RotatingWord
               word={current.am}

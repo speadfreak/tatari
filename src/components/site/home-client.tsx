@@ -278,7 +278,7 @@ export function HomeClient({
             initial={false}
             animate={intro ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
             transition={{ duration: 0.6, delay: 0.82 }}
-            className="max-w-2xl text-pretty text-base leading-relaxed text-muted sm:text-lg"
+            className="hero-copy-shield max-w-2xl text-pretty text-base leading-relaxed text-muted sm:text-lg"
           >
             {t("hero.subtitle")}
           </motion.p>
